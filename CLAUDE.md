@@ -129,3 +129,5 @@
   - Сборка на iPhone (из корня проекта, телефон подключён кабелем):
     `"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/TowerDefense.uproject" -platform=IOS -clientconfig=Development -build -cook -stage -pak -iostore -package -deploy -device=<UDID> -nop4 -utf8output -unattended`
     UDID: `xcrun devicectl list devices`. Подпись: бесплатная Personal Team, профиль создан через xcodebuild с `-allowProvisioningDeviceRegistration`.
+    Если шаг deploy падает с «No device found with udid» (бывает, когда телефон подключён по сети, без hostname), сборка уже готова:
+    `xcrun devicectl device install app --device <UDID> Binaries/IOS/TowerDefense.app`.

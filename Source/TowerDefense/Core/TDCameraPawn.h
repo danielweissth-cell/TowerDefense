@@ -47,6 +47,11 @@ private:
 	/** Puts the pawn's root on the ground below it, so panning works on the ground plane. */
 	void SnapToGround();
 
+	/** Limits camera movement to the area around all paths in the level (DECISIONS #47). */
+	void CalculateMovementBounds();
+
+	void ClampToMovementBounds();
+
 	/** Intersects the view ray through a screen point with the horizontal plane at the pawn's height. */
 	bool GetGroundPointUnderScreenPosition(const FVector2D& ScreenPosition, FVector& OutGroundPoint) const;
 
@@ -77,6 +82,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Camera", meta = (ClampMin = "0.01", ClampMax = "0.5"))
 	float WheelZoomStep = 0.1f;
 
+	/** How far the camera focus may go beyond the paths, cm. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Camera", meta = (ClampMin = "0"))
+	float MovementBoundsMargin = 500.0f;
+
 	/** First finger (or left mouse button in the editor). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Input")
 	TObjectPtr<UInputAction> PrimaryTouchAction;
@@ -90,6 +99,9 @@ protected:
 	TObjectPtr<UInputAction> WheelZoomAction;
 
 private:
+	/** Allowed area for the camera focus; invalid when the level has no paths. */
+	FBox MovementBounds = FBox(ForceInit);
+
 	/** Ground point that stays under the finger while dragging. */
 	FVector PanGrabPoint = FVector::ZeroVector;
 

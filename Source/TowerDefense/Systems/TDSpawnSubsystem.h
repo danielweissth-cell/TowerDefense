@@ -1,0 +1,44 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "TDSpawnSubsystem.generated.h"
+
+class ATDEnemyBase;
+class ATDPath;
+class UTDEnemyData;
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyEvent, ATDEnemyBase* /*Enemy*/);
+
+/**
+ * The only place where enemies (later projectiles and effects) are created and removed.
+ * Object pooling can be added here without changing callers (DECISIONS #20).
+ */
+UCLASS()
+class TOWERDEFENSE_API UTDSpawnSubsystem : public UWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	/** Spawns an enemy at the start of the path. Returns nullptr on invalid data. */
+	ATDEnemyBase* SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path);
+
+	/** Removes an enemy from the world. */
+	void DespawnEnemy(ATDEnemyBase* Enemy);
+
+	void DespawnAllEnemies();
+
+	const TArray<TObjectPtr<ATDEnemyBase>>& GetActiveEnemies() const { return ActiveEnemies; }
+
+	/** Broadcast when an enemy reaches the end of its path, before it is removed. */
+	FTDOnEnemyEvent OnEnemyReachedPathEnd;
+
+protected:
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+
+private:
+	void HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy);
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ATDEnemyBase>> ActiveEnemies;
+};

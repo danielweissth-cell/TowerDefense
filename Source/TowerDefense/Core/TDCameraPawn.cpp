@@ -2,10 +2,12 @@
 
 #include "Camera/CameraComponent.h"
 #include "EnhancedInputComponent.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "InputAction.h"
 #include "InputActionValue.h"
+#include "Level/TDPath.h"
 #include "TowerDefense.h"
 
 namespace TDCameraPawn
@@ -46,6 +48,7 @@ void ATDCameraPawn::BeginPlay()
 	ensureMsgf(MinZoomDistance <= MaxZoomDistance, TEXT("MinZoomDistance is greater than MaxZoomDistance in %s"),
 		*GetClass()->GetName());
 	SnapToGround();
+	CalculateMovementBounds();
 }
 
 void ATDCameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -105,6 +108,7 @@ void ATDCameraPawn::OnPrimaryTouchMoved()
 	FVector Offset = PanGrabPoint - GroundPoint;
 	Offset.Z = 0.0f;
 	AddActorWorldOffset(Offset);
+	ClampToMovementBounds();
 }
 
 void ATDCameraPawn::OnPrimaryTouchEnded()
@@ -191,6 +195,38 @@ void ATDCameraPawn::SnapToGround()
 		UE_LOG(LogTD, Warning, TEXT("Camera found no ground below %s, panning uses its spawn height"),
 			*Start.ToString());
 	}
+}
+
+void ATDCameraPawn::CalculateMovementBounds()
+{
+	MovementBounds = FBox(ForceInit);
+	for (const ATDPath* Path : TActorRange<ATDPath>(GetWorld()))
+	{
+		MovementBounds += Path->GetComponentsBoundingBox(true);
+	}
+
+	if (MovementBounds.IsValid)
+	{
+		MovementBounds = MovementBounds.ExpandBy(FVector(MovementBoundsMargin, MovementBoundsMargin, 0.0f));
+		ClampToMovementBounds();
+	}
+	else
+	{
+		UE_LOG(LogTD, Warning, TEXT("Camera found no ATDPath in the level, movement is not limited"));
+	}
+}
+
+void ATDCameraPawn::ClampToMovementBounds()
+{
+	if (!MovementBounds.IsValid)
+	{
+		return;
+	}
+
+	FVector Location = GetActorLocation();
+	Location.X = FMath::Clamp(Location.X, MovementBounds.Min.X, MovementBounds.Max.X);
+	Location.Y = FMath::Clamp(Location.Y, MovementBounds.Min.Y, MovementBounds.Max.Y);
+	SetActorLocation(Location);
 }
 
 bool ATDCameraPawn::GetGroundPointUnderScreenPosition(const FVector2D& ScreenPosition, FVector& OutGroundPoint) const
