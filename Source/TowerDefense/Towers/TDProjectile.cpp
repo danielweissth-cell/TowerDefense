@@ -1,6 +1,7 @@
 #include "Towers/TDProjectile.h"
 
 #include "Combat/TDHealthComponent.h"
+#include "Combat/TDStatusEffectComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
@@ -70,9 +71,23 @@ void ATDProjectile::Impact(const FVector& ImpactLocation, ATDEnemyBase* DirectTa
 	}
 	else if (IsValid(DirectTarget) && !DirectTarget->GetHealthComponent()->IsDead())
 	{
-		DirectTarget->GetHealthComponent()->ApplyDamage(DamageInfo);
+		HitEnemy(DirectTarget);
 	}
 	Finish();
+}
+
+void ATDProjectile::HitEnemy(ATDEnemyBase* Enemy) const
+{
+	Enemy->GetHealthComponent()->ApplyDamage(DamageInfo);
+	if (Enemy->GetHealthComponent()->IsDead())
+	{
+		return;
+	}
+
+	for (const FTDStatusEffectSpec& Effect : Params.OnHitEffects)
+	{
+		Enemy->GetStatusEffectComponent()->ApplyEffect(Effect, DamageInfo.DamageCauser.Get());
+	}
 }
 
 void ATDProjectile::ApplySplashDamage(const FVector& ImpactLocation) const
@@ -98,7 +113,7 @@ void ATDProjectile::ApplySplashDamage(const FVector& ImpactLocation) const
 			&& Enemy->HasAnyMatchingGameplayTags(Params.AffectedEnemyTags)
 			&& FVector::DistSquared2D(Enemy->GetActorLocation(), ImpactLocation) <= RadiusSquared)
 		{
-			Enemy->GetHealthComponent()->ApplyDamage(DamageInfo);
+			HitEnemy(Enemy);
 		}
 	}
 }

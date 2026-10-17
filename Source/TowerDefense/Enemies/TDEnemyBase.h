@@ -3,13 +3,16 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "GameplayTagAssetInterface.h"
+#include "GameplayTagContainer.h"
 #include "TDEnemyBase.generated.h"
 
 class ATDPath;
 class ATDEnemyBase;
 class UStaticMeshComponent;
 class UTDEnemyData;
+class UMaterialInstanceDynamic;
 class UTDHealthComponent;
+class UTDStatusEffectComponent;
 struct FTDDamageInfo;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyReachedPathEnd, ATDEnemyBase* /*Enemy*/);
@@ -39,6 +42,8 @@ public:
 
 	UTDHealthComponent* GetHealthComponent() const { return HealthComponent; }
 
+	UTDStatusEffectComponent* GetStatusEffectComponent() const { return StatusEffectComponent; }
+
 	/** Point projectiles fly to: the center of the enemy's model. */
 	FVector GetAimLocation() const;
 
@@ -64,6 +69,10 @@ private:
 	UFUNCTION()
 	void HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow);
 
+	/** Tints the mesh by the first active status that has a color in StatusTintColors. */
+	UFUNCTION()
+	void UpdateStatusTint();
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
 	TObjectPtr<USceneComponent> Root;
@@ -75,12 +84,32 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
 	TObjectPtr<UTDHealthComponent> HealthComponent;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
+	TObjectPtr<UTDStatusEffectComponent> StatusEffectComponent;
+
+	/** Prototype status highlight: mesh color per Status.* tag, first active one wins. Visual only. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (Categories = "Status"))
+	TMap<FGameplayTag, FLinearColor> StatusTintColors;
+
+	/** Vector parameter of the mesh material that the status tint changes. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
+	FName TintParameterName = TEXT("Color");
+
+	/** How far the mesh color moves toward the status color, 0..1. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0", ClampMax = "1"))
+	float StatusTintStrength = 0.7f;
+
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTDEnemyData> EnemyData;
 
 	UPROPERTY(Transient)
 	TObjectPtr<ATDPath> Path;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> TintMaterial;
+
+	FLinearColor BaseTintColor = FLinearColor::White;
 
 	/** Cached from the stats row, cm/s. */
 	float MoveSpeed = 0.0f;

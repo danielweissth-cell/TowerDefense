@@ -100,6 +100,7 @@ bool ATDTowerBase::ApplyLevelStats()
 	FireInterval = Stats->FireInterval;
 	ProjectileSpeed = Stats->ProjectileSpeed;
 	SplashRadius = Stats->SplashRadius;
+	OnHitEffects = Stats->OnHitEffects;
 	return true;
 }
 
@@ -197,6 +198,7 @@ void ATDTowerBase::Fire(ATDEnemyBase* Target)
 	Params.Speed = ProjectileSpeed;
 	Params.SplashRadius = SplashRadius;
 	Params.AffectedEnemyTags = TowerData->TargetableEnemyTags;
+	Params.OnHitEffects = OnHitEffects;
 
 	SpawnSubsystem->SpawnProjectile(TowerData->ProjectileClass, Muzzle->GetComponentTransform(), Target, DamageInfo,
 		Params);

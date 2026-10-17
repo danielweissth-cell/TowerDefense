@@ -1,10 +1,13 @@
 #include "Enemies/TDEnemyBase.h"
 
 #include "Combat/TDHealthComponent.h"
+#include "Combat/TDStatusEffectComponent.h"
 #include "Components/StaticMeshComponent.h"
+#include "Core/TDGameplayTags.h"
 #include "Data/TDEnemyData.h"
 #include "Data/TDEnemyStatsRow.h"
 #include "Level/TDPath.h"
+#include "Materials/MaterialInstanceDynamic.h"
 #include "TowerDefense.h"
 
 ATDEnemyBase::ATDEnemyBase()
@@ -22,6 +25,11 @@ ATDEnemyBase::ATDEnemyBase()
 	Mesh->SetGenerateOverlapEvents(false);
 
 	HealthComponent = CreateDefaultSubobject<UTDHealthComponent>(TEXT("HealthComponent"));
+	StatusEffectComponent = CreateDefaultSubobject<UTDStatusEffectComponent>(TEXT("StatusEffectComponent"));
+
+	// Burning is listed first, so it shows over a slow.
+	StatusTintColors.Add(TDGameplayTags::Status_Burning, FLinearColor(1.0f, 0.35f, 0.0f));
+	StatusTintColors.Add(TDGameplayTags::Status_Slowed, FLinearColor(0.2f, 0.5f, 1.0f));
 }
 
 void ATDEnemyBase::Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath)
@@ -52,6 +60,13 @@ void ATDEnemyBase::BeginPlay()
 
 	MoveSpeed = Stats->MoveSpeed;
 	HealthComponent->OnDied.AddDynamic(this, &ThisClass::HandleDied);
+	StatusEffectComponent->OnEffectsChanged.AddDynamic(this, &ThisClass::UpdateStatusTint);
+
+	TintMaterial = Mesh->CreateDynamicMaterialInstance(0);
+	if (TintMaterial)
+	{
+		TintMaterial->GetVectorParameterValue(FHashedMaterialParameterInfo(TintParameterName), BaseTintColor);
+	}
 	HealthComponent->SetDamageResistances(Stats->DamageResistances);
 	HealthComponent->InitializeHealth(Stats->MaxHealth);
 
@@ -65,7 +80,8 @@ void ATDEnemyBase::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 
 	const float PathLength = Path->GetPathLength();
-	DistanceAlongPath = FMath::Min(DistanceAlongPath + MoveSpeed * DeltaSeconds, PathLength);
+	const float Speed = MoveSpeed * StatusEffectComponent->GetMoveSpeedMultiplier();
+	DistanceAlongPath = FMath::Min(DistanceAlongPath + Speed * DeltaSeconds, PathLength);
 	UpdateLocationOnPath();
 
 	if (DistanceAlongPath >= PathLength && !bHasReachedPathEnd)
@@ -88,7 +104,8 @@ FVector ATDEnemyBase::PredictLocation(float Seconds) const
 		return GetActorLocation();
 	}
 
-	const float Distance = FMath::Min(DistanceAlongPath + MoveSpeed * Seconds, Path->GetPathLength());
+	const float Speed = MoveSpeed * StatusEffectComponent->GetMoveSpeedMultiplier();
+	const float Distance = FMath::Min(DistanceAlongPath + Speed * Seconds, Path->GetPathLength());
 	return Path->GetLocationAtDistance(Distance);
 }
 
@@ -103,6 +120,7 @@ void ATDEnemyBase::GetOwnedGameplayTags(FGameplayTagContainer& TagContainer) con
 	{
 		TagContainer.AppendTags(EnemyData->EnemyTags);
 	}
+	StatusEffectComponent->GetActiveEffectTags(TagContainer);
 }
 
 void ATDEnemyBase::UpdateLocationOnPath()
@@ -115,5 +133,27 @@ void ATDEnemyBase::UpdateLocationOnPath()
 void ATDEnemyBase::HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow)
 {
 	SetActorTickEnabled(false);
+	StatusEffectComponent->ClearEffects();
 	OnKilled.Broadcast(this, KillingBlow);
+}
+
+void ATDEnemyBase::UpdateStatusTint()
+{
+	if (!TintMaterial)
+	{
+		return;
+	}
+
+	FGameplayTagContainer ActiveTags;
+	StatusEffectComponent->GetActiveEffectTags(ActiveTags);
+	FLinearColor Color = BaseTintColor;
+	for (const TPair<FGameplayTag, FLinearColor>& Pair : StatusTintColors)
+	{
+		if (ActiveTags.HasTagExact(Pair.Key))
+		{
+			Color = FMath::Lerp(BaseTintColor, Pair.Value, StatusTintStrength);
+			break;
+		}
+	}
+	TintMaterial->SetVectorParameterValue(TintParameterName, Color);
 }

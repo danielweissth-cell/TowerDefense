@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Combat/TDStatusEffectSpec.h"
 #include "GameFramework/Actor.h"
 #include "TDTowerBase.generated.h"
 
@@ -130,6 +131,7 @@ private:
 	float FireInterval = 0.0f;
 	float ProjectileSpeed = 0.0f;
 	float SplashRadius = 0.0f;
+	TArray<FTDStatusEffectSpec> OnHitEffects;
 
 	/** World time when the tower may fire again. */
 	double NextFireTime = 0.0;

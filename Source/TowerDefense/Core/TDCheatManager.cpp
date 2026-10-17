@@ -2,6 +2,7 @@
 
 #include "Combat/TDDamageInfo.h"
 #include "Combat/TDHealthComponent.h"
+#include "Combat/TDStatusEffectComponent.h"
 #include "Core/TDGameplayTags.h"
 #include "Core/TDGameMode.h"
 #include "Core/TDGameState.h"
@@ -179,6 +180,31 @@ void UTDCheatManager::TDDamageAllEnemies(float Amount, const FString& DamageType
 	}
 }
 
+void UTDCheatManager::TDApplyStatus(const FString& StatusName)
+{
+	const FTDStatusEffectSpec* Effect = DebugStatusEffects.FindByPredicate([&StatusName](const FTDStatusEffectSpec& Spec)
+		{ return Spec.EffectTag.ToString().EndsWith(TEXT(".") + StatusName, ESearchCase::IgnoreCase); });
+	if (!Effect)
+	{
+		UE_LOG(LogTD, Error, TEXT("TDApplyStatus: '%s' is not in DebugStatusEffects of %s"), *StatusName,
+			*GetClass()->GetName());
+		return;
+	}
+
+	const UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!SpawnSubsystem)
+	{
+		return;
+	}
+	for (ATDEnemyBase* Enemy : SpawnSubsystem->GetActiveEnemies())
+	{
+		if (IsValid(Enemy))
+		{
+			Enemy->GetStatusEffectComponent()->ApplyEffect(*Effect, nullptr);
+		}
+	}
+}
+
 void UTDCheatManager::TDShowEnemyHealth()
 {
 	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
@@ -208,7 +234,14 @@ void UTDCheatManager::DrawEnemyHealth()
 		}
 
 		const UTDHealthComponent* Health = Enemy->GetHealthComponent();
-		const FString Text = FString::Printf(TEXT("%.0f/%.0f"), Health->GetHealth(), Health->GetMaxHealth());
+		FString Text = FString::Printf(TEXT("%.0f/%.0f"), Health->GetHealth(), Health->GetMaxHealth());
+		FGameplayTagContainer Statuses;
+		Enemy->GetStatusEffectComponent()->GetActiveEffectTags(Statuses);
+		for (const FGameplayTag& Status : Statuses)
+		{
+			// Status.Burning -> Burning
+			Text += TEXT(" ") + Status.GetTagName().ToString().RightChop(Status.RequestDirectParent().ToString().Len() + 1);
+		}
 		// Attached to the enemy, so the text follows it between refreshes.
 		DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight), Text, Enemy, FColor::White,
 			DebugRefreshInterval);

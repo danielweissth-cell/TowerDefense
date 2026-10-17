@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Combat/TDDamageInfo.h"
+#include "Combat/TDStatusEffectSpec.h"
 #include "GameFramework/Actor.h"
 #include "GameplayTagContainer.h"
 #include "TDProjectile.generated.h"
@@ -29,6 +30,10 @@ struct TOWERDEFENSE_API FTDProjectileParams
 	/** Area damage hits only enemies with any of these tags (the targets of the tower). */
 	UPROPERTY()
 	FGameplayTagContainer AffectedEnemyTags;
+
+	/** Status effects applied to every enemy the projectile damages. */
+	UPROPERTY()
+	TArray<FTDStatusEffectSpec> OnHitEffects;
 };
 
 /**
@@ -66,6 +71,9 @@ protected:
 
 private:
 	void ApplySplashDamage(const FVector& ImpactLocation) const;
+
+	/** Damages one enemy and applies the on-hit effects if it survives. */
+	void HitEnemy(ATDEnemyBase* Enemy) const;
 
 	void Finish();
 

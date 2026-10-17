@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Combat/TDStatusEffectSpec.h"
 #include "Engine/DataTable.h"
 #include "TDTowerStatsRow.generated.h"
 
@@ -33,6 +34,10 @@ struct TOWERDEFENSE_API FTDTowerStatsRow : public FTableRowBase
 	/** Area damage radius around the impact point, cm. 0 = the projectile hits only its target. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "0"))
 	float SplashRadius = 0.0f;
+
+	/** Status effects every hit applies (slow, burning). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower")
+	TArray<FTDStatusEffectSpec> OnHitEffects;
 
 	/** Turret rotation speed, degrees per second. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "1"))

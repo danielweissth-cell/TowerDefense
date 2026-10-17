@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Combat/TDStatusEffectSpec.h"
 #include "GameFramework/CheatManager.h"
 #include "TDCheatManager.generated.h"
 
@@ -66,7 +67,14 @@ public:
 	UFUNCTION(Exec)
 	void TDDamageAllEnemies(float Amount, const FString& DamageType = TEXT("Physical"));
 
-	/** Toggles health numbers above enemies. */
+	/**
+	 * Applies a status effect from DebugStatusEffects to every enemy.
+	 * StatusName is the end of its Status.* tag: Slowed, Burning.
+	 */
+	UFUNCTION(Exec)
+	void TDApplyStatus(const FString& StatusName);
+
+	/** Toggles health numbers (and active statuses) above enemies. */
 	UFUNCTION(Exec)
 	void TDShowEnemyHealth();
 
@@ -91,6 +99,10 @@ private:
 	void DrawGrid();
 
 protected:
+	/** Effects TDApplyStatus can apply, found by the end of their Status.* tag. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
+	TArray<FTDStatusEffectSpec> DebugStatusEffects;
+
 	/** Enemy types TDSpawnEnemies can spawn. The first one is used when no name is given. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
 	TArray<TObjectPtr<UTDEnemyData>> DebugEnemies;
