@@ -15,14 +15,25 @@ void UTDHealthComponent::InitializeHealth(float InMaxHealth)
 	OnHealthChanged.Broadcast(this, Health, MaxHealth);
 }
 
+void UTDHealthComponent::SetDamageResistances(const TMap<FGameplayTag, float>& InDamageResistances)
+{
+	DamageResistances = InDamageResistances;
+}
+
+float UTDHealthComponent::GetDamageResistance(FGameplayTag DamageType) const
+{
+	return FMath::Clamp(DamageResistances.FindRef(DamageType), 0.0f, 1.0f);
+}
+
 float UTDHealthComponent::ApplyDamage(const FTDDamageInfo& DamageInfo)
 {
-	if (bIsDead || DamageInfo.Amount <= 0.0f)
+	const float Damage = DamageInfo.Amount * (1.0f - GetDamageResistance(DamageInfo.DamageType));
+	if (bIsDead || Damage <= 0.0f)
 	{
 		return 0.0f;
 	}
 
-	const float AppliedDamage = FMath::Min(DamageInfo.Amount, Health);
+	const float AppliedDamage = FMath::Min(Damage, Health);
 	Health -= AppliedDamage;
 	OnHealthChanged.Broadcast(this, Health, MaxHealth);
 

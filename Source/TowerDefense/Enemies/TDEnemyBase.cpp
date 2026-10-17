@@ -52,6 +52,7 @@ void ATDEnemyBase::BeginPlay()
 
 	MoveSpeed = Stats->MoveSpeed;
 	HealthComponent->OnDied.AddDynamic(this, &ThisClass::HandleDied);
+	HealthComponent->SetDamageResistances(Stats->DamageResistances);
 	HealthComponent->InitializeHealth(Stats->MaxHealth);
 
 	DistanceAlongPath = 0.0f;

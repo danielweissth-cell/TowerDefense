@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/DataTable.h"
+#include "GameplayTagContainer.h"
 #include "TDEnemyStatsRow.generated.h"
 
 /** Balance numbers of one enemy type. Rows live in DT_EnemyStats. */
@@ -24,4 +25,12 @@ struct TOWERDEFENSE_API FTDEnemyStatsRow : public FTableRowBase
 	/** Gold the player gets for killing this enemy. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "0"))
 	int32 GoldReward = 0;
+
+	/**
+	 * Fraction of damage the enemy ignores, per Damage.* type: Damage.Physical 0.5 halves arrows and bolts (armor).
+	 * Types not listed deal full damage.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy",
+		meta = (Categories = "Damage", ClampMin = "0", ClampMax = "1"))
+	TMap<FGameplayTag, float> DamageResistances;
 };

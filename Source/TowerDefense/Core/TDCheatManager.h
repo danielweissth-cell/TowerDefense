@@ -59,9 +59,9 @@ public:
 	UFUNCTION(Exec)
 	void TDShowPaths();
 
-	/** Deals physical damage to every enemy. */
+	/** Deals damage to every enemy. DamageType is the end of a Damage.* tag: Physical, Magic, Fire. */
 	UFUNCTION(Exec)
-	void TDDamageAllEnemies(float Amount);
+	void TDDamageAllEnemies(float Amount, const FString& DamageType = TEXT("Physical"));
 
 	/** Toggles health numbers above enemies. */
 	UFUNCTION(Exec)

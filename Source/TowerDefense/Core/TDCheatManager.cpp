@@ -149,7 +149,7 @@ void UTDCheatManager::TDShowPaths()
 	}
 }
 
-void UTDCheatManager::TDDamageAllEnemies(float Amount)
+void UTDCheatManager::TDDamageAllEnemies(float Amount, const FString& DamageType)
 {
 	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
 	if (!SpawnSubsystem)
@@ -157,9 +157,16 @@ void UTDCheatManager::TDDamageAllEnemies(float Amount)
 		return;
 	}
 
+	const FGameplayTag DamageTag = FGameplayTag::RequestGameplayTag(FName(TEXT("Damage.") + DamageType), false);
+	if (!DamageTag.IsValid())
+	{
+		UE_LOG(LogTD, Error, TEXT("TDDamageAllEnemies: unknown damage type '%s' (Physical, Magic, Fire)"), *DamageType);
+		return;
+	}
+
 	FTDDamageInfo DamageInfo;
 	DamageInfo.Amount = Amount;
-	DamageInfo.DamageType = TDGameplayTags::Damage_Physical;
+	DamageInfo.DamageType = DamageTag;
 
 	// Copy: killed enemies are removed from the list.
 	const TArray<TObjectPtr<ATDEnemyBase>> Enemies = SpawnSubsystem->GetActiveEnemies();

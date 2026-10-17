@@ -24,7 +24,14 @@ public:
 	/** Sets max health and fills health to it. */
 	void InitializeHealth(float InMaxHealth);
 
-	/** Applies a hit. Returns the health actually removed (0 if already dead). */
+	/** Fraction of damage blocked per Damage.* type (0..1). The owner sets it from its data. */
+	void SetDamageResistances(const TMap<FGameplayTag, float>& InDamageResistances);
+
+	/** Fraction of damage of this type the owner ignores, 0 if it has no resistance. */
+	UFUNCTION(BlueprintPure, Category = "TD|Health")
+	float GetDamageResistance(FGameplayTag DamageType) const;
+
+	/** Applies a hit reduced by the resistance to its type. Returns the health actually removed (0 if already dead). */
 	float ApplyDamage(const FTDDamageInfo& DamageInfo);
 
 	UFUNCTION(BlueprintPure, Category = "TD|Health")
@@ -44,6 +51,8 @@ public:
 	FTDOnDied OnDied;
 
 private:
+	TMap<FGameplayTag, float> DamageResistances;
+
 	float Health = 0.0f;
 	float MaxHealth = 0.0f;
 	bool bIsDead = false;
