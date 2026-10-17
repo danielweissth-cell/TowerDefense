@@ -110,7 +110,7 @@
   (см. `Engine/Config/Android/Android_SDK.json`). В `~/Library/Android/sdk` что-то уже есть, Android Studio не найдена.
 - iOS: сборка через Xcode, для запуска на iPhone нужен аккаунт Apple Developer.
 - Git 2.54 установлен; Git LFS 3.8.0 установлен через Homebrew (`/opt/homebrew`), `git lfs install` выполнен.
-- Редактор кода: VS Code (на рассмотрении Rider).
+- Редактор кода: **Antigravity IDE** (на основе VS Code), открывать папку `~/Developer/TowerDefense`.
 - Корень UE-проекта: `~/Developer/TowerDefense`, файл проекта `TowerDefense.uproject`.
   **Не класть проект в Desktop / Documents:** они синхронизируются с iCloud, iCloud добавляет атрибуты файлам и ломает подпись iOS (DECISIONS №42).
 - **Подключение к редактору: встроенный плагин Epic «Unreal MCP»** (`Engine/Plugins/Experimental/ModelContextProtocol`).
