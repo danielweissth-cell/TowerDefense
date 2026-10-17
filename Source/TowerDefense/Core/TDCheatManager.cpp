@@ -65,6 +65,14 @@ void UTDCheatManager::TDSetLives(int32 Lives)
 	}
 }
 
+void UTDCheatManager::TDAddGold(int32 Amount)
+{
+	if (ATDGameState* GameState = GetWorld()->GetGameState<ATDGameState>())
+	{
+		GameState->SetGold(GameState->GetGold() + Amount);
+	}
+}
+
 void UTDCheatManager::TDShowPaths()
 {
 	bShowPaths = !bShowPaths;

@@ -20,4 +20,8 @@ struct TOWERDEFENSE_API FTDEnemyStatsRow : public FTableRowBase
 	/** Lives the player loses when this enemy reaches the castle. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "0"))
 	int32 LivesCost = 0;
+
+	/** Gold the player gets for killing this enemy. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "0"))
+	int32 GoldReward = 0;
 };

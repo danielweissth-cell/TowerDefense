@@ -14,4 +14,8 @@ public:
 	/** Lives the player has when the level starts. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level", meta = (ClampMin = "1"))
 	int32 StartingLives = 1;
+
+	/** Gold the player has when the level starts. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level", meta = (ClampMin = "0"))
+	int32 StartingGold = 0;
 };

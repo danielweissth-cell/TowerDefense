@@ -28,6 +28,10 @@ public:
 	UFUNCTION(Exec)
 	void TDSetLives(int32 Lives);
 
+	/** Adds gold (negative removes). */
+	UFUNCTION(Exec)
+	void TDAddGold(int32 Amount);
+
 	/** Toggles drawing of all enemy paths. */
 	UFUNCTION(Exec)
 	void TDShowPaths();

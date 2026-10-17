@@ -37,6 +37,7 @@ void ATDGameMode::InitGameState()
 	}
 
 	TDGameState->SetLives(LevelData->StartingLives);
+	TDGameState->SetGold(LevelData->StartingGold);
 }
 
 void ATDGameMode::BeginPlay()
@@ -46,6 +47,7 @@ void ATDGameMode::BeginPlay()
 	if (UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>())
 	{
 		SpawnSubsystem->OnEnemyReachedPathEnd.AddUObject(this, &ThisClass::HandleEnemyReachedPathEnd);
+		SpawnSubsystem->OnEnemyKilled.AddUObject(this, &ThisClass::HandleEnemyKilled);
 	}
 
 	if (ATDGameState* TDGameState = GetGameState<ATDGameState>())
@@ -65,6 +67,19 @@ void ATDGameMode::HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy)
 	}
 
 	TDGameState->SetLives(TDGameState->GetLives() - Stats->LivesCost);
+}
+
+void ATDGameMode::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow)
+{
+	ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	const UTDEnemyData* EnemyData = IsValid(Enemy) ? Enemy->GetEnemyData() : nullptr;
+	const FTDEnemyStatsRow* Stats = IsValid(EnemyData) ? EnemyData->FindStats() : nullptr;
+	if (!TDGameState || !Stats)
+	{
+		return;
+	}
+
+	TDGameState->SetGold(TDGameState->GetGold() + Stats->GoldReward);
 }
 
 void ATDGameMode::HandleLivesChanged(int32 Lives)
