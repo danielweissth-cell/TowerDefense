@@ -11,6 +11,7 @@
 #include "Engine/World.h"
 #include "InputMappingContext.h"
 #include "Level/TDGridOverlay.h"
+#include "Level/TDRangeIndicator.h"
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TowerDefense.h"
@@ -82,6 +83,7 @@ void ATDPlayerController::BeginBuildMode(UTDTowerData* TowerData)
 		return;
 	}
 
+	ClearTowerSelection();
 	ClearPreview();
 	BuildTowerData = TowerData;
 	SetGridOverlayVisible(true);
@@ -187,20 +189,27 @@ void ATDPlayerController::HandleTap(const FVector2D& ScreenPosition)
 	const UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
 	FVector RayOrigin;
 	FVector RayDirection;
-	if (!Grid || !IsInBuildMode()
-		|| !DeprojectScreenPositionToWorld(ScreenPosition.X, ScreenPosition.Y, RayOrigin, RayDirection)
-		|| RayDirection.Z > -UE_KINDA_SMALL_NUMBER)
+	FIntPoint Cell = FIntPoint::NoneValue;
+	if (Grid && DeprojectScreenPositionToWorld(ScreenPosition.X, ScreenPosition.Y, RayOrigin, RayDirection)
+		&& RayDirection.Z < -UE_KINDA_SMALL_NUMBER)
 	{
+		const FVector GroundPoint =
+			RayOrigin + RayDirection * ((Grid->GetGroundHeight() - RayOrigin.Z) / RayDirection.Z);
+		Grid->WorldToCell(GroundPoint, Cell);
+	}
+	const bool bIsCellValid = Grid && Grid->IsValidCell(Cell);
+
+	if (IsInBuildMode())
+	{
+		if (bIsCellValid)
+		{
+			SetPreviewCell(Cell);
+		}
 		return;
 	}
 
-	const FVector GroundPoint =
-		RayOrigin + RayDirection * ((Grid->GetGroundHeight() - RayOrigin.Z) / RayDirection.Z);
-	FIntPoint Cell;
-	if (Grid->WorldToCell(GroundPoint, Cell))
-	{
-		SetPreviewCell(Cell);
-	}
+	// Outside build mode a tap selects the tower on the cell, or clears the selection.
+	SelectTower(bIsCellValid ? Cast<ATDTowerBase>(Grid->GetOccupant(Cell)) : nullptr);
 }
 
 void ATDPlayerController::SetPreviewCell(const FIntPoint& Cell)
@@ -224,6 +233,7 @@ void ATDPlayerController::SetPreviewCell(const FIntPoint& Cell)
 	}
 
 	UpdatePreviewMaterial();
+	ShowRangeIndicator(PreviewTower);
 	BroadcastBuildStateChanged();
 }
 
@@ -235,6 +245,7 @@ void ATDPlayerController::ClearPreview()
 	}
 	PreviewTower = nullptr;
 	PreviewCell = FIntPoint::NoneValue;
+	ShowRangeIndicator(nullptr);
 }
 
 void ATDPlayerController::UpdatePreviewMaterial()
@@ -281,6 +292,77 @@ void ATDPlayerController::HandleGoldChanged(int32 Gold)
 	{
 		UpdatePreviewMaterial();
 		BroadcastBuildStateChanged();
+	}
+
+	if (IsValid(SelectedTower))
+	{
+		OnTowerSelectionChanged.Broadcast();
+	}
+}
+
+void ATDPlayerController::ClearTowerSelection()
+{
+	SelectTower(nullptr);
+}
+
+void ATDPlayerController::UpgradeSelectedTower()
+{
+	ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>();
+	if (GameMode && GameMode->UpgradeTower(SelectedTower))
+	{
+		ShowRangeIndicator(SelectedTower);
+		OnTowerSelectionChanged.Broadcast();
+	}
+}
+
+void ATDPlayerController::SellSelectedTower()
+{
+	ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>();
+	ATDTowerBase* Tower = SelectedTower;
+	ClearTowerSelection();
+	if (GameMode)
+	{
+		GameMode->SellTower(Tower);
+	}
+}
+
+void ATDPlayerController::SelectTower(ATDTowerBase* Tower)
+{
+	if (Tower == SelectedTower)
+	{
+		return;
+	}
+
+	SelectedTower = Tower;
+	ShowRangeIndicator(Tower);
+	OnTowerSelectionChanged.Broadcast();
+}
+
+void ATDPlayerController::ShowRangeIndicator(const ATDTowerBase* Tower)
+{
+	if (!IsValid(Tower))
+	{
+		if (IsValid(RangeIndicator))
+		{
+			RangeIndicator->Hide();
+		}
+		return;
+	}
+
+	if (!IsValid(RangeIndicator))
+	{
+		UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+		if (!SpawnSubsystem || !ensureMsgf(RangeIndicatorClass, TEXT("RangeIndicatorClass is not set in %s"),
+				*GetClass()->GetName()))
+		{
+			return;
+		}
+		RangeIndicator = Cast<ATDRangeIndicator>(SpawnSubsystem->SpawnEffect(RangeIndicatorClass, FTransform::Identity));
+	}
+
+	if (IsValid(RangeIndicator))
+	{
+		RangeIndicator->ShowAt(Tower->GetActorLocation(), Tower->GetRange());
 	}
 }
 

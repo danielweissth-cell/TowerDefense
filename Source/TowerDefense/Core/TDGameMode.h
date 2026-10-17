@@ -6,6 +6,7 @@
 
 class ATDEnemyBase;
 class ATDTowerBase;
+class UTDGameRulesData;
 class UTDTowerData;
 struct FTDDamageInfo;
 
@@ -29,6 +30,21 @@ public:
 	/** Pays for and places a tower on the cell. Returns nullptr if it cannot be built there. */
 	ATDTowerBase* BuildTower(UTDTowerData* TowerData, const FIntPoint& Cell);
 
+	/** Gold needed to upgrade the tower to its next level, or 0 if it is at the last level. */
+	int32 GetUpgradeCost(const ATDTowerBase* Tower) const;
+
+	/** True if the tower has a next level and the player can pay for it. */
+	bool CanUpgradeTower(const ATDTowerBase* Tower) const;
+
+	/** Pays for and applies the next level. Returns false if it cannot be upgraded. */
+	bool UpgradeTower(ATDTowerBase* Tower);
+
+	/** Gold the player gets back for selling the tower. */
+	int32 GetSellValue(const ATDTowerBase* Tower) const;
+
+	/** Removes the tower, frees its cell and returns part of the invested gold. */
+	void SellTower(ATDTowerBase* Tower);
+
 	/** Debug: towers cost nothing. */
 	void SetFreeBuild(bool bInFreeBuild) { bFreeBuild = bInFreeBuild; }
 
@@ -37,7 +53,15 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+protected:
+	/** Economy and other shared rules. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Rules")
+	TObjectPtr<UTDGameRulesData> GameRules;
+
 private:
+	/** Spends gold unless free build is on. Returns false if there is not enough. */
+	bool TrySpendGold(int32 Amount);
+
 	void HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy);
 
 	void HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow);

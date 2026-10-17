@@ -41,10 +41,31 @@ public:
 
 	void SetGridCell(const FIntPoint& InGridCell) { GridCell = InGridCell; }
 
+	/** Current level, 0 = first. */
+	int32 GetLevelIndex() const { return LevelIndex; }
+
+	/** True if the tower data has a level after the current one. */
+	bool HasNextLevel() const;
+
+	/** Moves to the next level and applies its stats. Gold is handled by ATDGameMode. */
+	void Upgrade();
+
+	/** Gold spent on this tower (build + upgrades); the sell price is a part of it. */
+	int32 GetInvestedGold() const { return InvestedGold; }
+
+	void AddInvestedGold(int32 Gold) { InvestedGold += Gold; }
+
 protected:
 	virtual void BeginPlay() override;
 
+	/** Visual reaction to an upgrade (model, effect, sound). LevelIndex 0 = first level. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "TD|Tower")
+	void OnLevelChanged(int32 NewLevelIndex);
+
 private:
+	/** Caches the stats of the current level. Returns false if the row is missing. */
+	bool ApplyLevelStats();
+
 	/** Picks the enemy closest to the castle among those in range that the tower can attack. */
 	void UpdateTarget();
 
@@ -95,6 +116,8 @@ private:
 
 	/** Level index into UTDTowerData::Levels. */
 	int32 LevelIndex = 0;
+
+	int32 InvestedGold = 0;
 
 	bool bIsPreview = false;
 

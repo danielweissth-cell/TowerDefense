@@ -5,6 +5,7 @@
 #include "TDPlayerController.generated.h"
 
 class ATDGridOverlay;
+class ATDRangeIndicator;
 class ATDTowerBase;
 class UInputAction;
 class UInputMappingContext;
@@ -13,10 +14,11 @@ class UTDTowerData;
 class UUserWidget;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnBuildStateChanged);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnTowerSelectionChanged);
 
 /**
- * Player input entry point. Recognizes taps (the camera pawn handles drag and pinch)
- * and runs build mode: choose tower -> tap a cell -> preview -> confirm.
+ * Player input entry point. Recognizes taps (the camera pawn handles drag and pinch),
+ * runs build mode (choose tower -> tap a cell -> preview -> confirm) and tower selection (tap a tower -> upgrade / sell).
  * UI calls the public commands and listens to OnBuildStateChanged; the rules live in ATDGameMode.
  */
 UCLASS()
@@ -53,6 +55,23 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "TD|Build")
 	FTDOnBuildStateChanged OnBuildStateChanged;
 
+	UFUNCTION(BlueprintPure, Category = "TD|Tower")
+	ATDTowerBase* GetSelectedTower() const { return SelectedTower; }
+
+	UFUNCTION(BlueprintCallable, Category = "TD|Tower")
+	void ClearTowerSelection();
+
+	UFUNCTION(BlueprintCallable, Category = "TD|Tower")
+	void UpgradeSelectedTower();
+
+	/** Sells the selected tower and clears the selection. */
+	UFUNCTION(BlueprintCallable, Category = "TD|Tower")
+	void SellSelectedTower();
+
+	/** Broadcast when a tower is selected or deselected, upgraded, or affordability changes. */
+	UPROPERTY(BlueprintAssignable, Category = "TD|Tower")
+	FTDOnTowerSelectionChanged OnTowerSelectionChanged;
+
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
@@ -77,6 +96,11 @@ private:
 	void UpdatePreviewMaterial();
 
 	void SetGridOverlayVisible(bool bVisible);
+
+	void SelectTower(ATDTowerBase* Tower);
+
+	/** Shows the range disc around a tower, or hides it with nullptr. */
+	void ShowRangeIndicator(const ATDTowerBase* Tower);
 
 	UFUNCTION()
 	void HandleGoldChanged(int32 Gold);
@@ -112,6 +136,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
 	TSubclassOf<ATDGridOverlay> GridOverlayClass;
 
+	/** Range disc around the selected tower and the build preview. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
+	TSubclassOf<ATDRangeIndicator> RangeIndicatorClass;
+
 	/** Preview tower material when it can be built. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
 	TObjectPtr<UMaterialInterface> PreviewValidMaterial;
@@ -132,6 +160,12 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<ATDGridOverlay> GridOverlay;
+
+	UPROPERTY(Transient)
+	TObjectPtr<ATDRangeIndicator> RangeIndicator;
+
+	UPROPERTY(Transient)
+	TObjectPtr<ATDTowerBase> SelectedTower;
 
 	FIntPoint PreviewCell = FIntPoint::NoneValue;
 

@@ -45,23 +45,53 @@ void ATDTowerBase::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (bIsPreview)
-	{
-		SetActorEnableCollision(false);
-		return;
-	}
-
 	if (!IsValid(TowerData))
 	{
 		UE_LOG(LogTD, Error, TEXT("%s has no tower data; was it spawned outside UTDSpawnSubsystem?"), *GetName());
 		return;
 	}
 
+	if (bIsPreview)
+	{
+		SetActorEnableCollision(false);
+	}
+
+	// The preview needs stats too (the build range indicator shows its Range), but it never shoots.
+	if (!ApplyLevelStats() || bIsPreview)
+	{
+		return;
+	}
+
+	// Random first delay spreads the searches of many towers over different frames.
+	GetWorldTimerManager().SetTimer(TargetSearchTimerHandle, this, &ThisClass::UpdateTarget, TargetSearchInterval, true,
+		FMath::FRandRange(0.0f, TargetSearchInterval));
+}
+
+bool ATDTowerBase::HasNextLevel() const
+{
+	return IsValid(TowerData) && LevelIndex + 1 < TowerData->GetLevelCount();
+}
+
+void ATDTowerBase::Upgrade()
+{
+	if (!ensureMsgf(HasNextLevel(), TEXT("%s: no level to upgrade to"), *GetName()))
+	{
+		return;
+	}
+
+	++LevelIndex;
+	ApplyLevelStats();
+	OnLevelChanged(LevelIndex);
+}
+
+bool ATDTowerBase::ApplyLevelStats()
+{
 	const FTDTowerStatsRow* Stats = TowerData->FindStats(LevelIndex);
 	if (!Stats)
 	{
-		UE_LOG(LogTD, Error, TEXT("%s: stats row is not set in %s"), *GetName(), *TowerData->GetName());
-		return;
+		UE_LOG(LogTD, Error, TEXT("%s: stats row of level %d is not set in %s"), *GetName(), LevelIndex + 1,
+			*TowerData->GetName());
+		return false;
 	}
 
 	Range = Stats->Range;
@@ -69,10 +99,7 @@ void ATDTowerBase::BeginPlay()
 	Damage = Stats->Damage;
 	FireInterval = Stats->FireInterval;
 	ProjectileSpeed = Stats->ProjectileSpeed;
-
-	// Random first delay spreads the searches of many towers over different frames.
-	GetWorldTimerManager().SetTimer(TargetSearchTimerHandle, this, &ThisClass::UpdateTarget, TargetSearchInterval, true,
-		FMath::FRandRange(0.0f, TargetSearchInterval));
+	return true;
 }
 
 void ATDTowerBase::Tick(float DeltaSeconds)

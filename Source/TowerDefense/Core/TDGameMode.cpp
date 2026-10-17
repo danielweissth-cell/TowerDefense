@@ -6,6 +6,7 @@
 #include "Core/TDWorldSettings.h"
 #include "Data/TDEnemyData.h"
 #include "Data/TDEnemyStatsRow.h"
+#include "Data/TDGameRulesData.h"
 #include "Data/TDLevelData.h"
 #include "Data/TDTowerData.h"
 #include "Data/TDTowerStatsRow.h"
@@ -71,7 +72,6 @@ ATDTowerBase* ATDGameMode::BuildTower(UTDTowerData* TowerData, const FIntPoint& 
 
 	UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
 	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
-	ATDGameState* TDGameState = GetGameState<ATDGameState>();
 	if (!SpawnSubsystem)
 	{
 		return nullptr;
@@ -83,13 +83,84 @@ ATDTowerBase* ATDGameMode::BuildTower(UTDTowerData* TowerData, const FIntPoint& 
 		return nullptr;
 	}
 
+	const int32 Cost = bFreeBuild ? 0 : GetBuildCost(TowerData);
+	TrySpendGold(Cost);
+	Tower->AddInvestedGold(Cost);
 	Tower->SetGridCell(Cell);
 	Grid->SetOccupant(Cell, Tower);
-	if (!bFreeBuild)
-	{
-		TDGameState->SetGold(TDGameState->GetGold() - GetBuildCost(TowerData));
-	}
 	return Tower;
+}
+
+int32 ATDGameMode::GetUpgradeCost(const ATDTowerBase* Tower) const
+{
+	if (!IsValid(Tower) || !Tower->HasNextLevel())
+	{
+		return 0;
+	}
+
+	const FTDTowerStatsRow* NextStats = Tower->GetTowerData()->FindStats(Tower->GetLevelIndex() + 1);
+	return NextStats ? NextStats->Cost : 0;
+}
+
+bool ATDGameMode::CanUpgradeTower(const ATDTowerBase* Tower) const
+{
+	const ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	return IsValid(Tower) && !Tower->IsPreview() && Tower->HasNextLevel() && TDGameState
+		&& (bFreeBuild || TDGameState->GetGold() >= GetUpgradeCost(Tower));
+}
+
+bool ATDGameMode::UpgradeTower(ATDTowerBase* Tower)
+{
+	if (!CanUpgradeTower(Tower))
+	{
+		return false;
+	}
+
+	const int32 Cost = bFreeBuild ? 0 : GetUpgradeCost(Tower);
+	TrySpendGold(Cost);
+	Tower->AddInvestedGold(Cost);
+	Tower->Upgrade();
+	return true;
+}
+
+int32 ATDGameMode::GetSellValue(const ATDTowerBase* Tower) const
+{
+	if (!IsValid(Tower) || !ensureMsgf(GameRules, TEXT("GameRules is not set in %s"), *GetClass()->GetName()))
+	{
+		return 0;
+	}
+
+	return FMath::FloorToInt32(Tower->GetInvestedGold() * GameRules->SellRefundRatio);
+}
+
+void ATDGameMode::SellTower(ATDTowerBase* Tower)
+{
+	ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!IsValid(Tower) || Tower->IsPreview() || !TDGameState || !Grid || !SpawnSubsystem)
+	{
+		return;
+	}
+
+	TDGameState->SetGold(TDGameState->GetGold() + GetSellValue(Tower));
+	if (Grid->GetOccupant(Tower->GetGridCell()) == Tower)
+	{
+		Grid->SetOccupant(Tower->GetGridCell(), nullptr);
+	}
+	SpawnSubsystem->DespawnTower(Tower);
+}
+
+bool ATDGameMode::TrySpendGold(int32 Amount)
+{
+	ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	if (!TDGameState || TDGameState->GetGold() < Amount)
+	{
+		return false;
+	}
+
+	TDGameState->SetGold(TDGameState->GetGold() - Amount);
+	return true;
 }
 
 void ATDGameMode::BeginPlay()

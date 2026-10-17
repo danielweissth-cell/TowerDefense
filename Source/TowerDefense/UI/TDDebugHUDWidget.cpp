@@ -7,6 +7,8 @@
 #include "Core/TDPlayerController.h"
 #include "Core/TDWorldSettings.h"
 #include "Data/TDLevelData.h"
+#include "Data/TDTowerData.h"
+#include "Towers/TDTowerBase.h"
 #include "UI/TDBuildButtonWidget.h"
 #include "Core/TDGameState.h"
 #include "Engine/World.h"
@@ -24,11 +26,15 @@ void UTDDebugHUDWidget::NativeConstruct()
 	CreateBuildButtons();
 	ConfirmBuildButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleConfirmBuildClicked);
 	CancelBuildButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleCancelBuildClicked);
+	UpgradeButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleUpgradeClicked);
+	SellButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSellClicked);
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->OnBuildStateChanged.AddUniqueDynamic(this, &ThisClass::HandleBuildStateChanged);
+		PlayerController->OnTowerSelectionChanged.AddUniqueDynamic(this, &ThisClass::HandleTowerSelectionChanged);
 	}
 	HandleBuildStateChanged();
+	HandleTowerSelectionChanged();
 
 	ObservedGameState = GameState;
 	GameState->OnLivesChanged.AddDynamic(this, &ThisClass::HandleLivesChanged);
@@ -49,6 +55,7 @@ void UTDDebugHUDWidget::NativeDestruct()
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->OnBuildStateChanged.RemoveDynamic(this, &ThisClass::HandleBuildStateChanged);
+		PlayerController->OnTowerSelectionChanged.RemoveDynamic(this, &ThisClass::HandleTowerSelectionChanged);
 	}
 
 	Super::NativeDestruct();
@@ -94,10 +101,7 @@ void UTDDebugHUDWidget::CreateBuildButtons()
 void UTDDebugHUDWidget::HandleBuildStateChanged()
 {
 	const ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>();
-	const bool bInBuildMode = PlayerController && PlayerController->IsInBuildMode();
-
-	BuildMenuPanel->SetVisibility(bInBuildMode ? ESlateVisibility::Collapsed : ESlateVisibility::SelfHitTestInvisible);
-	BuildConfirmPanel->SetVisibility(bInBuildMode ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+	UpdatePanelVisibility();
 	ConfirmBuildButton->SetVisibility(
 		PlayerController && PlayerController->HasBuildPreview() ? ESlateVisibility::Visible : ESlateVisibility::Hidden);
 	ConfirmBuildButton->SetIsEnabled(PlayerController && PlayerController->CanConfirmBuild());
@@ -117,4 +121,69 @@ void UTDDebugHUDWidget::HandleCancelBuildClicked()
 	{
 		PlayerController->CancelBuildMode();
 	}
+}
+
+void UTDDebugHUDWidget::HandleTowerSelectionChanged()
+{
+	UpdatePanelVisibility();
+
+	const ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>();
+	const ATDTowerBase* Tower = PlayerController ? PlayerController->GetSelectedTower() : nullptr;
+	const ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>();
+	if (!IsValid(Tower) || !GameMode)
+	{
+		return;
+	}
+
+	FFormatNamedArguments TitleArguments;
+	TitleArguments.Add(TEXT("Name"), Tower->GetTowerData()->DisplayName);
+	TitleArguments.Add(TEXT("Level"), FText::AsNumber(Tower->GetLevelIndex() + 1));
+	TowerTitleText->SetText(FText::Format(TowerTitleFormat, TitleArguments));
+
+	if (Tower->HasNextLevel())
+	{
+		FFormatNamedArguments UpgradeArguments;
+		UpgradeArguments.Add(TEXT("Cost"), FText::AsNumber(GameMode->GetUpgradeCost(Tower)));
+		UpgradeLabel->SetText(FText::Format(UpgradeFormat, UpgradeArguments));
+	}
+	else
+	{
+		UpgradeLabel->SetText(MaxLevelText);
+	}
+	UpgradeButton->SetIsEnabled(GameMode->CanUpgradeTower(Tower));
+
+	FFormatNamedArguments SellArguments;
+	SellArguments.Add(TEXT("Gold"), FText::AsNumber(GameMode->GetSellValue(Tower)));
+	SellLabel->SetText(FText::Format(SellFormat, SellArguments));
+}
+
+void UTDDebugHUDWidget::HandleUpgradeClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->UpgradeSelectedTower();
+	}
+}
+
+void UTDDebugHUDWidget::HandleSellClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->SellSelectedTower();
+	}
+}
+
+void UTDDebugHUDWidget::UpdatePanelVisibility()
+{
+	const ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>();
+	const bool bInBuildMode = PlayerController && PlayerController->IsInBuildMode();
+	const bool bHasSelection = PlayerController && IsValid(PlayerController->GetSelectedTower());
+
+	const auto VisibleIf = [](bool bVisible)
+	{
+		return bVisible ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed;
+	};
+	BuildMenuPanel->SetVisibility(VisibleIf(!bInBuildMode && !bHasSelection));
+	BuildConfirmPanel->SetVisibility(VisibleIf(bInBuildMode));
+	TowerPanel->SetVisibility(VisibleIf(bHasSelection));
 }
