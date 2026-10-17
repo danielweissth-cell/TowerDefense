@@ -9,6 +9,7 @@ class UButton;
 class UPanelWidget;
 class UTDBuildButtonWidget;
 class UTextBlock;
+enum class ETDMatchResult : uint8;
 
 /**
  * Temporary HUD for prototyping (lives, gold, waves, build menu, selected tower panel). Replaced by the real HUD in Stage 6.
@@ -65,6 +66,12 @@ private:
 
 	/** Updates the countdown text and the next wave button (visibility, bonus). */
 	void UpdateNextWave();
+
+	UFUNCTION()
+	void HandleMatchEnded(ETDMatchResult Result);
+
+	UFUNCTION()
+	void HandleRestartClicked();
 
 protected:
 	UPROPERTY(meta = (BindWidget))
@@ -164,6 +171,24 @@ protected:
 	/** Button label with a {Gold} bonus. Pick the ST_UI entry UI.Wave.CallWithBonus. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText NextWaveWithBonusFormat;
+
+	/** End screen over the whole HUD; hidden while the level is played. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UPanelWidget> EndPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> ResultText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> RestartButton;
+
+	/** Pick the ST_UI entry UI.Result.Victory. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText VictoryText;
+
+	/** Pick the ST_UI entry UI.Result.Defeat. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText DefeatText;
 
 private:
 	TWeakObjectPtr<ATDGameState> ObservedGameState;

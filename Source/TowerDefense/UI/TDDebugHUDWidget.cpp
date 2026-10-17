@@ -41,10 +41,13 @@ void UTDDebugHUDWidget::NativeConstruct()
 	GameState->OnGoldChanged.AddDynamic(this, &ThisClass::HandleGoldChanged);
 	GameState->OnWaveChanged.AddDynamic(this, &ThisClass::HandleWaveChanged);
 	GameState->OnWaveCountdownChanged.AddDynamic(this, &ThisClass::HandleWaveCountdownChanged);
+	GameState->OnMatchEnded.AddDynamic(this, &ThisClass::HandleMatchEnded);
 	NextWaveButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleNextWaveClicked);
+	RestartButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleRestartClicked);
 	HandleLivesChanged(GameState->GetLives());
 	HandleGoldChanged(GameState->GetGold());
 	HandleWaveChanged(GameState->GetCurrentWave(), GameState->GetTotalWaves());
+	HandleMatchEnded(GameState->GetMatchResult());
 }
 
 void UTDDebugHUDWidget::NativeDestruct()
@@ -55,6 +58,7 @@ void UTDDebugHUDWidget::NativeDestruct()
 		GameState->OnGoldChanged.RemoveDynamic(this, &ThisClass::HandleGoldChanged);
 		GameState->OnWaveChanged.RemoveDynamic(this, &ThisClass::HandleWaveChanged);
 		GameState->OnWaveCountdownChanged.RemoveDynamic(this, &ThisClass::HandleWaveCountdownChanged);
+		GameState->OnMatchEnded.RemoveDynamic(this, &ThisClass::HandleMatchEnded);
 	}
 	ObservedGameState.Reset();
 
@@ -184,12 +188,14 @@ void UTDDebugHUDWidget::UpdatePanelVisibility()
 	const ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>();
 	const bool bInBuildMode = PlayerController && PlayerController->IsInBuildMode();
 	const bool bHasSelection = PlayerController && IsValid(PlayerController->GetSelectedTower());
+	const ATDGameState* GameState = ObservedGameState.Get();
+	const bool bIsMatchOver = GameState && GameState->IsMatchOver();
 
 	const auto VisibleIf = [](bool bVisible)
 	{
 		return bVisible ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed;
 	};
-	BuildMenuPanel->SetVisibility(VisibleIf(!bInBuildMode && !bHasSelection));
+	BuildMenuPanel->SetVisibility(VisibleIf(!bInBuildMode && !bHasSelection && !bIsMatchOver));
 	BuildConfirmPanel->SetVisibility(VisibleIf(bInBuildMode));
 	TowerPanel->SetVisibility(VisibleIf(bHasSelection));
 }
@@ -246,5 +252,27 @@ void UTDDebugHUDWidget::UpdateNextWave()
 	else
 	{
 		NextWaveLabel->SetText(NextWaveText);
+	}
+}
+
+void UTDDebugHUDWidget::HandleMatchEnded(ETDMatchResult Result)
+{
+	const bool bIsMatchOver = Result != ETDMatchResult::None;
+	EndPanel->SetVisibility(bIsMatchOver ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	if (!bIsMatchOver)
+	{
+		return;
+	}
+
+	ResultText->SetText(Result == ETDMatchResult::Victory ? VictoryText : DefeatText);
+	UpdatePanelVisibility();
+	UpdateNextWave();
+}
+
+void UTDDebugHUDWidget::HandleRestartClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->RestartMatch();
 	}
 }

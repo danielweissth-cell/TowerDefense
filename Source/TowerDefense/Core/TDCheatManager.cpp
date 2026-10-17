@@ -92,6 +92,22 @@ void UTDCheatManager::TDSkipWave()
 	TDStartNextWave();
 }
 
+void UTDCheatManager::TDWin()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->EndMatch(ETDMatchResult::Victory);
+	}
+}
+
+void UTDCheatManager::TDLose()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->EndMatch(ETDMatchResult::Defeat);
+	}
+}
+
 void UTDCheatManager::TDFreeBuild()
 {
 	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())

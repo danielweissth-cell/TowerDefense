@@ -12,6 +12,7 @@ class UInputMappingContext;
 class UMaterialInterface;
 class UTDTowerData;
 class UUserWidget;
+enum class ETDMatchResult : uint8;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnBuildStateChanged);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnTowerSelectionChanged);
@@ -72,6 +73,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TD|Wave")
 	void CallNextWave();
 
+	/** Reloads the level (end screen button). */
+	UFUNCTION(BlueprintCallable, Category = "TD|Match")
+	void RestartMatch();
+
 	/** Broadcast when a tower is selected or deselected, upgraded, or affordability changes. */
 	UPROPERTY(BlueprintAssignable, Category = "TD|Tower")
 	FTDOnTowerSelectionChanged OnTowerSelectionChanged;
@@ -108,6 +113,9 @@ private:
 
 	UFUNCTION()
 	void HandleGoldChanged(int32 Gold);
+
+	UFUNCTION()
+	void HandleMatchEnded(ETDMatchResult Result);
 
 	void BroadcastBuildStateChanged();
 

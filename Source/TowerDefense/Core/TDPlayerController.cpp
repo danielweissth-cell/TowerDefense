@@ -34,6 +34,7 @@ void ATDPlayerController::BeginPlay()
 	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
 	{
 		TDGameState->OnGoldChanged.AddDynamic(this, &ThisClass::HandleGoldChanged);
+		TDGameState->OnMatchEnded.AddDynamic(this, &ThisClass::HandleMatchEnded);
 	}
 
 	if (!ensureMsgf(GameplayMappingContext, TEXT("GameplayMappingContext is not set in %s"), *GetClass()->GetName()))
@@ -78,7 +79,8 @@ void ATDPlayerController::SetupInputComponent()
 
 void ATDPlayerController::BeginBuildMode(UTDTowerData* TowerData)
 {
-	if (!IsValid(TowerData))
+	const ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>();
+	if (!IsValid(TowerData) || (TDGameState && TDGameState->IsMatchOver()))
 	{
 		return;
 	}
@@ -306,6 +308,20 @@ void ATDPlayerController::CallNextWave()
 	{
 		GameMode->CallNextWave();
 	}
+}
+
+void ATDPlayerController::RestartMatch()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->RestartMatch();
+	}
+}
+
+void ATDPlayerController::HandleMatchEnded(ETDMatchResult Result)
+{
+	CancelBuildMode();
+	ClearTowerSelection();
 }
 
 void ATDPlayerController::ClearTowerSelection()

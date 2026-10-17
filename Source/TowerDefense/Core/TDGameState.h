@@ -9,6 +9,17 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnGoldChanged, int32, Gold);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTDOnWaveChanged, int32, CurrentWave, int32, TotalWaves);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnWaveCountdownChanged, int32, SecondsLeft);
 
+/** How the level ended. None while it is being played. */
+UENUM(BlueprintType)
+enum class ETDMatchResult : uint8
+{
+	None,
+	Victory,
+	Defeat
+};
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnMatchEnded, ETDMatchResult, Result);
+
 /** Holds the level's shared state (lives, gold, wave) and broadcasts changes to UI and other systems. */
 UCLASS()
 class TOWERDEFENSE_API ATDGameState : public AGameStateBase
@@ -55,6 +66,17 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "TD|Wave")
 	FTDOnWaveCountdownChanged OnWaveCountdownChanged;
 
+	UFUNCTION(BlueprintPure, Category = "TD|Match")
+	ETDMatchResult GetMatchResult() const { return MatchResult; }
+
+	bool IsMatchOver() const { return MatchResult != ETDMatchResult::None; }
+
+	/** Records the result once and broadcasts OnMatchEnded. Later calls are ignored. */
+	void SetMatchResult(ETDMatchResult Result);
+
+	UPROPERTY(BlueprintAssignable, Category = "TD|Match")
+	FTDOnMatchEnded OnMatchEnded;
+
 private:
 	int32 Lives = 0;
 
@@ -65,4 +87,6 @@ private:
 	int32 TotalWaves = 0;
 
 	int32 SecondsUntilNextWave = -1;
+
+	ETDMatchResult MatchResult = ETDMatchResult::None;
 };

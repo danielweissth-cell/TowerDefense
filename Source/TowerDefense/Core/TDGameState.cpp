@@ -46,3 +46,14 @@ void ATDGameState::SetSecondsUntilNextWave(int32 Seconds)
 	SecondsUntilNextWave = Seconds;
 	OnWaveCountdownChanged.Broadcast(SecondsUntilNextWave);
 }
+
+void ATDGameState::SetMatchResult(ETDMatchResult Result)
+{
+	if (IsMatchOver() || Result == ETDMatchResult::None)
+	{
+		return;
+	}
+
+	MatchResult = Result;
+	OnMatchEnded.Broadcast(MatchResult);
+}

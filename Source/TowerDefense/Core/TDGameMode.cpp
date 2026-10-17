@@ -14,6 +14,7 @@
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "Systems/TDWaveSubsystem.h"
+#include "Kismet/GameplayStatics.h"
 #include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
 
@@ -183,6 +184,7 @@ void ATDGameMode::BeginPlay()
 	{
 		WaveSubsystem->OnWaveStarted.AddUObject(this, &ThisClass::HandleWaveStarted);
 		WaveSubsystem->OnCountdownChanged.AddUObject(this, &ThisClass::HandleWaveCountdownChanged);
+		WaveSubsystem->OnAllWavesCompleted.AddUObject(this, &ThisClass::HandleAllWavesCompleted);
 		if (ATDGameState* TDGameState = GetGameState<ATDGameState>())
 		{
 			TDGameState->SetWave(0, WaveSubsystem->GetWaveCount());
@@ -267,21 +269,39 @@ void ATDGameMode::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& Ki
 	TDGameState->SetGold(TDGameState->GetGold() + Stats->GoldReward);
 }
 
+void ATDGameMode::HandleAllWavesCompleted()
+{
+	EndMatch(ETDMatchResult::Victory);
+}
+
 void ATDGameMode::HandleLivesChanged(int32 Lives)
 {
-	if (Lives > 0)
+	if (Lives <= 0)
 	{
-		// Lives can only come back after defeat through cheats; allow defeat to happen again.
-		bIsDefeated = false;
+		EndMatch(ETDMatchResult::Defeat);
+	}
+}
+
+void ATDGameMode::EndMatch(ETDMatchResult Result)
+{
+	ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	if (!TDGameState || TDGameState->IsMatchOver() || Result == ETDMatchResult::None)
+	{
 		return;
 	}
 
-	if (bIsDefeated)
+	if (UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>())
 	{
-		return;
+		WaveSubsystem->StopWaves();
 	}
 
-	// Full defeat flow (screen, restart) comes with Stage 4.
-	bIsDefeated = true;
-	UE_LOG(LogTD, Log, TEXT("Defeat: no lives left"));
+	// Pausing freezes enemies, towers and timers; the UI keeps working.
+	UGameplayStatics::SetGamePaused(this, true);
+	UE_LOG(LogTD, Log, TEXT("Match ended: %s"), *UEnum::GetValueAsString(Result));
+	TDGameState->SetMatchResult(Result);
+}
+
+void ATDGameMode::RestartMatch()
+{
+	UGameplayStatics::OpenLevel(this, FName(UGameplayStatics::GetCurrentLevelName(this)));
 }

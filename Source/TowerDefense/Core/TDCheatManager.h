@@ -40,6 +40,14 @@ public:
 	UFUNCTION(Exec)
 	void TDSkipWave();
 
+	/** Ends the level with a victory. */
+	UFUNCTION(Exec)
+	void TDWin();
+
+	/** Ends the level with a defeat. */
+	UFUNCTION(Exec)
+	void TDLose();
+
 	/** Toggles free building: towers cost nothing. */
 	UFUNCTION(Exec)
 	void TDFreeBuild();

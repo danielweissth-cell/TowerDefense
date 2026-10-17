@@ -9,6 +9,7 @@ class ATDTowerBase;
 class UTDGameRulesData;
 class UTDTowerData;
 struct FTDDamageInfo;
+enum class ETDMatchResult : uint8;
 
 /** Level rules: start, victory, defeat. Wires up the project's controller, state and camera classes. */
 UCLASS()
@@ -54,6 +55,12 @@ public:
 	/** Starts the next wave now and pays the early call bonus. */
 	void CallNextWave();
 
+	/** Ends the level: stops the waves, pauses the world and records the result (DECISIONS #63). Only the first call counts. */
+	void EndMatch(ETDMatchResult Result);
+
+	/** Reloads the current level from scratch. */
+	void RestartMatch();
+
 	/** Debug: towers cost nothing. */
 	void SetFreeBuild(bool bInFreeBuild) { bFreeBuild = bInFreeBuild; }
 
@@ -82,7 +89,7 @@ private:
 
 	void HandleWaveCountdownChanged(int32 SecondsLeft);
 
-	bool bIsDefeated = false;
+	void HandleAllWavesCompleted();
 
 	bool bFreeBuild = false;
 };
