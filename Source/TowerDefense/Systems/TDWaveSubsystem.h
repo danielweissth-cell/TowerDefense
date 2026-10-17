@@ -6,7 +6,6 @@
 #include "TDWaveSubsystem.generated.h"
 
 class ATDEnemyBase;
-class ATDPath;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnWaveEvent, int32 /*WaveIndex*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnWaveCountdown, int32 /*SecondsLeft*/);
@@ -59,8 +58,6 @@ private:
 	void StartGroup(int32 GroupIndex);
 
 	void SpawnFromGroup(int32 GroupIndex);
-
-	ATDPath* FindPath(const FName& PathId) const;
 
 	void HandleEnemyRemoved(ATDEnemyBase* Enemy);
 

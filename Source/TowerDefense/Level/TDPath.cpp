@@ -1,6 +1,9 @@
 #include "Level/TDPath.h"
 
 #include "Components/SplineComponent.h"
+#include "Core/TDGameplayTags.h"
+#include "Engine/World.h"
+#include "EngineUtils.h"
 
 ATDPath::ATDPath()
 {
@@ -31,4 +34,26 @@ FVector ATDPath::GetLocationAtDistance(float Distance) const
 FRotator ATDPath::GetRotationAtDistance(float Distance) const
 {
 	return Spline->GetRotationAtDistanceAlongSpline(Distance, ESplineCoordinateSpace::World);
+}
+
+FGameplayTag ATDPath::GetTravelTag() const
+{
+	return TDGameplayTags::Enemy_Ground;
+}
+
+ATDPath* ATDPath::FindRouteFor(const UWorld* World, const FGameplayTagContainer& EnemyTags, const FName& PathId)
+{
+	if (!World)
+	{
+		return nullptr;
+	}
+
+	for (ATDPath* Path : TActorRange<ATDPath>(World))
+	{
+		if (EnemyTags.HasTag(Path->GetTravelTag()) && (PathId.IsNone() || Path->GetPathId() == PathId))
+		{
+			return Path;
+		}
+	}
+	return nullptr;
 }

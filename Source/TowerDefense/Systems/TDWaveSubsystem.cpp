@@ -1,6 +1,7 @@
 #include "Systems/TDWaveSubsystem.h"
 
 #include "Core/TDWorldSettings.h"
+#include "Data/TDEnemyData.h"
 #include "Data/TDLevelData.h"
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
@@ -135,7 +136,8 @@ void UTDWaveSubsystem::SpawnFromGroup(int32 GroupIndex)
 	}
 
 	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
-	ATDPath* Path = FindPath(Group.PathId);
+	ATDPath* Path =
+		IsValid(Group.Enemy) ? ATDPath::FindRouteFor(GetWorld(), Group.Enemy->EnemyTags, Group.PathId) : nullptr;
 	ATDEnemyBase* Enemy = SpawnSubsystem && Path ? SpawnSubsystem->SpawnEnemy(Group.Enemy, Path) : nullptr;
 	if (Enemy)
 	{
@@ -147,18 +149,6 @@ void UTDWaveSubsystem::SpawnFromGroup(int32 GroupIndex)
 			CurrentWaveIndex + 1, GroupIndex + 1, *Group.PathId.ToString());
 		CheckWaveCompleted();
 	}
-}
-
-ATDPath* UTDWaveSubsystem::FindPath(const FName& PathId) const
-{
-	for (ATDPath* Path : TActorRange<ATDPath>(GetWorld()))
-	{
-		if (PathId.IsNone() || Path->GetPathId() == PathId)
-		{
-			return Path;
-		}
-	}
-	return nullptr;
 }
 
 void UTDWaveSubsystem::HandleEnemyRemoved(ATDEnemyBase* Enemy)

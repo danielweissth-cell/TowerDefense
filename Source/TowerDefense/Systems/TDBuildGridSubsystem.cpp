@@ -102,6 +102,11 @@ void UTDBuildGridSubsystem::BlockRoadCells()
 
 	for (const ATDPath* Path : TActorRange<ATDPath>(GetWorld()))
 	{
+		if (!Path->BlocksBuildGrid())
+		{
+			continue;
+		}
+
 		const float HalfWidth = Path->GetRoadWidth() * 0.5f;
 		if (HalfWidth <= 0.0f)
 		{

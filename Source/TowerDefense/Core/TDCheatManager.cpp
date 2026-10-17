@@ -32,16 +32,19 @@ namespace TDCheatManager
 	constexpr float GridCellDrawFraction = 0.9f;
 }
 
-void UTDCheatManager::TDSpawnEnemies(int32 Count)
+void UTDCheatManager::TDSpawnEnemies(int32 Count, const FString& EnemyName)
 {
-	if (!IsValid(DebugEnemyData))
+	UTDEnemyData* EnemyData = FindDebugEnemy(EnemyName);
+	if (!IsValid(EnemyData))
 	{
-		UE_LOG(LogTD, Error, TEXT("TDSpawnEnemies: DebugEnemyData is not set in %s"), *GetClass()->GetName());
 		return;
 	}
 
-	PendingSpawnCount += FMath::Max(Count, 0);
-	if (!GetWorld()->GetTimerManager().IsTimerActive(SpawnTimerHandle))
+	for (int32 Index = 0; Index < Count; ++Index)
+	{
+		SpawnQueue.Add(EnemyData);
+	}
+	if (!SpawnQueue.IsEmpty() && !GetWorld()->GetTimerManager().IsTimerActive(SpawnTimerHandle))
 	{
 		GetWorld()->GetTimerManager().SetTimer(SpawnTimerHandle, this, &ThisClass::SpawnNextEnemy, DebugSpawnInterval,
 			true, 0.0f);
@@ -50,7 +53,7 @@ void UTDCheatManager::TDSpawnEnemies(int32 Count)
 
 void UTDCheatManager::TDKillAllEnemies()
 {
-	PendingSpawnCount = 0;
+	SpawnQueue.Reset();
 	GetWorld()->GetTimerManager().ClearTimer(SpawnTimerHandle);
 
 	if (UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>())
@@ -128,13 +131,15 @@ void UTDCheatManager::TDShowPaths()
 
 	for (const ATDPath* Path : TActorRange<ATDPath>(GetWorld()))
 	{
+		// Roads yellow, air routes cyan.
+		const FColor LineColor = Path->GetTravelTag() == TDGameplayTags::Enemy_Air ? FColor::Cyan : FColor::Yellow;
 		const float PathLength = Path->GetPathLength();
 		FVector PreviousPoint = Path->GetLocationAtDistance(0.0f);
 		for (float Distance = DebugPathSampleStep; Distance < PathLength + DebugPathSampleStep;
 			 Distance += DebugPathSampleStep)
 		{
 			const FVector Point = Path->GetLocationAtDistance(FMath::Min(Distance, PathLength));
-			DrawDebugLine(GetWorld(), PreviousPoint, Point, FColor::Yellow, true, -1.0f, 0, TDCheatManager::PathLineThickness);
+			DrawDebugLine(GetWorld(), PreviousPoint, Point, LineColor, true, -1.0f, 0, TDCheatManager::PathLineThickness);
 			PreviousPoint = Point;
 		}
 		DrawDebugSphere(GetWorld(), Path->GetLocationAtDistance(0.0f), TDCheatManager::PathEndRadius,
@@ -271,19 +276,55 @@ void UTDCheatManager::DrawGrid()
 
 void UTDCheatManager::SpawnNextEnemy()
 {
-	TActorIterator<ATDPath> PathIterator(GetWorld());
 	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
-	if (!PathIterator || !SpawnSubsystem || PendingSpawnCount <= 0)
+	if (!SpawnSubsystem || SpawnQueue.IsEmpty())
 	{
-		if (!PathIterator)
-		{
-			UE_LOG(LogTD, Error, TEXT("TDSpawnEnemies: no ATDPath in the level"));
-		}
-		PendingSpawnCount = 0;
+		SpawnQueue.Reset();
 		GetWorld()->GetTimerManager().ClearTimer(SpawnTimerHandle);
 		return;
 	}
 
-	SpawnSubsystem->SpawnEnemy(DebugEnemyData, *PathIterator);
-	--PendingSpawnCount;
+	UTDEnemyData* EnemyData = SpawnQueue[0];
+	SpawnQueue.RemoveAt(0);
+	ATDPath* Route = IsValid(EnemyData) ? ATDPath::FindRouteFor(GetWorld(), EnemyData->EnemyTags, NAME_None) : nullptr;
+	if (!Route)
+	{
+		UE_LOG(LogTD, Error, TEXT("TDSpawnEnemies: no route in the level for %s (tags %s)"), *GetNameSafe(EnemyData),
+			IsValid(EnemyData) ? *EnemyData->EnemyTags.ToStringSimple() : TEXT("none"));
+		return;
+	}
+
+	SpawnSubsystem->SpawnEnemy(EnemyData, Route);
+}
+
+UTDEnemyData* UTDCheatManager::FindDebugEnemy(const FString& EnemyName) const
+{
+	if (DebugEnemies.IsEmpty())
+	{
+		UE_LOG(LogTD, Error, TEXT("TDSpawnEnemies: DebugEnemies is empty in %s"), *GetClass()->GetName());
+		return nullptr;
+	}
+
+	if (EnemyName.IsEmpty())
+	{
+		return DebugEnemies[0];
+	}
+
+	// Asset names look like DA_Enemy_Harpy; the command takes the last part.
+	FString KnownNames;
+	for (UTDEnemyData* EnemyData : DebugEnemies)
+	{
+		if (!IsValid(EnemyData))
+		{
+			continue;
+		}
+		if (EnemyData->GetName().EndsWith(TEXT("_") + EnemyName, ESearchCase::IgnoreCase))
+		{
+			return EnemyData;
+		}
+		KnownNames += TEXT(" ") + EnemyData->GetName();
+	}
+
+	UE_LOG(LogTD, Error, TEXT("TDSpawnEnemies: unknown enemy '%s'. Known:%s"), *EnemyName, *KnownNames);
+	return nullptr;
 }

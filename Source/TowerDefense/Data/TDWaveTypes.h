@@ -25,7 +25,7 @@ struct TOWERDEFENSE_API FTDWaveGroup
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Wave", meta = (ClampMin = "0"))
 	float StartDelay = 0.0f;
 
-	/** ATDPath::PathId to walk. Empty = the only path of the level. */
+	/** ATDPath::PathId of the route. Empty = any route that fits the enemy (road or air, DECISIONS #66). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Wave")
 	FName PathId;
 };

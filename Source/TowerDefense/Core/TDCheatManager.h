@@ -16,9 +16,12 @@ class TOWERDEFENSE_API UTDCheatManager : public UCheatManager
 	GENERATED_BODY()
 
 public:
-	/** Spawns Count debug enemies on the first path in the level, one after another. */
+	/**
+	 * Spawns Count enemies one after another on a route that fits them (road or air).
+	 * EnemyName is the end of the data asset name (Harpy for DA_Enemy_Harpy); empty = the first of DebugEnemies.
+	 */
 	UFUNCTION(Exec)
-	void TDSpawnEnemies(int32 Count = 1);
+	void TDSpawnEnemies(int32 Count = 1, const FString& EnemyName = TEXT(""));
 
 	/** Removes all enemies from the level. */
 	UFUNCTION(Exec)
@@ -75,6 +78,9 @@ public:
 private:
 	void SpawnNextEnemy();
 
+	/** Enemy of DebugEnemies by name (see TDSpawnEnemies), logs the known names if there is none. */
+	UTDEnemyData* FindDebugEnemy(const FString& EnemyName) const;
+
 	void DrawEnemyHealth();
 
 	void DrawTowerRanges();
@@ -82,9 +88,9 @@ private:
 	void DrawGrid();
 
 protected:
-	/** Enemy type used by TDSpawnEnemies. */
+	/** Enemy types TDSpawnEnemies can spawn. The first one is used when no name is given. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
-	TObjectPtr<UTDEnemyData> DebugEnemyData;
+	TArray<TObjectPtr<UTDEnemyData>> DebugEnemies;
 
 	/** Distance between sampled points when drawing paths, cm. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "10"))
@@ -107,7 +113,9 @@ private:
 
 	FTimerHandle GridTimerHandle;
 
-	int32 PendingSpawnCount = 0;
+	/** Enemies TDSpawnEnemies still has to spawn, in order. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UTDEnemyData>> SpawnQueue;
 
 	bool bShowPaths = false;
 };
