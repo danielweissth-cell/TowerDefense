@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "Level/TDPath.h"
 #include "TowerDefense.h"
+#include "Towers/TDProjectile.h"
 
 ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path)
 {
@@ -60,6 +61,37 @@ void UTDSpawnSubsystem::DespawnAllEnemies()
 	}
 }
 
+ATDProjectile* UTDSpawnSubsystem::SpawnProjectile(TSubclassOf<ATDProjectile> ProjectileClass,
+	const FTransform& SpawnTransform, ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo, float Speed)
+{
+	if (!ProjectileClass)
+	{
+		UE_LOG(LogTD, Error, TEXT("SpawnProjectile: ProjectileClass is not set"));
+		return nullptr;
+	}
+
+	ATDProjectile* Projectile = GetWorld()->SpawnActorDeferred<ATDProjectile>(ProjectileClass, SpawnTransform, nullptr,
+		nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (!IsValid(Projectile))
+	{
+		return nullptr;
+	}
+
+	Projectile->Initialize(Target, DamageInfo, Speed);
+	Projectile->OnFinished.AddUObject(this, &ThisClass::HandleProjectileFinished);
+	Projectile->FinishSpawning(SpawnTransform);
+	return Projectile;
+}
+
+void UTDSpawnSubsystem::DespawnProjectile(ATDProjectile* Projectile)
+{
+	if (IsValid(Projectile))
+	{
+		Projectile->OnFinished.RemoveAll(this);
+		Projectile->Destroy();
+	}
+}
+
 bool UTDSpawnSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
@@ -75,4 +107,9 @@ void UTDSpawnSubsystem::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageIn
 {
 	OnEnemyKilled.Broadcast(Enemy, KillingBlow);
 	DespawnEnemy(Enemy);
+}
+
+void UTDSpawnSubsystem::HandleProjectileFinished(ATDProjectile* Projectile)
+{
+	DespawnProjectile(Projectile);
 }

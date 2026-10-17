@@ -39,6 +39,9 @@ public:
 
 	UTDHealthComponent* GetHealthComponent() const { return HealthComponent; }
 
+	/** Point projectiles fly to: the center of the enemy's model. */
+	FVector GetAimLocation() const;
+
 	/** How far the enemy still has to go to the castle, cm. Towers target the smallest value first. */
 	float GetRemainingPathDistance() const;
 

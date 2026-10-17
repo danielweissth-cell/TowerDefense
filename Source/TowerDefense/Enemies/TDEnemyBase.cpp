@@ -75,6 +75,11 @@ void ATDEnemyBase::Tick(float DeltaSeconds)
 	}
 }
 
+FVector ATDEnemyBase::GetAimLocation() const
+{
+	return Mesh->Bounds.Origin;
+}
+
 float ATDEnemyBase::GetRemainingPathDistance() const
 {
 	return IsValid(Path) ? Path->GetPathLength() - DistanceAlongPath : 0.0f;

@@ -6,6 +6,7 @@
 
 class ATDEnemyBase;
 class ATDPath;
+class ATDProjectile;
 class UTDEnemyData;
 struct FTDDamageInfo;
 
@@ -33,6 +34,12 @@ public:
 
 	const TArray<TObjectPtr<ATDEnemyBase>>& GetActiveEnemies() const { return ActiveEnemies; }
 
+	/** Spawns a projectile flying to the target. Removed automatically when it finishes. */
+	ATDProjectile* SpawnProjectile(TSubclassOf<ATDProjectile> ProjectileClass, const FTransform& SpawnTransform,
+		ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo, float Speed);
+
+	void DespawnProjectile(ATDProjectile* Projectile);
+
 	/** Broadcast when an enemy reaches the end of its path, before it is removed. */
 	FTDOnEnemyEvent OnEnemyReachedPathEnd;
 
@@ -46,6 +53,8 @@ private:
 	void HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy);
 
 	void HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow);
+
+	void HandleProjectileFinished(ATDProjectile* Projectile);
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ATDEnemyBase>> ActiveEnemies;

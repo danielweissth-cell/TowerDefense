@@ -6,6 +6,7 @@
 #include "GameplayTagContainer.h"
 #include "TDTowerData.generated.h"
 
+class ATDProjectile;
 class ATDTowerBase;
 struct FTDTowerStatsRow;
 
@@ -22,6 +23,14 @@ public:
 	/** Blueprint with the tower's look. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
 	TSubclassOf<ATDTowerBase> TowerClass;
+
+	/** Blueprint of the projectile the tower fires. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
+	TSubclassOf<ATDProjectile> ProjectileClass;
+
+	/** Damage.* tag of the tower's hits. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower", meta = (Categories = "Damage"))
+	FGameplayTag DamageType;
 
 	/** The tower attacks enemies that have any of these tags (Enemy.Ground, Enemy.Air). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower", meta = (Categories = "Enemy"))

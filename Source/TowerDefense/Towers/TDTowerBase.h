@@ -42,6 +42,11 @@ private:
 
 	void SetCurrentTarget(ATDEnemyBase* NewTarget);
 
+	/** True when the turret points at the target within FireAngleTolerance. */
+	bool IsAimedAt(const ATDEnemyBase* Target) const;
+
+	void Fire(ATDEnemyBase* Target);
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<USceneComponent> Root;
@@ -56,6 +61,10 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<UStaticMeshComponent> TurretMesh;
 
+	/** Projectiles start here. Place it at the end of the turret in the Blueprint. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<USceneComponent> Muzzle;
+
 	/** Tower type of this Blueprint. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<UTDTowerData> TowerData;
@@ -63,6 +72,10 @@ protected:
 	/** How often the tower looks for a better target, seconds. Not balance: affects only responsiveness and cost. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower", meta = (ClampMin = "0.02"))
 	float TargetSearchInterval = 0.2f;
+
+	/** The tower fires only when the turret is turned to the target within this angle, degrees. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower", meta = (ClampMin = "0", ClampMax = "180"))
+	float FireAngleTolerance = 10.0f;
 
 private:
 	TWeakObjectPtr<ATDEnemyBase> CurrentTarget;
@@ -72,4 +85,10 @@ private:
 	/** Cached from the stats row. */
 	float Range = 0.0f;
 	float TurnSpeed = 0.0f;
+	float Damage = 0.0f;
+	float FireInterval = 0.0f;
+	float ProjectileSpeed = 0.0f;
+
+	/** World time when the tower may fire again. */
+	double NextFireTime = 0.0;
 };

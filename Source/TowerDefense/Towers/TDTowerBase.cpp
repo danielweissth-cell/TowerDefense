@@ -1,5 +1,6 @@
 #include "Towers/TDTowerBase.h"
 
+#include "Combat/TDDamageInfo.h"
 #include "Combat/TDHealthComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Data/TDTowerData.h"
@@ -9,6 +10,7 @@
 #include "Systems/TDSpawnSubsystem.h"
 #include "TimerManager.h"
 #include "TowerDefense.h"
+#include "Towers/TDProjectile.h"
 
 ATDTowerBase::ATDTowerBase()
 {
@@ -26,6 +28,9 @@ ATDTowerBase::ATDTowerBase()
 
 	TurretMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("TurretMesh"));
 	TurretMesh->SetupAttachment(TurretPivot);
+
+	Muzzle = CreateDefaultSubobject<USceneComponent>(TEXT("Muzzle"));
+	Muzzle->SetupAttachment(TurretPivot);
 }
 
 void ATDTowerBase::BeginPlay()
@@ -47,6 +52,9 @@ void ATDTowerBase::BeginPlay()
 
 	Range = Stats->Range;
 	TurnSpeed = Stats->TurnSpeed;
+	Damage = Stats->Damage;
+	FireInterval = Stats->FireInterval;
+	ProjectileSpeed = Stats->ProjectileSpeed;
 
 	// Random first delay spreads the searches of many towers over different frames.
 	GetWorldTimerManager().SetTimer(TargetSearchTimerHandle, this, &ThisClass::UpdateTarget, TargetSearchInterval, true,
@@ -57,7 +65,7 @@ void ATDTowerBase::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	const ATDEnemyBase* Target = CurrentTarget.Get();
+	ATDEnemyBase* Target = CurrentTarget.Get();
 	if (!CanAttack(Target))
 	{
 		SetCurrentTarget(nullptr);
@@ -69,6 +77,11 @@ void ATDTowerBase::Tick(float DeltaSeconds)
 	const FRotator NewRotation =
 		FMath::RInterpConstantTo(TurretPivot->GetComponentRotation(), DesiredRotation, DeltaSeconds, TurnSpeed);
 	TurretPivot->SetWorldRotation(NewRotation);
+
+	if (GetWorld()->GetTimeSeconds() >= NextFireTime && IsAimedAt(Target))
+	{
+		Fire(Target);
+	}
 }
 
 void ATDTowerBase::UpdateTarget()
@@ -116,4 +129,29 @@ void ATDTowerBase::SetCurrentTarget(ATDEnemyBase* NewTarget)
 {
 	CurrentTarget = NewTarget;
 	SetActorTickEnabled(NewTarget != nullptr);
+}
+
+bool ATDTowerBase::IsAimedAt(const ATDEnemyBase* Target) const
+{
+	const float TargetYaw = (Target->GetActorLocation() - TurretPivot->GetComponentLocation()).Rotation().Yaw;
+	const float YawError = FMath::Abs(FRotator::NormalizeAxis(TargetYaw - TurretPivot->GetComponentRotation().Yaw));
+	return YawError <= FireAngleTolerance;
+}
+
+void ATDTowerBase::Fire(ATDEnemyBase* Target)
+{
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!SpawnSubsystem)
+	{
+		return;
+	}
+
+	FTDDamageInfo DamageInfo;
+	DamageInfo.Amount = Damage;
+	DamageInfo.DamageType = TowerData->DamageType;
+	DamageInfo.DamageCauser = this;
+
+	SpawnSubsystem->SpawnProjectile(TowerData->ProjectileClass, Muzzle->GetComponentTransform(), Target, DamageInfo,
+		ProjectileSpeed);
+	NextFireTime = GetWorld()->GetTimeSeconds() + FireInterval;
 }
