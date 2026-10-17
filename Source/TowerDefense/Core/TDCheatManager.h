@@ -24,6 +24,14 @@ public:
 	UFUNCTION(Exec)
 	void TDKillAllEnemies();
 
+	/** Sets the player's lives. 0 triggers defeat. */
+	UFUNCTION(Exec)
+	void TDSetLives(int32 Lives);
+
+	/** Toggles drawing of all enemy paths. */
+	UFUNCTION(Exec)
+	void TDShowPaths();
+
 private:
 	void SpawnNextEnemy();
 
@@ -31,6 +39,10 @@ protected:
 	/** Enemy type used by TDSpawnEnemies. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
 	TObjectPtr<UTDEnemyData> DebugEnemyData;
+
+	/** Distance between sampled points when drawing paths, cm. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "10"))
+	float DebugPathSampleStep = 50.0f;
 
 	/** Seconds between enemies spawned by TDSpawnEnemies. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "0.05"))
@@ -40,4 +52,6 @@ private:
 	FTimerHandle SpawnTimerHandle;
 
 	int32 PendingSpawnCount = 0;
+
+	bool bShowPaths = false;
 };

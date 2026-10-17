@@ -122,6 +122,11 @@
     `[/Script/ModelContextProtocolEngine.ModelContextProtocolSettings]` `bAutoStartServer=True`.
   - Плагин экспериментальный: если инструмент ведёт себя странно, сделать то же через C++ или Python, а не «чинить» плагин.
   - Через MCP создаём и настраиваем ассеты/BP/уровни. **Игровая логика всё равно пишется в C++** (см. раздел 3).
+  - **Live Coding на Mac недоступен** (`LiveCodingToolset` отвечает «not available»). После правки C++: сохранить ассеты,
+    закрыть редактор (`osascript -e 'tell application "UnrealEditor" to quit'`), собрать через `Build.sh`, открыть `TowerDefense.uproject`.
+  - Чего нет в MCP и как обойти: создание уровня (commandlet `-run=pythonscript` с `-EnablePlugins=PythonScriptPlugin`, `unreal.WorldFactory`);
+    консольные команды в игре (их вводит пользователь). Массив через `set_properties` нельзя одновременно удлинить и изменить:
+    сначала дописать элементы, потом править.
 - Полезные пути движка:
   - Сборка из терминала: `"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/Mac/Build.sh"`
   - Редактор: `"/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor.app"`

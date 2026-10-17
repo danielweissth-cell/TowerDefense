@@ -1,0 +1,17 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "TDLevelData.generated.h"
+
+/** Settings of one level. Assigned to a map in World Settings (ATDWorldSettings::LevelData). */
+UCLASS(BlueprintType)
+class TOWERDEFENSE_API UTDLevelData : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	/** Lives the player has when the level starts. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level", meta = (ClampMin = "1"))
+	int32 StartingLives = 1;
+};
