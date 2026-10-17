@@ -7,8 +7,11 @@
 class ATDEnemyBase;
 class ATDPath;
 class UTDEnemyData;
+struct FTDDamageInfo;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyEvent, ATDEnemyBase* /*Enemy*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(
+	FTDOnEnemyKilledEvent, ATDEnemyBase* /*Enemy*/, const FTDDamageInfo& /*KillingBlow*/);
 
 /**
  * The only place where enemies (later projectiles and effects) are created and removed.
@@ -33,11 +36,16 @@ public:
 	/** Broadcast when an enemy reaches the end of its path, before it is removed. */
 	FTDOnEnemyEvent OnEnemyReachedPathEnd;
 
+	/** Broadcast when an enemy dies, before it is removed. */
+	FTDOnEnemyKilledEvent OnEnemyKilled;
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
 	void HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy);
+
+	void HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow);
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ATDEnemyBase>> ActiveEnemies;

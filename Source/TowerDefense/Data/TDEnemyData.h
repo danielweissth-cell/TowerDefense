@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "Engine/DataTable.h"
+#include "GameplayTagContainer.h"
 #include "TDEnemyData.generated.h"
 
 class ATDEnemyBase;
@@ -21,6 +22,10 @@ public:
 	/** Blueprint with the enemy's look (mesh, effects). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy")
 	TSubclassOf<ATDEnemyBase> EnemyClass;
+
+	/** Enemy.* tags: ground or air, boss, armored. Towers choose targets by them. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy", meta = (Categories = "Enemy"))
+	FGameplayTagContainer EnemyTags;
 
 	/** Row in DT_EnemyStats with speed, lives cost and other balance numbers. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy", meta = (RowType = "/Script/TowerDefense.TDEnemyStatsRow"))

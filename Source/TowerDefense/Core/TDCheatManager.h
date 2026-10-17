@@ -32,8 +32,18 @@ public:
 	UFUNCTION(Exec)
 	void TDShowPaths();
 
+	/** Deals physical damage to every enemy. */
+	UFUNCTION(Exec)
+	void TDDamageAllEnemies(float Amount);
+
+	/** Toggles health numbers above enemies. */
+	UFUNCTION(Exec)
+	void TDShowEnemyHealth();
+
 private:
 	void SpawnNextEnemy();
+
+	void DrawEnemyHealth();
 
 protected:
 	/** Enemy type used by TDSpawnEnemies. */
@@ -44,12 +54,18 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "10"))
 	float DebugPathSampleStep = 50.0f;
 
+	/** How often TDShowEnemyHealth refreshes the numbers, seconds. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "0.02"))
+	float DebugHealthRefreshInterval = 0.1f;
+
 	/** Seconds between enemies spawned by TDSpawnEnemies. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "0.05"))
 	float DebugSpawnInterval = 0.5f;
 
 private:
 	FTimerHandle SpawnTimerHandle;
+
+	FTimerHandle EnemyHealthTimerHandle;
 
 	int32 PendingSpawnCount = 0;
 

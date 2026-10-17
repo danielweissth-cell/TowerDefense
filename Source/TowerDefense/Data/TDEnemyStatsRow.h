@@ -10,6 +10,9 @@ struct TOWERDEFENSE_API FTDEnemyStatsRow : public FTableRowBase
 {
 	GENERATED_BODY()
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "1"))
+	float MaxHealth = 1.0f;
+
 	/** Movement speed along the route, cm/s. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "0"))
 	float MoveSpeed = 0.0f;

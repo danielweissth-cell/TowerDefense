@@ -1,7 +1,11 @@
 #include "Core/TDCheatManager.h"
 
+#include "Combat/TDDamageInfo.h"
+#include "Combat/TDHealthComponent.h"
+#include "Core/TDGameplayTags.h"
 #include "Core/TDGameState.h"
 #include "Data/TDEnemyData.h"
+#include "Enemies/TDEnemyBase.h"
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
@@ -15,6 +19,7 @@ namespace TDCheatManager
 	constexpr float PathLineThickness = 8.0f;
 	constexpr float PathEndRadius = 40.0f;
 	constexpr int32 PathEndSegments = 12;
+	constexpr float HealthTextHeight = 120.0f;
 }
 
 void UTDCheatManager::TDSpawnEnemies(int32 Count)
@@ -76,6 +81,65 @@ void UTDCheatManager::TDShowPaths()
 			TDCheatManager::PathEndSegments, FColor::Green, true);
 		DrawDebugSphere(GetWorld(), Path->GetLocationAtDistance(PathLength), TDCheatManager::PathEndRadius,
 			TDCheatManager::PathEndSegments, FColor::Red, true);
+	}
+}
+
+void UTDCheatManager::TDDamageAllEnemies(float Amount)
+{
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!SpawnSubsystem)
+	{
+		return;
+	}
+
+	FTDDamageInfo DamageInfo;
+	DamageInfo.Amount = Amount;
+	DamageInfo.DamageType = TDGameplayTags::Damage_Physical;
+
+	// Copy: killed enemies are removed from the list.
+	const TArray<TObjectPtr<ATDEnemyBase>> Enemies = SpawnSubsystem->GetActiveEnemies();
+	for (ATDEnemyBase* Enemy : Enemies)
+	{
+		if (IsValid(Enemy))
+		{
+			Enemy->GetHealthComponent()->ApplyDamage(DamageInfo);
+		}
+	}
+}
+
+void UTDCheatManager::TDShowEnemyHealth()
+{
+	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
+	if (TimerManager.IsTimerActive(EnemyHealthTimerHandle))
+	{
+		TimerManager.ClearTimer(EnemyHealthTimerHandle);
+		return;
+	}
+
+	TimerManager.SetTimer(EnemyHealthTimerHandle, this, &ThisClass::DrawEnemyHealth, DebugHealthRefreshInterval, true,
+		0.0f);
+}
+
+void UTDCheatManager::DrawEnemyHealth()
+{
+	const UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!SpawnSubsystem)
+	{
+		return;
+	}
+
+	for (ATDEnemyBase* Enemy : SpawnSubsystem->GetActiveEnemies())
+	{
+		if (!IsValid(Enemy))
+		{
+			continue;
+		}
+
+		const UTDHealthComponent* Health = Enemy->GetHealthComponent();
+		const FString Text = FString::Printf(TEXT("%.0f/%.0f"), Health->GetHealth(), Health->GetMaxHealth());
+		// Attached to the enemy, so the text follows it between refreshes.
+		DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight), Text, Enemy, FColor::White,
+			DebugHealthRefreshInterval);
 	}
 }
 

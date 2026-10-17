@@ -2,21 +2,26 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "GameplayTagAssetInterface.h"
 #include "TDEnemyBase.generated.h"
 
 class ATDPath;
 class ATDEnemyBase;
 class UStaticMeshComponent;
 class UTDEnemyData;
+class UTDHealthComponent;
+struct FTDDamageInfo;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyReachedPathEnd, ATDEnemyBase* /*Enemy*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FTDOnEnemyKilled, ATDEnemyBase* /*Enemy*/, const FTDDamageInfo& /*KillingBlow*/);
 
 /**
  * Enemy that moves along an ATDPath by distance, without CharacterMovement.
  * Created only through UTDSpawnSubsystem, which calls Initialize before BeginPlay.
+ * Its gameplay tags (Enemy.Ground, Enemy.Air...) come from UTDEnemyData.
  */
 UCLASS(Abstract)
-class TOWERDEFENSE_API ATDEnemyBase : public AActor
+class TOWERDEFENSE_API ATDEnemyBase : public AActor, public IGameplayTagAssetInterface
 {
 	GENERATED_BODY()
 
@@ -28,10 +33,17 @@ public:
 
 	virtual void Tick(float DeltaSeconds) override;
 
+	virtual void GetOwnedGameplayTags(FGameplayTagContainer& TagContainer) const override;
+
 	UTDEnemyData* GetEnemyData() const { return EnemyData; }
+
+	UTDHealthComponent* GetHealthComponent() const { return HealthComponent; }
 
 	/** Broadcast once when the enemy reaches the end of its route. */
 	FTDOnEnemyReachedPathEnd OnReachedPathEnd;
+
+	/** Broadcast once when the enemy's health reaches zero. */
+	FTDOnEnemyKilled OnKilled;
 
 protected:
 	virtual void BeginPlay() override;
@@ -40,6 +52,9 @@ private:
 	/** Places the actor on the route at the current distance. */
 	void UpdateLocationOnPath();
 
+	UFUNCTION()
+	void HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow);
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
 	TObjectPtr<USceneComponent> Root;
@@ -47,6 +62,9 @@ protected:
 	/** Visual only. Offset it in the Blueprint so the model stands on the road. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
 	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
+	TObjectPtr<UTDHealthComponent> HealthComponent;
 
 private:
 	UPROPERTY(Transient)

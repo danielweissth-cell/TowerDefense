@@ -1,5 +1,6 @@
 #include "Enemies/TDEnemyBase.h"
 
+#include "Combat/TDHealthComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Data/TDEnemyData.h"
 #include "Data/TDEnemyStatsRow.h"
@@ -19,6 +20,8 @@ ATDEnemyBase::ATDEnemyBase()
 	Mesh->SetupAttachment(Root);
 	Mesh->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	Mesh->SetGenerateOverlapEvents(false);
+
+	HealthComponent = CreateDefaultSubobject<UTDHealthComponent>(TEXT("HealthComponent"));
 }
 
 void ATDEnemyBase::Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath)
@@ -48,6 +51,9 @@ void ATDEnemyBase::BeginPlay()
 	}
 
 	MoveSpeed = Stats->MoveSpeed;
+	HealthComponent->OnDied.AddDynamic(this, &ThisClass::HandleDied);
+	HealthComponent->InitializeHealth(Stats->MaxHealth);
+
 	DistanceAlongPath = 0.0f;
 	UpdateLocationOnPath();
 	SetActorTickEnabled(true);
@@ -69,9 +75,23 @@ void ATDEnemyBase::Tick(float DeltaSeconds)
 	}
 }
 
+void ATDEnemyBase::GetOwnedGameplayTags(FGameplayTagContainer& TagContainer) const
+{
+	if (IsValid(EnemyData))
+	{
+		TagContainer.AppendTags(EnemyData->EnemyTags);
+	}
+}
+
 void ATDEnemyBase::UpdateLocationOnPath()
 {
 	// Only yaw: enemies stay upright on slopes.
 	const FRotator PathRotation = Path->GetRotationAtDistance(DistanceAlongPath);
 	SetActorLocationAndRotation(Path->GetLocationAtDistance(DistanceAlongPath), FRotator(0.0f, PathRotation.Yaw, 0.0f));
+}
+
+void ATDEnemyBase::HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow)
+{
+	SetActorTickEnabled(false);
+	OnKilled.Broadcast(this, KillingBlow);
 }

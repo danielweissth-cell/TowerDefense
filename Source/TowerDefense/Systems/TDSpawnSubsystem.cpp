@@ -1,5 +1,6 @@
 #include "Systems/TDSpawnSubsystem.h"
 
+#include "Combat/TDDamageInfo.h"
 #include "Data/TDEnemyData.h"
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
@@ -30,6 +31,7 @@ ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Pa
 
 	Enemy->Initialize(EnemyData, Path);
 	Enemy->OnReachedPathEnd.AddUObject(this, &ThisClass::HandleEnemyReachedPathEnd);
+	Enemy->OnKilled.AddUObject(this, &ThisClass::HandleEnemyKilled);
 	ActiveEnemies.Add(Enemy);
 	Enemy->FinishSpawning(SpawnTransform);
 	return Enemy;
@@ -44,6 +46,7 @@ void UTDSpawnSubsystem::DespawnEnemy(ATDEnemyBase* Enemy)
 
 	ActiveEnemies.Remove(Enemy);
 	Enemy->OnReachedPathEnd.RemoveAll(this);
+	Enemy->OnKilled.RemoveAll(this);
 	Enemy->Destroy();
 }
 
@@ -65,5 +68,11 @@ bool UTDSpawnSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) c
 void UTDSpawnSubsystem::HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy)
 {
 	OnEnemyReachedPathEnd.Broadcast(Enemy);
+	DespawnEnemy(Enemy);
+}
+
+void UTDSpawnSubsystem::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow)
+{
+	OnEnemyKilled.Broadcast(Enemy, KillingBlow);
 	DespawnEnemy(Enemy);
 }
