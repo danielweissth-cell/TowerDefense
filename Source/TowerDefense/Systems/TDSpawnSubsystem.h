@@ -11,6 +11,7 @@ class ATDTowerBase;
 class UTDTowerData;
 class UTDEnemyData;
 struct FTDDamageInfo;
+struct FTDProjectileParams;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyEvent, ATDEnemyBase* /*Enemy*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(
@@ -38,7 +39,7 @@ public:
 
 	/** Spawns a projectile flying to the target. Removed automatically when it finishes. */
 	ATDProjectile* SpawnProjectile(TSubclassOf<ATDProjectile> ProjectileClass, const FTransform& SpawnTransform,
-		ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo, float Speed);
+		ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo, const FTDProjectileParams& Params);
 
 	void DespawnProjectile(ATDProjectile* Projectile);
 

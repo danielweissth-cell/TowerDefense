@@ -30,6 +30,10 @@ struct TOWERDEFENSE_API FTDTowerStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "1"))
 	float ProjectileSpeed = 1.0f;
 
+	/** Area damage radius around the impact point, cm. 0 = the projectile hits only its target. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "0"))
+	float SplashRadius = 0.0f;
+
 	/** Turret rotation speed, degrees per second. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "1"))
 	float TurnSpeed = 1.0f;

@@ -65,7 +65,8 @@ void UTDSpawnSubsystem::DespawnAllEnemies()
 }
 
 ATDProjectile* UTDSpawnSubsystem::SpawnProjectile(TSubclassOf<ATDProjectile> ProjectileClass,
-	const FTransform& SpawnTransform, ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo, float Speed)
+	const FTransform& SpawnTransform, ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo,
+	const FTDProjectileParams& Params)
 {
 	if (!ProjectileClass)
 	{
@@ -80,7 +81,7 @@ ATDProjectile* UTDSpawnSubsystem::SpawnProjectile(TSubclassOf<ATDProjectile> Pro
 		return nullptr;
 	}
 
-	Projectile->Initialize(Target, DamageInfo, Speed);
+	Projectile->Initialize(Target, DamageInfo, Params);
 	Projectile->OnFinished.AddUObject(this, &ThisClass::HandleProjectileFinished);
 	Projectile->FinishSpawning(SpawnTransform);
 	return Projectile;

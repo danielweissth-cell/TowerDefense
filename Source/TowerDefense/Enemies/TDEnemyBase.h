@@ -42,6 +42,9 @@ public:
 	/** Point projectiles fly to: the center of the enemy's model. */
 	FVector GetAimLocation() const;
 
+	/** Where the enemy will be after Seconds at its current speed (on its route, not past the end). */
+	FVector PredictLocation(float Seconds) const;
+
 	/** How far the enemy still has to go to the castle, cm. Towers target the smallest value first. */
 	float GetRemainingPathDistance() const;
 

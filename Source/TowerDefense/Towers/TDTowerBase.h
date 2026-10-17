@@ -129,6 +129,7 @@ private:
 	float Damage = 0.0f;
 	float FireInterval = 0.0f;
 	float ProjectileSpeed = 0.0f;
+	float SplashRadius = 0.0f;
 
 	/** World time when the tower may fire again. */
 	double NextFireTime = 0.0;

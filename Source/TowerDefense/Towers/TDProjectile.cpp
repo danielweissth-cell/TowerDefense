@@ -3,6 +3,14 @@
 #include "Combat/TDHealthComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/TDEnemyBase.h"
+#include "Engine/World.h"
+#include "Systems/TDSpawnSubsystem.h"
+
+namespace TDProjectile
+{
+	/** Diameter of the impact effect mesh at scale 1, cm (see ImpactEffectClass). */
+	constexpr float ImpactEffectMeshDiameter = 100.0f;
+}
 
 ATDProjectile::ATDProjectile()
 {
@@ -15,13 +23,14 @@ ATDProjectile::ATDProjectile()
 	Mesh->SetGenerateOverlapEvents(false);
 }
 
-void ATDProjectile::Initialize(ATDEnemyBase* InTarget, const FTDDamageInfo& InDamageInfo, float InSpeed)
+void ATDProjectile::Initialize(ATDEnemyBase* InTarget, const FTDDamageInfo& InDamageInfo,
+	const FTDProjectileParams& InParams)
 {
 	ensureMsgf(!HasActorBegunPlay(), TEXT("Initialize must be called before BeginPlay"));
 
 	Target = InTarget;
 	DamageInfo = InDamageInfo;
-	Speed = InSpeed;
+	Params = InParams;
 	TargetLocation = IsValid(InTarget) ? InTarget->GetAimLocation() : GetActorLocation();
 }
 
@@ -29,7 +38,12 @@ void ATDProjectile::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
-	const ATDEnemyBase* CurrentTarget = Target.Get();
+	UpdateFlight(DeltaSeconds);
+}
+
+void ATDProjectile::UpdateFlight(float DeltaSeconds)
+{
+	ATDEnemyBase* CurrentTarget = Target.Get();
 	const bool bTargetAlive = IsValid(CurrentTarget) && !CurrentTarget->GetHealthComponent()->IsDead();
 	if (bTargetAlive)
 	{
@@ -37,19 +51,56 @@ void ATDProjectile::Tick(float DeltaSeconds)
 	}
 
 	const FVector ToTarget = TargetLocation - GetActorLocation();
-	const float Step = Speed * DeltaSeconds;
+	const float Step = Params.Speed * DeltaSeconds;
 	if (ToTarget.SizeSquared() <= FMath::Square(Step))
 	{
-		if (bTargetAlive)
-		{
-			CurrentTarget->GetHealthComponent()->ApplyDamage(DamageInfo);
-		}
-		Finish();
+		Impact(TargetLocation, bTargetAlive ? CurrentTarget : nullptr);
 		return;
 	}
 
 	const FVector Direction = ToTarget.GetSafeNormal();
 	SetActorLocationAndRotation(GetActorLocation() + Direction * Step, Direction.Rotation());
+}
+
+void ATDProjectile::Impact(const FVector& ImpactLocation, ATDEnemyBase* DirectTarget)
+{
+	if (Params.SplashRadius > 0.0f)
+	{
+		ApplySplashDamage(ImpactLocation);
+	}
+	else if (IsValid(DirectTarget) && !DirectTarget->GetHealthComponent()->IsDead())
+	{
+		DirectTarget->GetHealthComponent()->ApplyDamage(DamageInfo);
+	}
+	Finish();
+}
+
+void ATDProjectile::ApplySplashDamage(const FVector& ImpactLocation) const
+{
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!SpawnSubsystem)
+	{
+		return;
+	}
+
+	if (ImpactEffectClass)
+	{
+		const float Scale = Params.SplashRadius * 2.0f / TDProjectile::ImpactEffectMeshDiameter;
+		SpawnSubsystem->SpawnEffect(ImpactEffectClass, FTransform(FRotator::ZeroRotator, ImpactLocation, FVector(Scale)));
+	}
+
+	// Copy: killed enemies are removed from the list.
+	const float RadiusSquared = FMath::Square(Params.SplashRadius);
+	const TArray<TObjectPtr<ATDEnemyBase>> Enemies = SpawnSubsystem->GetActiveEnemies();
+	for (ATDEnemyBase* Enemy : Enemies)
+	{
+		if (IsValid(Enemy) && !Enemy->GetHealthComponent()->IsDead()
+			&& Enemy->HasAnyMatchingGameplayTags(Params.AffectedEnemyTags)
+			&& FVector::DistSquared2D(Enemy->GetActorLocation(), ImpactLocation) <= RadiusSquared)
+		{
+			Enemy->GetHealthComponent()->ApplyDamage(DamageInfo);
+		}
+	}
 }
 
 void ATDProjectile::Finish()

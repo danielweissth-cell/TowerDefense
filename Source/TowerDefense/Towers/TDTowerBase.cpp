@@ -99,6 +99,7 @@ bool ATDTowerBase::ApplyLevelStats()
 	Damage = Stats->Damage;
 	FireInterval = Stats->FireInterval;
 	ProjectileSpeed = Stats->ProjectileSpeed;
+	SplashRadius = Stats->SplashRadius;
 	return true;
 }
 
@@ -192,7 +193,12 @@ void ATDTowerBase::Fire(ATDEnemyBase* Target)
 	DamageInfo.DamageType = TowerData->DamageType;
 	DamageInfo.DamageCauser = this;
 
+	FTDProjectileParams Params;
+	Params.Speed = ProjectileSpeed;
+	Params.SplashRadius = SplashRadius;
+	Params.AffectedEnemyTags = TowerData->TargetableEnemyTags;
+
 	SpawnSubsystem->SpawnProjectile(TowerData->ProjectileClass, Muzzle->GetComponentTransform(), Target, DamageInfo,
-		ProjectileSpeed);
+		Params);
 	NextFireTime = GetWorld()->GetTimeSeconds() + FireInterval;
 }

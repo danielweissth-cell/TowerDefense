@@ -81,6 +81,17 @@ FVector ATDEnemyBase::GetAimLocation() const
 	return Mesh->Bounds.Origin;
 }
 
+FVector ATDEnemyBase::PredictLocation(float Seconds) const
+{
+	if (!IsValid(Path))
+	{
+		return GetActorLocation();
+	}
+
+	const float Distance = FMath::Min(DistanceAlongPath + MoveSpeed * Seconds, Path->GetPathLength());
+	return Path->GetLocationAtDistance(Distance);
+}
+
 float ATDEnemyBase::GetRemainingPathDistance() const
 {
 	return IsValid(Path) ? Path->GetPathLength() - DistanceAlongPath : 0.0f;
