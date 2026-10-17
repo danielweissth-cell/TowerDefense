@@ -10,15 +10,21 @@ class ATDProjectile;
 class ATDTowerBase;
 struct FTDTowerStatsRow;
 
-/** Describes one tower type: which actor to spawn, whom it can shoot and where its balance numbers are. */
+/** Describes one tower type: which actor to spawn, whom it can shoot and where the balance numbers of its levels are. */
 UCLASS(BlueprintType)
 class TOWERDEFENSE_API UTDTowerData : public UPrimaryDataAsset
 {
 	GENERATED_BODY()
 
 public:
-	/** Balance row of this tower, or nullptr if the row is not set or missing. */
-	const FTDTowerStatsRow* FindStats() const;
+	/** Balance row of a level (0 = first), or nullptr if it is not set or missing. */
+	const FTDTowerStatsRow* FindStats(int32 LevelIndex) const;
+
+	int32 GetLevelCount() const { return Levels.Num(); }
+
+	/** Tower name shown to the player. Pick an ST_Towers entry. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
+	FText DisplayName;
 
 	/** Blueprint with the tower's look. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
@@ -36,7 +42,7 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower", meta = (Categories = "Enemy"))
 	FGameplayTagContainer TargetableEnemyTags;
 
-	/** Row in DT_TowerStats with range, damage and other balance numbers. */
+	/** Rows in DT_TowerStats, one per level: cost, range, damage and other balance numbers. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower", meta = (RowType = "/Script/TowerDefense.TDTowerStatsRow"))
-	FDataTableRowHandle StatsRow;
+	TArray<FDataTableRowHandle> Levels;
 };

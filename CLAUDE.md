@@ -127,6 +127,9 @@
   - Чего нет в MCP и как обойти: создание уровня (commandlet `-run=pythonscript` с `-EnablePlugins=PythonScriptPlugin`, `unreal.WorldFactory`);
     консольные команды в игре (их вводит пользователь). Массив через `set_properties` нельзя одновременно удлинить и изменить:
     сначала дописать элементы, потом править.
+  - **Флаги использования материалов (Usage):** редактор ставит их сам при первом показе (например, `Used with Instanced Static Meshes`),
+    но НЕ сохраняет. Сборка для телефона берёт файл с диска, и меш с таким материалом там не рисуется. Новому материалу ставить нужные флаги
+    явно и сохранять сразу при создании.
 - Полезные пути движка:
   - Сборка из терминала: `"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/Mac/Build.sh"`
   - Редактор: `"/Users/Shared/Epic Games/UE_5.8/Engine/Binaries/Mac/UnrealEditor.app"`

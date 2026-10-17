@@ -2,7 +2,7 @@
 
 #include "Data/TDTowerStatsRow.h"
 
-const FTDTowerStatsRow* UTDTowerData::FindStats() const
+const FTDTowerStatsRow* UTDTowerData::FindStats(int32 LevelIndex) const
 {
-	return StatsRow.GetRow<FTDTowerStatsRow>(GetName());
+	return Levels.IsValidIndex(LevelIndex) ? Levels[LevelIndex].GetRow<FTDTowerStatsRow>(GetName()) : nullptr;
 }

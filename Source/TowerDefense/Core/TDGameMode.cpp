@@ -7,8 +7,12 @@
 #include "Data/TDEnemyData.h"
 #include "Data/TDEnemyStatsRow.h"
 #include "Data/TDLevelData.h"
+#include "Data/TDTowerData.h"
+#include "Data/TDTowerStatsRow.h"
 #include "Enemies/TDEnemyBase.h"
+#include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
+#include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
 
 ATDGameMode::ATDGameMode()
@@ -38,6 +42,54 @@ void ATDGameMode::InitGameState()
 
 	TDGameState->SetLives(LevelData->StartingLives);
 	TDGameState->SetGold(LevelData->StartingGold);
+}
+
+int32 ATDGameMode::GetBuildCost(const UTDTowerData* TowerData) const
+{
+	const FTDTowerStatsRow* Stats = IsValid(TowerData) ? TowerData->FindStats(0) : nullptr;
+	return Stats ? Stats->Cost : 0;
+}
+
+bool ATDGameMode::CanBuildTower(const UTDTowerData* TowerData, const FIntPoint& Cell) const
+{
+	const UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
+	const ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	if (!IsValid(TowerData) || !TowerData->FindStats(0) || !Grid || !TDGameState || !Grid->CanBuildAt(Cell))
+	{
+		return false;
+	}
+
+	return bFreeBuild || TDGameState->GetGold() >= GetBuildCost(TowerData);
+}
+
+ATDTowerBase* ATDGameMode::BuildTower(UTDTowerData* TowerData, const FIntPoint& Cell)
+{
+	if (!CanBuildTower(TowerData, Cell))
+	{
+		return nullptr;
+	}
+
+	UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	if (!SpawnSubsystem)
+	{
+		return nullptr;
+	}
+
+	ATDTowerBase* Tower = SpawnSubsystem->SpawnTower(TowerData, FTransform(Grid->GetCellCenter(Cell)), false);
+	if (!IsValid(Tower))
+	{
+		return nullptr;
+	}
+
+	Tower->SetGridCell(Cell);
+	Grid->SetOccupant(Cell, Tower);
+	if (!bFreeBuild)
+	{
+		TDGameState->SetGold(TDGameState->GetGold() - GetBuildCost(TowerData));
+	}
+	return Tower;
 }
 
 void ATDGameMode::BeginPlay()

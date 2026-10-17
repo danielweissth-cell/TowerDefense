@@ -7,6 +7,8 @@
 class ATDEnemyBase;
 class ATDPath;
 class ATDProjectile;
+class ATDTowerBase;
+class UTDTowerData;
 class UTDEnemyData;
 struct FTDDamageInfo;
 
@@ -15,7 +17,7 @@ DECLARE_MULTICAST_DELEGATE_TwoParams(
 	FTDOnEnemyKilledEvent, ATDEnemyBase* /*Enemy*/, const FTDDamageInfo& /*KillingBlow*/);
 
 /**
- * The only place where enemies (later projectiles and effects) are created and removed.
+ * The only place where enemies, towers, projectiles and effects are created and removed.
  * Object pooling can be added here without changing callers (DECISIONS #20).
  */
 UCLASS()
@@ -39,6 +41,16 @@ public:
 		ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo, float Speed);
 
 	void DespawnProjectile(ATDProjectile* Projectile);
+
+	/** Spawns a tower of the given type. A preview tower only shows the model (build mode ghost). */
+	ATDTowerBase* SpawnTower(UTDTowerData* TowerData, const FTransform& SpawnTransform, bool bAsPreview);
+
+	void DespawnTower(ATDTowerBase* Tower);
+
+	/** Spawns a purely visual actor (grid overlay, hit effect). */
+	AActor* SpawnEffect(TSubclassOf<AActor> EffectClass, const FTransform& SpawnTransform);
+
+	void DespawnEffect(AActor* Effect);
 
 	/** Broadcast when an enemy reaches the end of its path, before it is removed. */
 	FTDOnEnemyEvent OnEnemyReachedPathEnd;

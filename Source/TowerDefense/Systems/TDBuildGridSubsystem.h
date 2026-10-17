@@ -55,6 +55,9 @@ public:
 
 	float GetCellSize() const { return CellSize; }
 
+	/** Height of the (flat) ground under the grid. */
+	float GetGroundHeight() const { return GridOrigin.Z; }
+
 	/** Broadcast when a cell's occupant changes. */
 	FTDOnGridCellChanged OnCellChanged;
 

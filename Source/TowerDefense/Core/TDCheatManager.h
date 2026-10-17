@@ -32,6 +32,10 @@ public:
 	UFUNCTION(Exec)
 	void TDAddGold(int32 Amount);
 
+	/** Toggles free building: towers cost nothing. */
+	UFUNCTION(Exec)
+	void TDFreeBuild();
+
 	/** Toggles drawing of all enemy paths. */
 	UFUNCTION(Exec)
 	void TDShowPaths();

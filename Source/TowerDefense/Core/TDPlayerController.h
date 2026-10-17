@@ -4,10 +4,21 @@
 #include "GameFramework/PlayerController.h"
 #include "TDPlayerController.generated.h"
 
+class ATDGridOverlay;
+class ATDTowerBase;
+class UInputAction;
 class UInputMappingContext;
+class UMaterialInterface;
+class UTDTowerData;
 class UUserWidget;
 
-/** Player input entry point: registers the gameplay input context. Tower selection and building come later. */
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnBuildStateChanged);
+
+/**
+ * Player input entry point. Recognizes taps (the camera pawn handles drag and pinch)
+ * and runs build mode: choose tower -> tap a cell -> preview -> confirm.
+ * UI calls the public commands and listens to OnBuildStateChanged; the rules live in ATDGameMode.
+ */
 UCLASS()
 class TOWERDEFENSE_API ATDPlayerController : public APlayerController
 {
@@ -16,20 +27,118 @@ class TOWERDEFENSE_API ATDPlayerController : public APlayerController
 public:
 	ATDPlayerController();
 
+	/** Enters build mode for a tower type and shows the grid highlight. */
+	UFUNCTION(BlueprintCallable, Category = "TD|Build")
+	void BeginBuildMode(UTDTowerData* TowerData);
+
+	UFUNCTION(BlueprintCallable, Category = "TD|Build")
+	void CancelBuildMode();
+
+	/** Builds the previewed tower. Leaves build mode on success. */
+	UFUNCTION(BlueprintCallable, Category = "TD|Build")
+	void ConfirmBuild();
+
+	UFUNCTION(BlueprintPure, Category = "TD|Build")
+	bool IsInBuildMode() const { return BuildTowerData != nullptr; }
+
+	/** True when a cell is chosen in build mode (the confirm button should be visible). */
+	UFUNCTION(BlueprintPure, Category = "TD|Build")
+	bool HasBuildPreview() const;
+
+	/** True when the previewed tower can be built: free cell and enough gold. */
+	UFUNCTION(BlueprintPure, Category = "TD|Build")
+	bool CanConfirmBuild() const;
+
+	/** Broadcast when build mode, the chosen cell or affordability changes. */
+	UPROPERTY(BlueprintAssignable, Category = "TD|Build")
+	FTDOnBuildStateChanged OnBuildStateChanged;
+
 protected:
 	virtual void BeginPlay() override;
+	virtual void SetupInputComponent() override;
 
+private:
+	void CreateDebugHUD();
+
+	void OnPrimaryTouchStarted();
+	void OnPrimaryTouchEnded();
+	void OnSecondaryTouchStarted();
+
+	bool GetPrimaryTouchPosition(FVector2D& OutScreenPosition) const;
+
+	void HandleTap(const FVector2D& ScreenPosition);
+
+	/** Shows the preview tower on a cell (build mode). */
+	void SetPreviewCell(const FIntPoint& Cell);
+
+	void ClearPreview();
+
+	/** Applies the valid/invalid preview material to all meshes of the preview tower. */
+	void UpdatePreviewMaterial();
+
+	void SetGridOverlayVisible(bool bVisible);
+
+	UFUNCTION()
+	void HandleGoldChanged(int32 Gold);
+
+	void BroadcastBuildStateChanged();
+
+protected:
 	/** Input context with touch, mouse and camera bindings. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Input")
 	TObjectPtr<UInputMappingContext> GameplayMappingContext;
+
+	/** First finger (or left mouse button in the editor). Same action the camera uses for dragging. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Input")
+	TObjectPtr<UInputAction> PrimaryTouchAction;
+
+	/** Second finger: a pinch is never a tap. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Input")
+	TObjectPtr<UInputAction> SecondaryTouchAction;
+
+	/** A touch is a tap if the finger moved less than this fraction of the screen's shorter side (DECISIONS #57). */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Input", meta = (ClampMin = "0.001", ClampMax = "0.5"))
+	float TapMaxMoveScreenFraction = 0.04f;
+
+	/** A touch is a tap if it was released within this time, seconds. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Input", meta = (ClampMin = "0.05"))
+	float TapMaxDuration = 0.4f;
 
 	/** Temporary text HUD for prototyping. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> DebugHUDWidgetClass;
 
-private:
-	void CreateDebugHUD();
+	/** Cell highlight shown in build mode. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
+	TSubclassOf<ATDGridOverlay> GridOverlayClass;
 
+	/** Preview tower material when it can be built. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
+	TObjectPtr<UMaterialInterface> PreviewValidMaterial;
+
+	/** Preview tower material when it cannot be built (occupied cell or not enough gold). */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
+	TObjectPtr<UMaterialInterface> PreviewInvalidMaterial;
+
+private:
 	UPROPERTY(Transient)
 	TObjectPtr<UUserWidget> DebugHUDWidget;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTDTowerData> BuildTowerData;
+
+	UPROPERTY(Transient)
+	TObjectPtr<ATDTowerBase> PreviewTower;
+
+	UPROPERTY(Transient)
+	TObjectPtr<ATDGridOverlay> GridOverlay;
+
+	FIntPoint PreviewCell = FIntPoint::NoneValue;
+
+	FVector2D TouchStartPosition = FVector2D::ZeroVector;
+
+	double TouchStartTime = 0.0;
+
+	/** False once the current touch moved too far, lasted too long or became a pinch. */
+	bool bIsTapCandidate = false;
 };

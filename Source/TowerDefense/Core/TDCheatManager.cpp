@@ -3,6 +3,7 @@
 #include "Combat/TDDamageInfo.h"
 #include "Combat/TDHealthComponent.h"
 #include "Core/TDGameplayTags.h"
+#include "Core/TDGameMode.h"
 #include "Core/TDGameState.h"
 #include "Data/TDEnemyData.h"
 #include "Enemies/TDEnemyBase.h"
@@ -70,6 +71,15 @@ void UTDCheatManager::TDAddGold(int32 Amount)
 	if (ATDGameState* GameState = GetWorld()->GetGameState<ATDGameState>())
 	{
 		GameState->SetGold(GameState->GetGold() + Amount);
+	}
+}
+
+void UTDCheatManager::TDFreeBuild()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->SetFreeBuild(!GameMode->IsFreeBuild());
+		UE_LOG(LogTD, Log, TEXT("Free build %s"), GameMode->IsFreeBuild() ? TEXT("on") : TEXT("off"));
 	}
 }
 

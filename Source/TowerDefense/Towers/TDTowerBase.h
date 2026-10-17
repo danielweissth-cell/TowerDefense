@@ -11,6 +11,8 @@ class UTDTowerData;
 /**
  * Tower that picks a target from the living enemies (DECISIONS #51) and turns its turret to it.
  * Ticks only while it has a target (DECISIONS #53).
+ * Created only through UTDSpawnSubsystem, which calls Initialize before BeginPlay.
+ * A preview tower (build mode ghost) only shows the model: no targeting, no collision.
  */
 UCLASS(Abstract)
 class TOWERDEFENSE_API ATDTowerBase : public AActor
@@ -20,6 +22,9 @@ class TOWERDEFENSE_API ATDTowerBase : public AActor
 public:
 	ATDTowerBase();
 
+	/** Sets the tower type. Must be called before BeginPlay. */
+	void Initialize(UTDTowerData* InTowerData, bool bInIsPreview);
+
 	virtual void Tick(float DeltaSeconds) override;
 
 	UTDTowerData* GetTowerData() const { return TowerData; }
@@ -28,6 +33,13 @@ public:
 	float GetRange() const { return Range; }
 
 	ATDEnemyBase* GetCurrentTarget() const { return CurrentTarget.Get(); }
+
+	bool IsPreview() const { return bIsPreview; }
+
+	/** Build grid cell the tower stands on. */
+	const FIntPoint& GetGridCell() const { return GridCell; }
+
+	void SetGridCell(const FIntPoint& InGridCell) { GridCell = InGridCell; }
 
 protected:
 	virtual void BeginPlay() override;
@@ -65,8 +77,7 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<USceneComponent> Muzzle;
 
-	/** Tower type of this Blueprint. */
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
+	UPROPERTY(Transient, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<UTDTowerData> TowerData;
 
 	/** How often the tower looks for a better target, seconds. Not balance: affects only responsiveness and cost. */
@@ -79,6 +90,13 @@ protected:
 
 private:
 	TWeakObjectPtr<ATDEnemyBase> CurrentTarget;
+
+	FIntPoint GridCell = FIntPoint::NoneValue;
+
+	/** Level index into UTDTowerData::Levels. */
+	int32 LevelIndex = 0;
+
+	bool bIsPreview = false;
 
 	FTimerHandle TargetSearchTimerHandle;
 

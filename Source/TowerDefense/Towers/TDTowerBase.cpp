@@ -33,17 +33,31 @@ ATDTowerBase::ATDTowerBase()
 	Muzzle->SetupAttachment(TurretPivot);
 }
 
+void ATDTowerBase::Initialize(UTDTowerData* InTowerData, bool bInIsPreview)
+{
+	ensureMsgf(!HasActorBegunPlay(), TEXT("Initialize must be called before BeginPlay"));
+
+	TowerData = InTowerData;
+	bIsPreview = bInIsPreview;
+}
+
 void ATDTowerBase::BeginPlay()
 {
 	Super::BeginPlay();
 
-	if (!IsValid(TowerData))
+	if (bIsPreview)
 	{
-		UE_LOG(LogTD, Error, TEXT("%s: TowerData is not set"), *GetName());
+		SetActorEnableCollision(false);
 		return;
 	}
 
-	const FTDTowerStatsRow* Stats = TowerData->FindStats();
+	if (!IsValid(TowerData))
+	{
+		UE_LOG(LogTD, Error, TEXT("%s has no tower data; was it spawned outside UTDSpawnSubsystem?"), *GetName());
+		return;
+	}
+
+	const FTDTowerStatsRow* Stats = TowerData->FindStats(LevelIndex);
 	if (!Stats)
 	{
 		UE_LOG(LogTD, Error, TEXT("%s: stats row is not set in %s"), *GetName(), *TowerData->GetName());

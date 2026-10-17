@@ -4,11 +4,15 @@
 #include "Engine/DataTable.h"
 #include "TDTowerStatsRow.generated.h"
 
-/** Balance numbers of one tower type. Rows live in DT_TowerStats. */
+/** Balance numbers of one tower level. Rows live in DT_TowerStats, one row per level (Archers_1, Archers_2...). */
 USTRUCT(BlueprintType)
 struct TOWERDEFENSE_API FTDTowerStatsRow : public FTableRowBase
 {
 	GENERATED_BODY()
+
+	/** Gold to build (level 1) or to upgrade to this level. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "0"))
+	int32 Cost = 0;
 
 	/** Attack radius on the ground plane, cm. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "0"))

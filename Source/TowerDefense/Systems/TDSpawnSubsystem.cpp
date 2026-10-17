@@ -6,7 +6,9 @@
 #include "Engine/World.h"
 #include "Level/TDPath.h"
 #include "TowerDefense.h"
+#include "Data/TDTowerData.h"
 #include "Towers/TDProjectile.h"
+#include "Towers/TDTowerBase.h"
 
 ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path)
 {
@@ -89,6 +91,56 @@ void UTDSpawnSubsystem::DespawnProjectile(ATDProjectile* Projectile)
 	{
 		Projectile->OnFinished.RemoveAll(this);
 		Projectile->Destroy();
+	}
+}
+
+ATDTowerBase* UTDSpawnSubsystem::SpawnTower(UTDTowerData* TowerData, const FTransform& SpawnTransform,
+	bool bAsPreview)
+{
+	if (!IsValid(TowerData) || !TowerData->TowerClass)
+	{
+		UE_LOG(LogTD, Error, TEXT("SpawnTower: tower data or its TowerClass is not set"));
+		return nullptr;
+	}
+
+	ATDTowerBase* Tower = GetWorld()->SpawnActorDeferred<ATDTowerBase>(TowerData->TowerClass, SpawnTransform, nullptr,
+		nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
+	if (!IsValid(Tower))
+	{
+		return nullptr;
+	}
+
+	Tower->Initialize(TowerData, bAsPreview);
+	Tower->FinishSpawning(SpawnTransform);
+	return Tower;
+}
+
+void UTDSpawnSubsystem::DespawnTower(ATDTowerBase* Tower)
+{
+	if (IsValid(Tower))
+	{
+		Tower->Destroy();
+	}
+}
+
+AActor* UTDSpawnSubsystem::SpawnEffect(TSubclassOf<AActor> EffectClass, const FTransform& SpawnTransform)
+{
+	if (!EffectClass)
+	{
+		UE_LOG(LogTD, Error, TEXT("SpawnEffect: EffectClass is not set"));
+		return nullptr;
+	}
+
+	FActorSpawnParameters SpawnParameters;
+	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+	return GetWorld()->SpawnActor<AActor>(EffectClass, SpawnTransform, SpawnParameters);
+}
+
+void UTDSpawnSubsystem::DespawnEffect(AActor* Effect)
+{
+	if (IsValid(Effect))
+	{
+		Effect->Destroy();
 	}
 }
 
