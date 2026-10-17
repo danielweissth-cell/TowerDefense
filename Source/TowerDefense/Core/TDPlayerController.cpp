@@ -300,6 +300,14 @@ void ATDPlayerController::HandleGoldChanged(int32 Gold)
 	}
 }
 
+void ATDPlayerController::CallNextWave()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->CallNextWave();
+	}
+}
+
 void ATDPlayerController::ClearTowerSelection()
 {
 	SelectTower(nullptr);

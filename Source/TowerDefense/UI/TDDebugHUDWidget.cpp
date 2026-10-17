@@ -39,8 +39,12 @@ void UTDDebugHUDWidget::NativeConstruct()
 	ObservedGameState = GameState;
 	GameState->OnLivesChanged.AddDynamic(this, &ThisClass::HandleLivesChanged);
 	GameState->OnGoldChanged.AddDynamic(this, &ThisClass::HandleGoldChanged);
+	GameState->OnWaveChanged.AddDynamic(this, &ThisClass::HandleWaveChanged);
+	GameState->OnWaveCountdownChanged.AddDynamic(this, &ThisClass::HandleWaveCountdownChanged);
+	NextWaveButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleNextWaveClicked);
 	HandleLivesChanged(GameState->GetLives());
 	HandleGoldChanged(GameState->GetGold());
+	HandleWaveChanged(GameState->GetCurrentWave(), GameState->GetTotalWaves());
 }
 
 void UTDDebugHUDWidget::NativeDestruct()
@@ -49,6 +53,8 @@ void UTDDebugHUDWidget::NativeDestruct()
 	{
 		GameState->OnLivesChanged.RemoveDynamic(this, &ThisClass::HandleLivesChanged);
 		GameState->OnGoldChanged.RemoveDynamic(this, &ThisClass::HandleGoldChanged);
+		GameState->OnWaveChanged.RemoveDynamic(this, &ThisClass::HandleWaveChanged);
+		GameState->OnWaveCountdownChanged.RemoveDynamic(this, &ThisClass::HandleWaveCountdownChanged);
 	}
 	ObservedGameState.Reset();
 
@@ -186,4 +192,59 @@ void UTDDebugHUDWidget::UpdatePanelVisibility()
 	BuildMenuPanel->SetVisibility(VisibleIf(!bInBuildMode && !bHasSelection));
 	BuildConfirmPanel->SetVisibility(VisibleIf(bInBuildMode));
 	TowerPanel->SetVisibility(VisibleIf(bHasSelection));
+}
+
+void UTDDebugHUDWidget::HandleWaveChanged(int32 CurrentWave, int32 TotalWaves)
+{
+	FFormatNamedArguments Arguments;
+	Arguments.Add(TEXT("Current"), FText::AsNumber(CurrentWave));
+	Arguments.Add(TEXT("Total"), FText::AsNumber(TotalWaves));
+	WaveText->SetText(FText::Format(WaveFormat, Arguments));
+	UpdateNextWave();
+}
+
+void UTDDebugHUDWidget::HandleWaveCountdownChanged(int32 SecondsLeft)
+{
+	UpdateNextWave();
+}
+
+void UTDDebugHUDWidget::HandleNextWaveClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->CallNextWave();
+	}
+}
+
+void UTDDebugHUDWidget::UpdateNextWave()
+{
+	const ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>();
+	const ATDGameState* GameState = ObservedGameState.Get();
+	const bool bCanCall = GameMode && GameMode->CanCallNextWave();
+	NextWavePanel->SetVisibility(bCanCall ? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
+	if (!bCanCall || !GameState)
+	{
+		return;
+	}
+
+	const int32 SecondsLeft = GameState->GetSecondsUntilNextWave();
+	CountdownText->SetVisibility(SecondsLeft > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	if (SecondsLeft > 0)
+	{
+		FFormatNamedArguments CountdownArguments;
+		CountdownArguments.Add(TEXT("Seconds"), FText::AsNumber(SecondsLeft));
+		CountdownText->SetText(FText::Format(CountdownFormat, CountdownArguments));
+	}
+
+	const int32 Bonus = GameMode->GetEarlyWaveBonus();
+	if (Bonus > 0)
+	{
+		FFormatNamedArguments BonusArguments;
+		BonusArguments.Add(TEXT("Gold"), FText::AsNumber(Bonus));
+		NextWaveLabel->SetText(FText::Format(NextWaveWithBonusFormat, BonusArguments));
+	}
+	else
+	{
+		NextWaveLabel->SetText(NextWaveText);
+	}
 }

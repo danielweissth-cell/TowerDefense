@@ -68,6 +68,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TD|Tower")
 	void SellSelectedTower();
 
+	/** Starts the next wave now; pays the early call bonus during the countdown. */
+	UFUNCTION(BlueprintCallable, Category = "TD|Wave")
+	void CallNextWave();
+
 	/** Broadcast when a tower is selected or deselected, upgraded, or affordability changes. */
 	UPROPERTY(BlueprintAssignable, Category = "TD|Tower")
 	FTDOnTowerSelectionChanged OnTowerSelectionChanged;

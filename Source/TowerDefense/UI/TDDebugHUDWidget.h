@@ -11,7 +11,7 @@ class UTDBuildButtonWidget;
 class UTextBlock;
 
 /**
- * Temporary HUD for prototyping (lives, gold, build menu, selected tower panel). Replaced by the real HUD in Stage 6.
+ * Temporary HUD for prototyping (lives, gold, waves, build menu, selected tower panel). Replaced by the real HUD in Stage 6.
  * Only displays events and forwards button presses to ATDPlayerController; holds no game logic.
  */
 UCLASS(Abstract)
@@ -53,6 +53,18 @@ private:
 
 	/** Shows the build menu, build confirm panel or tower panel depending on the controller state. */
 	void UpdatePanelVisibility();
+
+	UFUNCTION()
+	void HandleWaveChanged(int32 CurrentWave, int32 TotalWaves);
+
+	UFUNCTION()
+	void HandleWaveCountdownChanged(int32 SecondsLeft);
+
+	UFUNCTION()
+	void HandleNextWaveClicked();
+
+	/** Updates the countdown text and the next wave button (visibility, bonus). */
+	void UpdateNextWave();
 
 protected:
 	UPROPERTY(meta = (BindWidget))
@@ -120,6 +132,38 @@ protected:
 	/** {Gold} argument. Pick the ST_UI entry UI.Tower.Sell. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText SellFormat;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> WaveText;
+
+	/** {Current} and {Total} arguments. Pick the ST_UI entry UI.HUD.Wave. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText WaveFormat;
+
+	/** Holds the countdown and the next wave button. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UPanelWidget> NextWavePanel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> CountdownText;
+
+	/** {Seconds} argument. Pick the ST_UI entry UI.Wave.Countdown. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText CountdownFormat;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> NextWaveButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> NextWaveLabel;
+
+	/** Button label without a bonus (first wave). Pick the ST_UI entry UI.Wave.Call. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText NextWaveText;
+
+	/** Button label with a {Gold} bonus. Pick the ST_UI entry UI.Wave.CallWithBonus. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText NextWaveWithBonusFormat;
 
 private:
 	TWeakObjectPtr<ATDGameState> ObservedGameState;
