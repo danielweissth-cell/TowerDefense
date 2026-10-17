@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Combat/TDStatusEffectSpec.h"
+#include "Towers/TDTargetingMode.h"
 #include "GameFramework/Actor.h"
 #include "TDTowerBase.generated.h"
 
@@ -51,6 +52,12 @@ public:
 	/** Moves to the next level and applies its stats. Gold is handled by ATDGameMode. */
 	void Upgrade();
 
+	UFUNCTION(BlueprintPure, Category = "TD|Tower")
+	ETDTargetingMode GetTargetingMode() const { return TargetingMode; }
+
+	/** Switches the targeting mode and picks a new target at once. */
+	void SetTargetingMode(ETDTargetingMode NewMode);
+
 	/** Gold spent on this tower (build + upgrades); the sell price is a part of it. */
 	int32 GetInvestedGold() const { return InvestedGold; }
 
@@ -67,7 +74,7 @@ private:
 	/** Caches the stats of the current level. Returns false if the row is missing. */
 	bool ApplyLevelStats();
 
-	/** Picks the enemy closest to the castle among those in range that the tower can attack. */
+	/** Picks the best enemy in range by the targeting mode. */
 	void UpdateTarget();
 
 	ATDEnemyBase* FindBestTarget() const;
@@ -119,6 +126,8 @@ private:
 	int32 LevelIndex = 0;
 
 	int32 InvestedGold = 0;
+
+	ETDTargetingMode TargetingMode = ETDTargetingMode::First;
 
 	bool bIsPreview = false;
 

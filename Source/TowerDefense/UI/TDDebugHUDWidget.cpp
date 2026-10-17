@@ -28,6 +28,7 @@ void UTDDebugHUDWidget::NativeConstruct()
 	CancelBuildButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleCancelBuildClicked);
 	UpgradeButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleUpgradeClicked);
 	SellButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSellClicked);
+	TargetingButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleTargetingClicked);
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->OnBuildStateChanged.AddUniqueDynamic(this, &ThisClass::HandleBuildStateChanged);
@@ -162,6 +163,10 @@ void UTDDebugHUDWidget::HandleTowerSelectionChanged()
 	}
 	UpgradeButton->SetIsEnabled(GameMode->CanUpgradeTower(Tower));
 
+	FFormatNamedArguments TargetingArguments;
+	TargetingArguments.Add(TEXT("Mode"), TargetingModeNames.FindRef(Tower->GetTargetingMode()));
+	TargetingLabel->SetText(FText::Format(TargetingFormat, TargetingArguments));
+
 	FFormatNamedArguments SellArguments;
 	SellArguments.Add(TEXT("Gold"), FText::AsNumber(GameMode->GetSellValue(Tower)));
 	SellLabel->SetText(FText::Format(SellFormat, SellArguments));
@@ -180,6 +185,14 @@ void UTDDebugHUDWidget::HandleSellClicked()
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->SellSelectedTower();
+	}
+}
+
+void UTDDebugHUDWidget::HandleTargetingClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->CycleSelectedTowerTargeting();
 	}
 }
 

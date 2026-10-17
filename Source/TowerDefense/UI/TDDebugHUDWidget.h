@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Blueprint/UserWidget.h"
+#include "Towers/TDTargetingMode.h"
 #include "TDDebugHUDWidget.generated.h"
 
 class ATDGameState;
@@ -51,6 +52,9 @@ private:
 
 	UFUNCTION()
 	void HandleSellClicked();
+
+	UFUNCTION()
+	void HandleTargetingClicked();
 
 	/** Shows the build menu, build confirm panel or tower panel depending on the controller state. */
 	void UpdatePanelVisibility();
@@ -139,6 +143,21 @@ protected:
 	/** {Gold} argument. Pick the ST_UI entry UI.Tower.Sell. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText SellFormat;
+
+	/** Switches the selected tower's targeting mode. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> TargetingButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> TargetingLabel;
+
+	/** {Mode} argument. Pick the ST_UI entry UI.Tower.Targeting. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText TargetingFormat;
+
+	/** Name of each targeting mode. Pick the ST_UI entries UI.Targeting.*. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TMap<ETDTargetingMode, FText> TargetingModeNames;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> WaveText;

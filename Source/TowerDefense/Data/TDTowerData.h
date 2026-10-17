@@ -4,6 +4,7 @@
 #include "Engine/DataAsset.h"
 #include "Engine/DataTable.h"
 #include "GameplayTagContainer.h"
+#include "Towers/TDTargetingMode.h"
 #include "TDTowerData.generated.h"
 
 class ATDProjectile;
@@ -41,6 +42,10 @@ public:
 	/** The tower attacks enemies that have any of these tags (Enemy.Ground, Enemy.Air). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower", meta = (Categories = "Enemy"))
 	FGameplayTagContainer TargetableEnemyTags;
+
+	/** Targeting mode of a newly built tower. The player can change it. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
+	ETDTargetingMode DefaultTargetingMode = ETDTargetingMode::First;
 
 	/** Rows in DT_TowerStats, one per level: cost, range, damage and other balance numbers. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower", meta = (RowType = "/Script/TowerDefense.TDTowerStatsRow"))

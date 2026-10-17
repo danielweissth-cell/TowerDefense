@@ -39,6 +39,10 @@ void ATDTowerBase::Initialize(UTDTowerData* InTowerData, bool bInIsPreview)
 
 	TowerData = InTowerData;
 	bIsPreview = bInIsPreview;
+	if (IsValid(TowerData))
+	{
+		TargetingMode = TowerData->DefaultTargetingMode;
+	}
 }
 
 void ATDTowerBase::BeginPlay()
@@ -132,6 +136,15 @@ void ATDTowerBase::UpdateTarget()
 	SetCurrentTarget(FindBestTarget());
 }
 
+void ATDTowerBase::SetTargetingMode(ETDTargetingMode NewMode)
+{
+	TargetingMode = NewMode;
+	if (!bIsPreview && HasActorBegunPlay())
+	{
+		UpdateTarget();
+	}
+}
+
 ATDEnemyBase* ATDTowerBase::FindBestTarget() const
 {
 	const UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
@@ -143,8 +156,25 @@ ATDEnemyBase* ATDTowerBase::FindBestTarget() const
 	const FVector TowerLocation = GetActorLocation();
 	const float RangeSquared = FMath::Square(Range);
 
+	// Lower score is better.
+	const auto Score = [this, &TowerLocation](const ATDEnemyBase* Enemy)
+	{
+		switch (TargetingMode)
+		{
+		case ETDTargetingMode::Last:
+			return -Enemy->GetRemainingPathDistance();
+		case ETDTargetingMode::Strongest:
+			return -Enemy->GetHealthComponent()->GetHealth();
+		case ETDTargetingMode::Closest:
+			return static_cast<float>(FVector::DistSquared2D(TowerLocation, Enemy->GetActorLocation()));
+		case ETDTargetingMode::First:
+		default:
+			return Enemy->GetRemainingPathDistance();
+		}
+	};
+
 	ATDEnemyBase* BestTarget = nullptr;
-	float BestRemainingDistance = TNumericLimits<float>::Max();
+	float BestScore = TNumericLimits<float>::Max();
 	for (ATDEnemyBase* Enemy : SpawnSubsystem->GetActiveEnemies())
 	{
 		if (!CanAttack(Enemy) || FVector::DistSquared2D(TowerLocation, Enemy->GetActorLocation()) > RangeSquared)
@@ -152,10 +182,10 @@ ATDEnemyBase* ATDTowerBase::FindBestTarget() const
 			continue;
 		}
 
-		const float RemainingDistance = Enemy->GetRemainingPathDistance();
-		if (RemainingDistance < BestRemainingDistance)
+		const float EnemyScore = Score(Enemy);
+		if (EnemyScore < BestScore)
 		{
-			BestRemainingDistance = RemainingDistance;
+			BestScore = EnemyScore;
 			BestTarget = Enemy;
 		}
 	}

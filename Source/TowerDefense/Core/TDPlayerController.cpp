@@ -339,6 +339,19 @@ void ATDPlayerController::CallNextWave()
 	}
 }
 
+void ATDPlayerController::CycleSelectedTowerTargeting()
+{
+	if (!IsValid(SelectedTower))
+	{
+		return;
+	}
+
+	const int32 ModeCount = StaticEnum<ETDTargetingMode>()->NumEnums() - 1; // without the generated _MAX
+	const int32 NextMode = (static_cast<int32>(SelectedTower->GetTargetingMode()) + 1) % ModeCount;
+	SelectedTower->SetTargetingMode(static_cast<ETDTargetingMode>(NextMode));
+	OnTowerSelectionChanged.Broadcast();
+}
+
 void ATDPlayerController::RestartMatch()
 {
 	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())

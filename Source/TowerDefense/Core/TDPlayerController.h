@@ -65,6 +65,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TD|Tower")
 	void UpgradeSelectedTower();
 
+	/** Switches the selected tower to the next targeting mode (First -> Last -> Strongest -> Closest -> First). */
+	UFUNCTION(BlueprintCallable, Category = "TD|Tower")
+	void CycleSelectedTowerTargeting();
+
 	/** Sells the selected tower and clears the selection. */
 	UFUNCTION(BlueprintCallable, Category = "TD|Tower")
 	void SellSelectedTower();
