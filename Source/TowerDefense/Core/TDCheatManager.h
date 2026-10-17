@@ -32,6 +32,14 @@ public:
 	UFUNCTION(Exec)
 	void TDAddGold(int32 Amount);
 
+	/** Starts the next wave now, without the early call bonus. */
+	UFUNCTION(Exec)
+	void TDStartNextWave();
+
+	/** Removes all enemies (ending the current wave) and starts the next wave. */
+	UFUNCTION(Exec)
+	void TDSkipWave();
+
 	/** Toggles free building: towers cost nothing. */
 	UFUNCTION(Exec)
 	void TDFreeBuild();

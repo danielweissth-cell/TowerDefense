@@ -6,6 +6,8 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnLivesChanged, int32, Lives);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnGoldChanged, int32, Gold);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTDOnWaveChanged, int32, CurrentWave, int32, TotalWaves);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnWaveCountdownChanged, int32, SecondsLeft);
 
 /** Holds the level's shared state (lives, gold, wave) and broadcasts changes to UI and other systems. */
 UCLASS()
@@ -32,8 +34,35 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "TD|Gold")
 	FTDOnGoldChanged OnGoldChanged;
 
+	/** Number of the current wave (1-based), 0 before the first one. */
+	UFUNCTION(BlueprintPure, Category = "TD|Wave")
+	int32 GetCurrentWave() const { return CurrentWave; }
+
+	UFUNCTION(BlueprintPure, Category = "TD|Wave")
+	int32 GetTotalWaves() const { return TotalWaves; }
+
+	void SetWave(int32 NewCurrentWave, int32 NewTotalWaves);
+
+	UPROPERTY(BlueprintAssignable, Category = "TD|Wave")
+	FTDOnWaveChanged OnWaveChanged;
+
+	/** Whole seconds until the next wave starts by itself, -1 when no countdown is running. */
+	UFUNCTION(BlueprintPure, Category = "TD|Wave")
+	int32 GetSecondsUntilNextWave() const { return SecondsUntilNextWave; }
+
+	void SetSecondsUntilNextWave(int32 Seconds);
+
+	UPROPERTY(BlueprintAssignable, Category = "TD|Wave")
+	FTDOnWaveCountdownChanged OnWaveCountdownChanged;
+
 private:
 	int32 Lives = 0;
 
 	int32 Gold = 0;
+
+	int32 CurrentWave = 0;
+
+	int32 TotalWaves = 0;
+
+	int32 SecondsUntilNextWave = -1;
 };

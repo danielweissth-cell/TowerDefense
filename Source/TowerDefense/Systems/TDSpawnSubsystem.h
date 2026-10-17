@@ -58,6 +58,9 @@ public:
 	/** Broadcast when an enemy dies, before it is removed. */
 	FTDOnEnemyKilledEvent OnEnemyKilled;
 
+	/** Broadcast whenever an enemy leaves the level for any reason (killed, reached the castle, cheats). */
+	FTDOnEnemyEvent OnEnemyRemoved;
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 

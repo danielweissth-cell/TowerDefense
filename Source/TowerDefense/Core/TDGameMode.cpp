@@ -13,6 +13,7 @@
 #include "Enemies/TDEnemyBase.h"
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
+#include "Systems/TDWaveSubsystem.h"
 #include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
 
@@ -176,6 +177,67 @@ void ATDGameMode::BeginPlay()
 	if (ATDGameState* TDGameState = GetGameState<ATDGameState>())
 	{
 		TDGameState->OnLivesChanged.AddDynamic(this, &ThisClass::HandleLivesChanged);
+	}
+
+	if (UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>())
+	{
+		WaveSubsystem->OnWaveStarted.AddUObject(this, &ThisClass::HandleWaveStarted);
+		WaveSubsystem->OnCountdownChanged.AddUObject(this, &ThisClass::HandleWaveCountdownChanged);
+		if (ATDGameState* TDGameState = GetGameState<ATDGameState>())
+		{
+			TDGameState->SetWave(0, WaveSubsystem->GetWaveCount());
+		}
+	}
+}
+
+bool ATDGameMode::CanCallNextWave() const
+{
+	const UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>();
+	return WaveSubsystem && WaveSubsystem->CanStartNextWave();
+}
+
+int32 ATDGameMode::GetEarlyWaveBonus() const
+{
+	const UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>();
+	if (!WaveSubsystem || !GameRules || WaveSubsystem->GetSecondsUntilNextWave() <= 0)
+	{
+		return 0;
+	}
+
+	return WaveSubsystem->GetSecondsUntilNextWave() * GameRules->EarlyWaveGoldPerSecond;
+}
+
+void ATDGameMode::CallNextWave()
+{
+	UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>();
+	ATDGameState* TDGameState = GetGameState<ATDGameState>();
+	if (!WaveSubsystem || !TDGameState || !WaveSubsystem->CanStartNextWave())
+	{
+		return;
+	}
+
+	// The bonus depends on the countdown, which StartNextWave stops.
+	const int32 Bonus = GetEarlyWaveBonus();
+	if (WaveSubsystem->StartNextWave() && Bonus > 0)
+	{
+		TDGameState->SetGold(TDGameState->GetGold() + Bonus);
+	}
+}
+
+void ATDGameMode::HandleWaveStarted(int32 WaveIndex)
+{
+	const UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>();
+	if (ATDGameState* TDGameState = GetGameState<ATDGameState>())
+	{
+		TDGameState->SetWave(WaveIndex + 1, WaveSubsystem ? WaveSubsystem->GetWaveCount() : 0);
+	}
+}
+
+void ATDGameMode::HandleWaveCountdownChanged(int32 SecondsLeft)
+{
+	if (ATDGameState* TDGameState = GetGameState<ATDGameState>())
+	{
+		TDGameState->SetSecondsUntilNextWave(SecondsLeft);
 	}
 }
 

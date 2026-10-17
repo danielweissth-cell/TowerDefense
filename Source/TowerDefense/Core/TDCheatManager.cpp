@@ -13,6 +13,7 @@
 #include "Level/TDPath.h"
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
+#include "Systems/TDWaveSubsystem.h"
 #include "TimerManager.h"
 #include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
@@ -72,6 +73,23 @@ void UTDCheatManager::TDAddGold(int32 Amount)
 	{
 		GameState->SetGold(GameState->GetGold() + Amount);
 	}
+}
+
+void UTDCheatManager::TDStartNextWave()
+{
+	if (UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>())
+	{
+		if (!WaveSubsystem->StartNextWave())
+		{
+			UE_LOG(LogTD, Log, TEXT("TDStartNextWave: a wave is running or no waves are left"));
+		}
+	}
+}
+
+void UTDCheatManager::TDSkipWave()
+{
+	TDKillAllEnemies();
+	TDStartNextWave();
 }
 
 void UTDCheatManager::TDFreeBuild()

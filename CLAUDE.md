@@ -25,7 +25,7 @@
 
 ## 3. Архитектура (обязательно)
 - **Игра только одиночная.** Никакой репликации (`Replicated`, `Server`/`Client` RPC, `HasAuthority`-логики) не писать.
-- **Платформа: телефоны.** Любое решение проверять вопросом «как это будет на телефоне?»:
+- **Платформа: iPhone (iOS), Android убран (DECISIONS №62).** Любое решение проверять вопросом «как это будет на телефоне?»:
   управление пальцем, мобильный рендерер (без Lumen/Nanite), производительность, батарея, Safe Zone, размер сборки.
   Ввод делать так, чтобы работал и тач (на телефоне), и мышь (в редакторе для тестов).
 - **Классификация через Gameplay Tags** (`Enemy.Air`, `Damage.Fire`, `Status.Slowed`…), не через enum-ы и цепочки `if`.
@@ -106,8 +106,7 @@
   Если сборка падает со странными ошибками компилятора, первым делом проверить версию Xcode.
 - Компоненты сборки под **iOS и Android** изначально **не были установлены** (нет `Engine/Binaries/IOS`, проверено 2026-10-17).
   Ставятся в Epic Games Launcher: Library → 5.8.3 → ▼ → Options → Target Platforms.
-- Android: UE 5.8 требует NDK r27c (27.2.12479018), platform android-36, build-tools 36.0.0
-  (см. `Engine/Config/Android/Android_SDK.json`). В `~/Library/Android/sdk` что-то уже есть, Android Studio не найдена.
+- Android убран из проекта (DECISIONS №62): компоненты Android ставить не нужно.
 - iOS: сборка через Xcode, для запуска на iPhone нужен аккаунт Apple Developer.
 - Git 2.54 установлен; Git LFS 3.8.0 установлен через Homebrew (`/opt/homebrew`), `git lfs install` выполнен.
 - Редактор кода: **Antigravity IDE** (на основе VS Code), открывать папку `~/Developer/TowerDefense`.

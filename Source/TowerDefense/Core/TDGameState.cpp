@@ -23,3 +23,26 @@ void ATDGameState::SetGold(int32 NewGold)
 	Gold = NewGold;
 	OnGoldChanged.Broadcast(Gold);
 }
+
+void ATDGameState::SetWave(int32 NewCurrentWave, int32 NewTotalWaves)
+{
+	if (NewCurrentWave == CurrentWave && NewTotalWaves == TotalWaves)
+	{
+		return;
+	}
+
+	CurrentWave = NewCurrentWave;
+	TotalWaves = NewTotalWaves;
+	OnWaveChanged.Broadcast(CurrentWave, TotalWaves);
+}
+
+void ATDGameState::SetSecondsUntilNextWave(int32 Seconds)
+{
+	if (Seconds == SecondsUntilNextWave)
+	{
+		return;
+	}
+
+	SecondsUntilNextWave = Seconds;
+	OnWaveCountdownChanged.Broadcast(SecondsUntilNextWave);
+}

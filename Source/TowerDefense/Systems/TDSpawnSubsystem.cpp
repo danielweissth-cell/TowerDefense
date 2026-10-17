@@ -50,6 +50,7 @@ void UTDSpawnSubsystem::DespawnEnemy(ATDEnemyBase* Enemy)
 	ActiveEnemies.Remove(Enemy);
 	Enemy->OnReachedPathEnd.RemoveAll(this);
 	Enemy->OnKilled.RemoveAll(this);
+	OnEnemyRemoved.Broadcast(Enemy);
 	Enemy->Destroy();
 }
 

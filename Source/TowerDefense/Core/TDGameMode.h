@@ -45,6 +45,15 @@ public:
 	/** Removes the tower, frees its cell and returns part of the invested gold. */
 	void SellTower(ATDTowerBase* Tower);
 
+	/** True if the player may call the next wave now (between waves or before the first). */
+	bool CanCallNextWave() const;
+
+	/** Gold the player would get for calling the next wave right now (DECISIONS #60). */
+	int32 GetEarlyWaveBonus() const;
+
+	/** Starts the next wave now and pays the early call bonus. */
+	void CallNextWave();
+
 	/** Debug: towers cost nothing. */
 	void SetFreeBuild(bool bInFreeBuild) { bFreeBuild = bInFreeBuild; }
 
@@ -68,6 +77,10 @@ private:
 
 	UFUNCTION()
 	void HandleLivesChanged(int32 Lives);
+
+	void HandleWaveStarted(int32 WaveIndex);
+
+	void HandleWaveCountdownChanged(int32 SecondsLeft);
 
 	bool bIsDefeated = false;
 
