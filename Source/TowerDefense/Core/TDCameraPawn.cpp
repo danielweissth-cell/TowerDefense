@@ -1,0 +1,237 @@
+#include "Core/TDCameraPawn.h"
+
+#include "Camera/CameraComponent.h"
+#include "EnhancedInputComponent.h"
+#include "GameFramework/PlayerController.h"
+#include "GameFramework/SpringArmComponent.h"
+#include "InputAction.h"
+#include "InputActionValue.h"
+#include "TowerDefense.h"
+
+namespace TDCameraPawn
+{
+	/** How far down to look for the ground when the level starts. */
+	constexpr float GroundTraceLength = 100000.0f;
+}
+
+ATDCameraPawn::ATDCameraPawn()
+{
+	PrimaryActorTick.bCanEverTick = false;
+
+	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
+
+	SpringArm = CreateDefaultSubobject<USpringArmComponent>(TEXT("SpringArm"));
+	SpringArm->SetupAttachment(RootComponent);
+	SpringArm->bDoCollisionTest = false;
+	SpringArm->bEnableCameraLag = false;
+	SpringArm->bUsePawnControlRotation = false;
+
+	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
+	Camera->SetupAttachment(SpringArm, USpringArmComponent::SocketName);
+}
+
+void ATDCameraPawn::OnConstruction(const FTransform& Transform)
+{
+	Super::OnConstruction(Transform);
+
+	// Applied here so the Blueprint viewport shows the configured view.
+	SpringArm->SetRelativeRotation(FRotator(CameraPitch, 0.0f, 0.0f));
+	SpringArm->TargetArmLength = FMath::Clamp(DefaultZoomDistance, MinZoomDistance, MaxZoomDistance);
+}
+
+void ATDCameraPawn::BeginPlay()
+{
+	Super::BeginPlay();
+
+	ensureMsgf(MinZoomDistance <= MaxZoomDistance, TEXT("MinZoomDistance is greater than MaxZoomDistance in %s"),
+		*GetClass()->GetName());
+	SnapToGround();
+}
+
+void ATDCameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
+{
+	Super::SetupPlayerInputComponent(PlayerInputComponent);
+
+	UEnhancedInputComponent* EnhancedInput = Cast<UEnhancedInputComponent>(PlayerInputComponent);
+	if (!ensureMsgf(EnhancedInput, TEXT("Enhanced Input component is required")))
+	{
+		return;
+	}
+
+	if (ensureMsgf(PrimaryTouchAction, TEXT("PrimaryTouchAction is not set in %s"), *GetClass()->GetName()))
+	{
+		EnhancedInput->BindAction(PrimaryTouchAction, ETriggerEvent::Started, this, &ThisClass::OnPrimaryTouchStarted);
+		EnhancedInput->BindAction(PrimaryTouchAction, ETriggerEvent::Triggered, this, &ThisClass::OnPrimaryTouchMoved);
+		EnhancedInput->BindAction(PrimaryTouchAction, ETriggerEvent::Completed, this, &ThisClass::OnPrimaryTouchEnded);
+	}
+
+	if (ensureMsgf(SecondaryTouchAction, TEXT("SecondaryTouchAction is not set in %s"), *GetClass()->GetName()))
+	{
+		EnhancedInput->BindAction(SecondaryTouchAction, ETriggerEvent::Started, this, &ThisClass::OnPinchStarted);
+		EnhancedInput->BindAction(SecondaryTouchAction, ETriggerEvent::Triggered, this, &ThisClass::OnPinchMoved);
+		EnhancedInput->BindAction(SecondaryTouchAction, ETriggerEvent::Completed, this, &ThisClass::OnPinchEnded);
+	}
+
+	if (ensureMsgf(WheelZoomAction, TEXT("WheelZoomAction is not set in %s"), *GetClass()->GetName()))
+	{
+		EnhancedInput->BindAction(WheelZoomAction, ETriggerEvent::Triggered, this, &ThisClass::OnWheelZoom);
+	}
+}
+
+void ATDCameraPawn::OnPrimaryTouchStarted()
+{
+	if (!bIsPinching)
+	{
+		BeginPan();
+	}
+}
+
+void ATDCameraPawn::OnPrimaryTouchMoved()
+{
+	if (!bIsPanning || bIsPinching)
+	{
+		return;
+	}
+
+	FVector2D ScreenPosition;
+	FVector GroundPoint;
+	if (!GetTouchPosition(ETouchIndex::Touch1, ScreenPosition)
+		|| !GetGroundPointUnderScreenPosition(ScreenPosition, GroundPoint))
+	{
+		return;
+	}
+
+	// Move the camera so the grabbed ground point returns under the finger.
+	FVector Offset = PanGrabPoint - GroundPoint;
+	Offset.Z = 0.0f;
+	AddActorWorldOffset(Offset);
+}
+
+void ATDCameraPawn::OnPrimaryTouchEnded()
+{
+	bIsPanning = false;
+}
+
+void ATDCameraPawn::OnPinchStarted()
+{
+	FVector2D FirstPosition;
+	FVector2D SecondPosition;
+	if (!GetTouchPosition(ETouchIndex::Touch1, FirstPosition) || !GetTouchPosition(ETouchIndex::Touch2, SecondPosition))
+	{
+		return;
+	}
+
+	bIsPinching = true;
+	bIsPanning = false;
+	PinchStartScreenDistance = FVector2D::Distance(FirstPosition, SecondPosition);
+	PinchStartZoomDistance = SpringArm->TargetArmLength;
+}
+
+void ATDCameraPawn::OnPinchMoved()
+{
+	FVector2D FirstPosition;
+	FVector2D SecondPosition;
+	if (!bIsPinching || PinchStartScreenDistance <= UE_KINDA_SMALL_NUMBER
+		|| !GetTouchPosition(ETouchIndex::Touch1, FirstPosition) || !GetTouchPosition(ETouchIndex::Touch2, SecondPosition))
+	{
+		return;
+	}
+
+	const float ScreenDistance = FVector2D::Distance(FirstPosition, SecondPosition);
+	if (ScreenDistance > UE_KINDA_SMALL_NUMBER)
+	{
+		// Fingers apart -> closer camera.
+		SetZoomDistance(PinchStartZoomDistance * PinchStartScreenDistance / ScreenDistance);
+	}
+}
+
+void ATDCameraPawn::OnPinchEnded()
+{
+	bIsPinching = false;
+
+	// The first finger may still be on the screen: continue dragging from its current position.
+	FVector2D ScreenPosition;
+	if (GetTouchPosition(ETouchIndex::Touch1, ScreenPosition))
+	{
+		BeginPan();
+	}
+}
+
+void ATDCameraPawn::OnWheelZoom(const FInputActionValue& Value)
+{
+	const float WheelDelta = Value.Get<float>();
+	SetZoomDistance(SpringArm->TargetArmLength * (1.0f - WheelDelta * WheelZoomStep));
+}
+
+void ATDCameraPawn::BeginPan()
+{
+	FVector2D ScreenPosition;
+	bIsPanning = GetTouchPosition(ETouchIndex::Touch1, ScreenPosition)
+		&& GetGroundPointUnderScreenPosition(ScreenPosition, PanGrabPoint);
+}
+
+void ATDCameraPawn::SetZoomDistance(float NewDistance)
+{
+	SpringArm->TargetArmLength = FMath::Clamp(NewDistance, MinZoomDistance, MaxZoomDistance);
+}
+
+void ATDCameraPawn::SnapToGround()
+{
+	const FVector Start = GetActorLocation();
+	const FVector End = Start - FVector::UpVector * TDCameraPawn::GroundTraceLength;
+
+	FCollisionQueryParams QueryParams(SCENE_QUERY_STAT(TDCameraGroundTrace), false, this);
+	FHitResult Hit;
+	if (GetWorld()->LineTraceSingleByChannel(Hit, Start, End, ECC_WorldStatic, QueryParams))
+	{
+		SetActorLocation(Hit.ImpactPoint);
+	}
+	else
+	{
+		UE_LOG(LogTD, Warning, TEXT("Camera found no ground below %s, panning uses its spawn height"),
+			*Start.ToString());
+	}
+}
+
+bool ATDCameraPawn::GetGroundPointUnderScreenPosition(const FVector2D& ScreenPosition, FVector& OutGroundPoint) const
+{
+	const APlayerController* PlayerController = Cast<APlayerController>(GetController());
+	if (!IsValid(PlayerController))
+	{
+		return false;
+	}
+
+	FVector RayOrigin;
+	FVector RayDirection;
+	if (!PlayerController->DeprojectScreenPositionToWorld(ScreenPosition.X, ScreenPosition.Y, RayOrigin, RayDirection))
+	{
+		return false;
+	}
+
+	// A ray pointing up or along the horizon never reaches the ground.
+	if (RayDirection.Z > -UE_KINDA_SMALL_NUMBER)
+	{
+		return false;
+	}
+
+	const double GroundHeight = GetActorLocation().Z;
+	const double RayLength = (GroundHeight - RayOrigin.Z) / RayDirection.Z;
+	OutGroundPoint = RayOrigin + RayDirection * RayLength;
+	return true;
+}
+
+bool ATDCameraPawn::GetTouchPosition(ETouchIndex::Type TouchIndex, FVector2D& OutScreenPosition) const
+{
+	const APlayerController* PlayerController = Cast<APlayerController>(GetController());
+	if (!IsValid(PlayerController))
+	{
+		return false;
+	}
+
+	double LocationX = 0.0;
+	double LocationY = 0.0;
+	bool bIsPressed = false;
+	PlayerController->GetInputTouchState(TouchIndex, LocationX, LocationY, bIsPressed);
+	OutScreenPosition = FVector2D(LocationX, LocationY);
+	return bIsPressed;
+}

@@ -175,7 +175,8 @@ Source/TowerDefense/
   UI/          базовые C++ классы виджетов
 
 Content/TD/
-  Maps/ Towers/ Enemies/ Projectiles/ Data/ UI/ VFX/ Audio/ Materials/ Localization/ Environment/
+  Core/ Input/ Maps/ Towers/ Enemies/ Projectiles/ Data/ UI/ VFX/ Audio/ Materials/ Localization/ Environment/
+  (Core/ это BP-наследники GameMode, PlayerController, CameraPawn; Input/ это IA_ и IMC_)
 ```
 
 ---
@@ -201,7 +202,7 @@ Content/TD/
       на телефоне 7 дней, потом её надо поставить заново. Для тестов этого хватает.
 
 ### Этап 1. Серый прототип: враги идут по дороге
-- [ ] Тестовая карта из кубов, камера с управлением пальцем (и мышью в редакторе).
+- [x] *(2026-10-17, проверено в редакторе мышью; щипок проверить на iPhone.)* Тестовая карта из кубов, камера с управлением пальцем (и мышью в редакторе).
 - [ ] `ATDPath` + `ATDEnemyBase`, движение по дороге.
 - [ ] `ATDCastle`: дошёл, значит минус жизнь.
 - [ ] Отладочный HUD (жизни текстом), чит-менеджер.
