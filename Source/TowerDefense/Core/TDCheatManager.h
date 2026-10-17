@@ -44,12 +44,18 @@ public:
 	UFUNCTION(Exec)
 	void TDShowTowerRanges();
 
+	/** Toggles the build grid: green free, red blocked, blue occupied. */
+	UFUNCTION(Exec)
+	void TDShowGrid();
+
 private:
 	void SpawnNextEnemy();
 
 	void DrawEnemyHealth();
 
 	void DrawTowerRanges();
+
+	void DrawGrid();
 
 protected:
 	/** Enemy type used by TDSpawnEnemies. */
@@ -60,7 +66,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "10"))
 	float DebugPathSampleStep = 50.0f;
 
-	/** How often TDShowEnemyHealth and TDShowTowerRanges redraw, seconds. */
+	/** How often TDShowEnemyHealth, TDShowTowerRanges and TDShowGrid redraw, seconds. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "0.02"))
 	float DebugRefreshInterval = 0.1f;
 
@@ -74,6 +80,8 @@ private:
 	FTimerHandle EnemyHealthTimerHandle;
 
 	FTimerHandle TowerRangesTimerHandle;
+
+	FTimerHandle GridTimerHandle;
 
 	int32 PendingSpawnCount = 0;
 

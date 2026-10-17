@@ -29,7 +29,13 @@ public:
 	UFUNCTION(BlueprintPure, Category = "TD|Path")
 	FRotator GetRotationAtDistance(float Distance) const;
 
+	float GetRoadWidth() const { return RoadWidth; }
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Path")
 	TObjectPtr<USplineComponent> Spline;
+
+	/** Width of the road around the spline, cm. Build grid cells under it are blocked (DECISIONS #55). */
+	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "TD|Path", meta = (ClampMin = "0"))
+	float RoadWidth = 0.0f;
 };

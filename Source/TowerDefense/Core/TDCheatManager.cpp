@@ -10,6 +10,7 @@
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "Level/TDPath.h"
+#include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TimerManager.h"
 #include "Towers/TDTowerBase.h"
@@ -25,6 +26,8 @@ namespace TDCheatManager
 	constexpr float RangeCircleThickness = 4.0f;
 	/** Lifts debug lines above the ground so they are not hidden by it. */
 	constexpr float DebugLineHeight = 10.0f;
+	/** Cell outlines are drawn slightly smaller than the cell, so neighbors do not overlap. */
+	constexpr float GridCellDrawFraction = 0.9f;
 }
 
 void UTDCheatManager::TDSpawnEnemies(int32 Count)
@@ -174,6 +177,42 @@ void UTDCheatManager::DrawTowerRanges()
 		{
 			DrawDebugLine(GetWorld(), Center, Target->GetActorLocation() + Lift, FColor::Red, false,
 				DebugRefreshInterval, 0, TDCheatManager::RangeCircleThickness);
+		}
+	}
+}
+
+void UTDCheatManager::TDShowGrid()
+{
+	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
+	if (TimerManager.IsTimerActive(GridTimerHandle))
+	{
+		TimerManager.ClearTimer(GridTimerHandle);
+		return;
+	}
+
+	TimerManager.SetTimer(GridTimerHandle, this, &ThisClass::DrawGrid, DebugRefreshInterval, true, 0.0f);
+}
+
+void UTDCheatManager::DrawGrid()
+{
+	const UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
+	if (!Grid)
+	{
+		return;
+	}
+
+	const float HalfSide = Grid->GetCellSize() * 0.5f * TDCheatManager::GridCellDrawFraction;
+	const FVector Extent(HalfSide, HalfSide, 0.0f);
+	const FVector Lift(0.0f, 0.0f, TDCheatManager::DebugLineHeight);
+	for (int32 Y = 0; Y < Grid->GetGridSize().Y; ++Y)
+	{
+		for (int32 X = 0; X < Grid->GetGridSize().X; ++X)
+		{
+			const FIntPoint Cell(X, Y);
+			const FColor Color = Grid->IsBlocked(Cell) ? FColor::Red
+				: Grid->GetOccupant(Cell)              ? FColor::Blue
+													   : FColor::Green;
+			DrawDebugBox(GetWorld(), Grid->GetCellCenter(Cell) + Lift, Extent, Color, false, DebugRefreshInterval);
 		}
 	}
 }

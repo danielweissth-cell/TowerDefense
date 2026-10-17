@@ -13,6 +13,7 @@ public class TowerDefense : ModuleRules
 		{
 			"Core",
 			"CoreUObject",
+			"DeveloperSettings",
 			"Engine",
 			"InputCore",
 			"EnhancedInput",

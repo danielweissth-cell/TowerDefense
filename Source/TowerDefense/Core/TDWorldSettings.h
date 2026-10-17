@@ -15,8 +15,20 @@ class TOWERDEFENSE_API ATDWorldSettings : public AWorldSettings
 public:
 	UTDLevelData* GetLevelData() const { return LevelData; }
 
+	const FVector& GetGridOrigin() const { return GridOrigin; }
+
+	const FIntPoint& GetGridSize() const { return GridSize; }
+
 protected:
 	/** Starting lives and other settings of the level on this map. */
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "TD|Level")
 	TObjectPtr<UTDLevelData> LevelData;
+
+	/** Corner of the build grid with the smallest X and Y; Z is the ground height. */
+	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid")
+	FVector GridOrigin = FVector::ZeroVector;
+
+	/** Number of cells along X and Y. Cell size is in Project Settings -> TD. */
+	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid", meta = (ClampMin = "0"))
+	FIntPoint GridSize = FIntPoint::ZeroValue;
 };
