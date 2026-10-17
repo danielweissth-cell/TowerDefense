@@ -40,10 +40,16 @@ public:
 	UFUNCTION(Exec)
 	void TDShowEnemyHealth();
 
+	/** Toggles tower range circles and lines to their current targets. */
+	UFUNCTION(Exec)
+	void TDShowTowerRanges();
+
 private:
 	void SpawnNextEnemy();
 
 	void DrawEnemyHealth();
+
+	void DrawTowerRanges();
 
 protected:
 	/** Enemy type used by TDSpawnEnemies. */
@@ -54,9 +60,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "10"))
 	float DebugPathSampleStep = 50.0f;
 
-	/** How often TDShowEnemyHealth refreshes the numbers, seconds. */
+	/** How often TDShowEnemyHealth and TDShowTowerRanges redraw, seconds. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "0.02"))
-	float DebugHealthRefreshInterval = 0.1f;
+	float DebugRefreshInterval = 0.1f;
 
 	/** Seconds between enemies spawned by TDSpawnEnemies. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug", meta = (ClampMin = "0.05"))
@@ -66,6 +72,8 @@ private:
 	FTimerHandle SpawnTimerHandle;
 
 	FTimerHandle EnemyHealthTimerHandle;
+
+	FTimerHandle TowerRangesTimerHandle;
 
 	int32 PendingSpawnCount = 0;
 

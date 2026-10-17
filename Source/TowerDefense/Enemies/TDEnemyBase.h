@@ -39,6 +39,9 @@ public:
 
 	UTDHealthComponent* GetHealthComponent() const { return HealthComponent; }
 
+	/** How far the enemy still has to go to the castle, cm. Towers target the smallest value first. */
+	float GetRemainingPathDistance() const;
+
 	/** Broadcast once when the enemy reaches the end of its route. */
 	FTDOnEnemyReachedPathEnd OnReachedPathEnd;
 

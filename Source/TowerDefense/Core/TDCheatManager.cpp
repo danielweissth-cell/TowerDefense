@@ -12,6 +12,7 @@
 #include "Level/TDPath.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TimerManager.h"
+#include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
 
 namespace TDCheatManager
@@ -20,6 +21,10 @@ namespace TDCheatManager
 	constexpr float PathEndRadius = 40.0f;
 	constexpr int32 PathEndSegments = 12;
 	constexpr float HealthTextHeight = 120.0f;
+	constexpr int32 RangeCircleSegments = 48;
+	constexpr float RangeCircleThickness = 4.0f;
+	/** Lifts debug lines above the ground so they are not hidden by it. */
+	constexpr float DebugLineHeight = 10.0f;
 }
 
 void UTDCheatManager::TDSpawnEnemies(int32 Count)
@@ -116,7 +121,7 @@ void UTDCheatManager::TDShowEnemyHealth()
 		return;
 	}
 
-	TimerManager.SetTimer(EnemyHealthTimerHandle, this, &ThisClass::DrawEnemyHealth, DebugHealthRefreshInterval, true,
+	TimerManager.SetTimer(EnemyHealthTimerHandle, this, &ThisClass::DrawEnemyHealth, DebugRefreshInterval, true,
 		0.0f);
 }
 
@@ -139,7 +144,37 @@ void UTDCheatManager::DrawEnemyHealth()
 		const FString Text = FString::Printf(TEXT("%.0f/%.0f"), Health->GetHealth(), Health->GetMaxHealth());
 		// Attached to the enemy, so the text follows it between refreshes.
 		DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight), Text, Enemy, FColor::White,
-			DebugHealthRefreshInterval);
+			DebugRefreshInterval);
+	}
+}
+
+void UTDCheatManager::TDShowTowerRanges()
+{
+	FTimerManager& TimerManager = GetWorld()->GetTimerManager();
+	if (TimerManager.IsTimerActive(TowerRangesTimerHandle))
+	{
+		TimerManager.ClearTimer(TowerRangesTimerHandle);
+		return;
+	}
+
+	TimerManager.SetTimer(TowerRangesTimerHandle, this, &ThisClass::DrawTowerRanges, DebugRefreshInterval, true, 0.0f);
+}
+
+void UTDCheatManager::DrawTowerRanges()
+{
+	const FVector Lift(0.0f, 0.0f, TDCheatManager::DebugLineHeight);
+	for (const ATDTowerBase* Tower : TActorRange<ATDTowerBase>(GetWorld()))
+	{
+		const FVector Center = Tower->GetActorLocation() + Lift;
+		DrawDebugCircle(GetWorld(), Center, Tower->GetRange(), TDCheatManager::RangeCircleSegments, FColor::Cyan, false,
+			DebugRefreshInterval, 0, TDCheatManager::RangeCircleThickness, FVector::XAxisVector, FVector::YAxisVector,
+			false);
+
+		if (const ATDEnemyBase* Target = Tower->GetCurrentTarget())
+		{
+			DrawDebugLine(GetWorld(), Center, Target->GetActorLocation() + Lift, FColor::Red, false,
+				DebugRefreshInterval, 0, TDCheatManager::RangeCircleThickness);
+		}
 	}
 }
 

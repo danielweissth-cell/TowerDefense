@@ -1,0 +1,75 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "TDTowerBase.generated.h"
+
+class ATDEnemyBase;
+class UStaticMeshComponent;
+class UTDTowerData;
+
+/**
+ * Tower that picks a target from the living enemies (DECISIONS #51) and turns its turret to it.
+ * Ticks only while it has a target (DECISIONS #53).
+ */
+UCLASS(Abstract)
+class TOWERDEFENSE_API ATDTowerBase : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ATDTowerBase();
+
+	virtual void Tick(float DeltaSeconds) override;
+
+	UTDTowerData* GetTowerData() const { return TowerData; }
+
+	/** Attack radius on the ground plane, cm. */
+	float GetRange() const { return Range; }
+
+	ATDEnemyBase* GetCurrentTarget() const { return CurrentTarget.Get(); }
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	/** Picks the enemy closest to the castle among those in range that the tower can attack. */
+	void UpdateTarget();
+
+	ATDEnemyBase* FindBestTarget() const;
+
+	bool CanAttack(const ATDEnemyBase* Enemy) const;
+
+	void SetCurrentTarget(ATDEnemyBase* NewTarget);
+
+protected:
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<USceneComponent> Root;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<UStaticMeshComponent> BaseMesh;
+
+	/** Rotates around Z toward the target. Its X axis is the aiming direction. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<USceneComponent> TurretPivot;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<UStaticMeshComponent> TurretMesh;
+
+	/** Tower type of this Blueprint. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<UTDTowerData> TowerData;
+
+	/** How often the tower looks for a better target, seconds. Not balance: affects only responsiveness and cost. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower", meta = (ClampMin = "0.02"))
+	float TargetSearchInterval = 0.2f;
+
+private:
+	TWeakObjectPtr<ATDEnemyBase> CurrentTarget;
+
+	FTimerHandle TargetSearchTimerHandle;
+
+	/** Cached from the stats row. */
+	float Range = 0.0f;
+	float TurnSpeed = 0.0f;
+};

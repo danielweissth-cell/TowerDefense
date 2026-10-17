@@ -75,6 +75,11 @@ void ATDEnemyBase::Tick(float DeltaSeconds)
 	}
 }
 
+float ATDEnemyBase::GetRemainingPathDistance() const
+{
+	return IsValid(Path) ? Path->GetPathLength() - DistanceAlongPath : 0.0f;
+}
+
 void ATDEnemyBase::GetOwnedGameplayTags(FGameplayTagContainer& TagContainer) const
 {
 	if (IsValid(EnemyData))
