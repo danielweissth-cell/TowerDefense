@@ -16,7 +16,8 @@ public class TowerDefense : ModuleRules
 			"Engine",
 			"InputCore",
 			"EnhancedInput",
-			"GameplayTags"
+			"GameplayTags",
+			"UMG"
 		});
 	}
 }

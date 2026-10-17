@@ -1,5 +1,6 @@
 #include "Core/TDPlayerController.h"
 
+#include "Blueprint/UserWidget.h"
 #include "Core/TDCheatManager.h"
 #include "EnhancedInputSubsystems.h"
 #include "InputMappingContext.h"
@@ -17,6 +18,8 @@ void ATDPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
+	CreateDebugHUD();
+
 	if (!ensureMsgf(GameplayMappingContext, TEXT("GameplayMappingContext is not set in %s"), *GetClass()->GetName()))
 	{
 		return;
@@ -31,5 +34,19 @@ void ATDPlayerController::BeginPlay()
 	else
 	{
 		UE_LOG(LogTD, Error, TEXT("Enhanced Input subsystem not found, gameplay input is disabled"));
+	}
+}
+
+void ATDPlayerController::CreateDebugHUD()
+{
+	if (!ensureMsgf(DebugHUDWidgetClass, TEXT("DebugHUDWidgetClass is not set in %s"), *GetClass()->GetName()))
+	{
+		return;
+	}
+
+	DebugHUDWidget = CreateWidget<UUserWidget>(this, DebugHUDWidgetClass);
+	if (IsValid(DebugHUDWidget))
+	{
+		DebugHUDWidget->AddToViewport();
 	}
 }
