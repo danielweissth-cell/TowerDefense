@@ -17,6 +17,12 @@
 #include "TowerDefense.h"
 #include "Towers/TDTowerBase.h"
 
+namespace TDPlayerController
+{
+	/** Viewport layer of the debug menu: above the HUD (layer 0) and its end screen. */
+	constexpr int32 DebugMenuZOrder = 100;
+}
+
 ATDPlayerController::ATDPlayerController()
 {
 	CheatClass = UTDCheatManager::StaticClass();
@@ -30,6 +36,7 @@ void ATDPlayerController::BeginPlay()
 	Super::BeginPlay();
 
 	CreateDebugHUD();
+	CreateDebugMenu();
 
 	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
 	{
@@ -123,6 +130,28 @@ bool ATDPlayerController::CanConfirmBuild() const
 {
 	const ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>();
 	return GameMode && IsInBuildMode() && GameMode->CanBuildTower(BuildTowerData, PreviewCell);
+}
+
+void ATDPlayerController::CreateDebugMenu()
+{
+#if !UE_BUILD_SHIPPING
+	// The menu runs cheats; packaged Development builds do not create the cheat manager by themselves.
+	if (!CheatManager)
+	{
+		EnableCheats();
+	}
+
+	if (!DebugMenuWidgetClass)
+	{
+		return;
+	}
+
+	DebugMenuWidget = CreateWidget<UUserWidget>(this, DebugMenuWidgetClass);
+	if (IsValid(DebugMenuWidget))
+	{
+		DebugMenuWidget->AddToViewport(TDPlayerController::DebugMenuZOrder);
+	}
+#endif
 }
 
 void ATDPlayerController::CreateDebugHUD()

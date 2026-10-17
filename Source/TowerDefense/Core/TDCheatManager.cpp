@@ -304,6 +304,28 @@ void UTDCheatManager::SpawnNextEnemy()
 	SpawnSubsystem->SpawnEnemy(EnemyData, Route);
 }
 
+TArray<FString> UTDCheatManager::GetDebugEnemyNames() const
+{
+	TArray<FString> Names;
+	for (const UTDEnemyData* EnemyData : DebugEnemies)
+	{
+		if (!IsValid(EnemyData))
+		{
+			continue;
+		}
+
+		// DA_Enemy_Harpy -> Harpy, the form FindDebugEnemy matches.
+		FString Name = EnemyData->GetName();
+		int32 SeparatorIndex = INDEX_NONE;
+		if (Name.FindLastChar(TEXT('_'), SeparatorIndex))
+		{
+			Name.RightChopInline(SeparatorIndex + 1);
+		}
+		Names.Add(Name);
+	}
+	return Names;
+}
+
 UTDEnemyData* UTDCheatManager::FindDebugEnemy(const FString& EnemyName) const
 {
 	if (DebugEnemies.IsEmpty())

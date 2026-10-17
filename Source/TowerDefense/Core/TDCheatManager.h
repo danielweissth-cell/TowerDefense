@@ -16,6 +16,9 @@ class TOWERDEFENSE_API UTDCheatManager : public UCheatManager
 	GENERATED_BODY()
 
 public:
+	/** Names TDSpawnEnemies accepts, one per enemy of DebugEnemies (Militia, Harpy...). */
+	TArray<FString> GetDebugEnemyNames() const;
+
 	/**
 	 * Spawns Count enemies one after another on a route that fits them (road or air).
 	 * EnemyName is the end of the data asset name (Harpy for DA_Enemy_Harpy); empty = the first of DebugEnemies.

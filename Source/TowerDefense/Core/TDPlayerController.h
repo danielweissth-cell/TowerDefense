@@ -88,6 +88,9 @@ protected:
 private:
 	void CreateDebugHUD();
 
+	/** Creates the debug menu and turns cheats on. Does nothing in Shipping builds. */
+	void CreateDebugMenu();
+
 	void OnPrimaryTouchStarted();
 	void OnPrimaryTouchEnded();
 	void OnSecondaryTouchStarted();
@@ -144,6 +147,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> DebugHUDWidgetClass;
 
+	/** Debug menu with cheat buttons (DECISIONS #67). Not created in Shipping builds. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> DebugMenuWidgetClass;
+
 	/** Cell highlight shown in build mode. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
 	TSubclassOf<ATDGridOverlay> GridOverlayClass;
@@ -163,6 +170,9 @@ protected:
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<UUserWidget> DebugHUDWidget;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UUserWidget> DebugMenuWidget;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTDTowerData> BuildTowerData;
