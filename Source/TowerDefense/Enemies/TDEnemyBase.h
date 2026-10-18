@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 #include "GameplayTagAssetInterface.h"
+#include "Enemies/TDEnemyPart.h"
 #include "GameplayTagContainer.h"
 #include "TDEnemyBase.generated.h"
 
@@ -11,6 +12,7 @@ class ATDEnemyBase;
 class UStaticMeshComponent;
 class UTDEnemyData;
 class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UTDHealthComponent;
 class UTDStatusEffectComponent;
 struct FTDDamageInfo;
@@ -69,9 +71,15 @@ private:
 	UFUNCTION()
 	void HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow);
 
-	/** Tints the mesh by the first active status that has a color in StatusTintColors. */
+	/** Overlays the models with the color of the first active status that has one in StatusTintColors. */
 	UFUNCTION()
 	void UpdateStatusTint();
+
+	/** Creates the components of ExtraParts. */
+	void CreateExtraParts();
+
+	/** Moves the models up and down with the distance walked: toy hops (DECISIONS #82). */
+	void UpdateHop();
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
@@ -87,17 +95,32 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
 	TObjectPtr<UTDStatusEffectComponent> StatusEffectComponent;
 
-	/** Prototype status highlight: mesh color per Status.* tag, first active one wins. Visual only. */
+	/** Status highlight: overlay color per Status.* tag, first active one wins. Visual only. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (Categories = "Status"))
 	TMap<FGameplayTag, FLinearColor> StatusTintColors;
 
-	/** Vector parameter of the mesh material that the status tint changes. */
+	/** Translucent material drawn over the models while a status is active; needs Color and Opacity parameters. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
-	FName TintParameterName = TEXT("Color");
+	TObjectPtr<UMaterialInterface> StatusOverlayMaterial;
 
-	/** How far the mesh color moves toward the status color, 0..1. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0", ClampMax = "1"))
-	float StatusTintStrength = 0.7f;
+	float StatusOverlayOpacity = 0.45f;
+
+	/** Extra models attached to the main mesh (a rider). */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
+	TArray<FTDEnemyPart> ExtraParts;
+
+	/** Height of a hop, cm. 0 = no hopping. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0"))
+	float HopHeight = 15.0f;
+
+	/** Route distance covered by one hop, cm. Faster enemies hop more often. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "1"))
+	float HopLength = 80.0f;
+
+	/** True: bouncing hops that touch the ground (walkers). False: smooth up-and-down (flyers). */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
+	bool bHopTouchesGround = true;
 
 private:
 	UPROPERTY(Transient)
@@ -107,9 +130,10 @@ private:
 	TObjectPtr<ATDPath> Path;
 
 	UPROPERTY(Transient)
-	TObjectPtr<UMaterialInstanceDynamic> TintMaterial;
+	TObjectPtr<UMaterialInstanceDynamic> StatusOverlay;
 
-	FLinearColor BaseTintColor = FLinearColor::White;
+	/** Main mesh offset set in the Blueprint; hops are added to it. */
+	FVector MeshBaseLocation = FVector::ZeroVector;
 
 	/** Cached from the stats row, cm/s. */
 	float MoveSpeed = 0.0f;

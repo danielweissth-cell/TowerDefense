@@ -8,6 +8,7 @@
 #include "Data/TDEnemyStatsRow.h"
 #include "Level/TDPath.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "TowerDefense.h"
 
 ATDEnemyBase::ATDEnemyBase()
@@ -62,11 +63,8 @@ void ATDEnemyBase::BeginPlay()
 	HealthComponent->OnDied.AddDynamic(this, &ThisClass::HandleDied);
 	StatusEffectComponent->OnEffectsChanged.AddDynamic(this, &ThisClass::UpdateStatusTint);
 
-	TintMaterial = Mesh->CreateDynamicMaterialInstance(0);
-	if (TintMaterial)
-	{
-		TintMaterial->GetVectorParameterValue(FHashedMaterialParameterInfo(TintParameterName), BaseTintColor);
-	}
+	MeshBaseLocation = Mesh->GetRelativeLocation();
+	CreateExtraParts();
 	HealthComponent->SetDamageResistances(Stats->DamageResistances);
 	HealthComponent->InitializeHealth(Stats->MaxHealth);
 
@@ -83,6 +81,7 @@ void ATDEnemyBase::Tick(float DeltaSeconds)
 	const float Speed = MoveSpeed * StatusEffectComponent->GetMoveSpeedMultiplier();
 	DistanceAlongPath = FMath::Min(DistanceAlongPath + Speed * DeltaSeconds, PathLength);
 	UpdateLocationOnPath();
+	UpdateHop();
 
 	if (DistanceAlongPath >= PathLength && !bHasReachedPathEnd)
 	{
@@ -139,21 +138,63 @@ void ATDEnemyBase::HandleDied(UTDHealthComponent* DeadHealthComponent, const FTD
 
 void ATDEnemyBase::UpdateStatusTint()
 {
-	if (!TintMaterial)
-	{
-		return;
-	}
-
 	FGameplayTagContainer ActiveTags;
 	StatusEffectComponent->GetActiveEffectTags(ActiveTags);
-	FLinearColor Color = BaseTintColor;
+	const FLinearColor* Color = nullptr;
 	for (const TPair<FGameplayTag, FLinearColor>& Pair : StatusTintColors)
 	{
 		if (ActiveTags.HasTagExact(Pair.Key))
 		{
-			Color = FMath::Lerp(BaseTintColor, Pair.Value, StatusTintStrength);
+			Color = &Pair.Value;
 			break;
 		}
 	}
-	TintMaterial->SetVectorParameterValue(TintParameterName, Color);
+
+	if (Color && StatusOverlayMaterial && !StatusOverlay)
+	{
+		StatusOverlay = UMaterialInstanceDynamic::Create(StatusOverlayMaterial, this);
+		StatusOverlay->SetScalarParameterValue(TEXT("Opacity"), StatusOverlayOpacity);
+	}
+	if (Color && StatusOverlay)
+	{
+		StatusOverlay->SetVectorParameterValue(TEXT("Color"), *Color);
+	}
+
+	TArray<UStaticMeshComponent*> Models;
+	GetComponents<UStaticMeshComponent>(Models);
+	for (UStaticMeshComponent* Model : Models)
+	{
+		Model->SetOverlayMaterial(Color ? StatusOverlay.Get() : nullptr);
+	}
+}
+
+void ATDEnemyBase::CreateExtraParts()
+{
+	for (const FTDEnemyPart& Part : ExtraParts)
+	{
+		if (!IsValid(Part.Mesh))
+		{
+			continue;
+		}
+
+		UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
+		Component->SetStaticMesh(Part.Mesh);
+		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Component->SetupAttachment(Mesh);
+		Component->SetRelativeTransform(Part.Transform);
+		Component->RegisterComponent();
+	}
+}
+
+void ATDEnemyBase::UpdateHop()
+{
+	if (HopHeight <= 0.0f)
+	{
+		return;
+	}
+
+	// The phase follows the distance walked, so a slowed enemy also hops slower.
+	const float Wave = FMath::Sin(PI * DistanceAlongPath / HopLength);
+	const float Height = bHopTouchesGround ? FMath::Abs(Wave) : 0.5f * (Wave + 1.0f);
+	Mesh->SetRelativeLocation(MeshBaseLocation + FVector(0.0f, 0.0f, HopHeight * Height));
 }
