@@ -7,6 +7,7 @@
 class ATDEnemyBase;
 class ATDTowerBase;
 class UTDGameRulesData;
+class UTDLevelData;
 class UTDTowerData;
 struct FTDDamageInfo;
 enum class ETDMatchResult : uint8;
@@ -63,6 +64,12 @@ public:
 
 	/** Leaves the level for the main menu. */
 	void ReturnToMainMenu();
+
+	/** The level after this one if the player may play it now (after a victory), else nullptr. */
+	UTDLevelData* GetUnlockedNextLevel() const;
+
+	/** Opens the next level (victory screen button). */
+	void StartNextLevel();
 
 	/** Switches to the next speed of GameRules->GameSpeeds (x1 -> x2 -> x3 -> x1). Waves, enemies and timers speed up. */
 	void CycleGameSpeed();

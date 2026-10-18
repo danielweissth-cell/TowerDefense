@@ -345,6 +345,23 @@ void ATDGameMode::RestartMatch()
 	UGameplayStatics::OpenLevel(this, FName(UGameplayStatics::GetCurrentLevelName(this)));
 }
 
+UTDLevelData* ATDGameMode::GetUnlockedNextLevel() const
+{
+	const ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(GetWorldSettings());
+	const UTDProgressSubsystem* Progress = GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+	UTDLevelData* NextLevel =
+		WorldSettings && Progress ? Progress->GetNextLevel(WorldSettings->GetLevelData()) : nullptr;
+	return NextLevel && Progress->IsLevelUnlocked(NextLevel) && !NextLevel->Map.IsNull() ? NextLevel : nullptr;
+}
+
+void ATDGameMode::StartNextLevel()
+{
+	if (const UTDLevelData* NextLevel = GetUnlockedNextLevel())
+	{
+		UGameplayStatics::OpenLevelBySoftObjectPtr(this, NextLevel->Map);
+	}
+}
+
 void ATDGameMode::ReturnToMainMenu()
 {
 	if (MainMenuLevel.IsNull())

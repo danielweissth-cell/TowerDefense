@@ -92,6 +92,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TD|Match")
 	void RestartMatch();
 
+	/** Opens the next level (victory screen button). */
+	UFUNCTION(BlueprintCallable, Category = "TD|Match")
+	void StartNextLevel();
+
 	/** Leaves the level for the main menu (pause and end screen button). */
 	UFUNCTION(BlueprintCallable, Category = "TD|Match")
 	void ReturnToMainMenu();

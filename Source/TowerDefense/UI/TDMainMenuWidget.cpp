@@ -1,7 +1,6 @@
 #include "UI/TDMainMenuWidget.h"
 
 #include "Components/Button.h"
-#include "Core/TDMenuPlayerController.h"
 #include "GameFramework/PlayerController.h"
 #include "UI/TDHUD.h"
 
@@ -15,9 +14,9 @@ void UTDMainMenuWidget::NativeConstruct()
 
 void UTDMainMenuWidget::HandlePlayClicked()
 {
-	if (ATDMenuPlayerController* PlayerController = GetOwningPlayer<ATDMenuPlayerController>())
+	if (ATDHUD* TDHUD = GetOwningPlayer() ? GetOwningPlayer()->GetHUD<ATDHUD>() : nullptr)
 	{
-		PlayerController->StartGame();
+		TDHUD->ShowLevelSelect();
 	}
 }
 

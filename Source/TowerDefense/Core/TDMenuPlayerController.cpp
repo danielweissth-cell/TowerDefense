@@ -13,10 +13,10 @@ ATDMenuPlayerController::ATDMenuPlayerController()
 	CheatClass = UTDCheatManager::StaticClass();
 }
 
-void ATDMenuPlayerController::StartGame()
+void ATDMenuPlayerController::StartLevel(UTDLevelData* Level)
 {
 	if (ATDMenuGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDMenuGameMode>())
 	{
-		GameMode->StartGame();
+		GameMode->StartLevel(Level);
 	}
 }

@@ -50,6 +50,11 @@ void ATDHUD::ShowSettings()
 	PushWidget(ETDUILayer::Menu, SettingsClass);
 }
 
+void ATDHUD::ShowLevelSelect()
+{
+	PushWidget(ETDUILayer::Menu, LevelSelectClass);
+}
+
 void ATDHUD::BeginPlay()
 {
 	Super::BeginPlay();
@@ -100,6 +105,7 @@ void ATDHUD::HandleMatchEnded(ETDMatchResult Result)
 {
 	if (UTDMatchResultWidget* ResultWidget = Cast<UTDMatchResultWidget>(PushWidget(ETDUILayer::Menu, MatchResultClass)))
 	{
-		ResultWidget->SetResult(Result);
+		const ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>();
+		ResultWidget->SetResult(Result, TDGameState ? TDGameState->GetStarsEarned() : 0);
 	}
 }

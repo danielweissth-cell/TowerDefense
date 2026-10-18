@@ -1,8 +1,10 @@
 #include "Core/TDMenuGameMode.h"
 
 #include "Core/TDMenuPlayerController.h"
+#include "Data/TDLevelData.h"
 #include "Engine/GameInstance.h"
 #include "Kismet/GameplayStatics.h"
+#include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSettingsSubsystem.h"
 #include "TowerDefense.h"
 
@@ -22,13 +24,18 @@ void ATDMenuGameMode::BeginPlay()
 	}
 }
 
-void ATDMenuGameMode::StartGame()
+void ATDMenuGameMode::StartLevel(const UTDLevelData* Level)
 {
-	if (PlayLevel.IsNull())
+	const UTDProgressSubsystem* Progress = GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+	if (!IsValid(Level) || !Progress || !Progress->IsLevelUnlocked(Level))
 	{
-		UE_LOG(LogTD, Error, TEXT("PlayLevel is not set in %s"), *GetClass()->GetName());
+		return;
+	}
+	if (Level->Map.IsNull())
+	{
+		UE_LOG(LogTD, Error, TEXT("Map is not set in %s"), *Level->GetName());
 		return;
 	}
 
-	UGameplayStatics::OpenLevelBySoftObjectPtr(this, PlayLevel);
+	UGameplayStatics::OpenLevelBySoftObjectPtr(this, Level->Map);
 }

@@ -33,6 +33,9 @@ public:
 	/** Opens the settings screen on the Menu layer, over the main menu or the pause menu. */
 	void ShowSettings();
 
+	/** Opens the level select screen on the Menu layer (main menu only). */
+	void ShowLevelSelect();
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -56,6 +59,10 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> SettingsClass;
+
+	/** Set on the main menu HUD only. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> LevelSelectClass;
 
 	/** Debug menu with cheat buttons, over the whole UI. Not created in Shipping builds. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

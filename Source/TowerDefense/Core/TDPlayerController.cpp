@@ -362,6 +362,14 @@ void ATDPlayerController::RestartMatch()
 	}
 }
 
+void ATDPlayerController::StartNextLevel()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->StartNextLevel();
+	}
+}
+
 void ATDPlayerController::ReturnToMainMenu()
 {
 	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())

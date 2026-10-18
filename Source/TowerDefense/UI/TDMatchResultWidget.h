@@ -5,6 +5,7 @@
 #include "TDMatchResultWidget.generated.h"
 
 class UButton;
+class UTDStarsWidget;
 class UTextBlock;
 enum class ETDMatchResult : uint8;
 
@@ -15,7 +16,8 @@ class TOWERDEFENSE_API UTDMatchResultWidget : public UUserWidget
 	GENERATED_BODY()
 
 public:
-	void SetResult(ETDMatchResult Result);
+	/** Shows the result; stars and the next level button only on victory. */
+	void SetResult(ETDMatchResult Result, int32 Stars);
 
 protected:
 	virtual void NativeConstruct() override;
@@ -25,11 +27,21 @@ private:
 	void HandleRestartClicked();
 
 	UFUNCTION()
+	void HandleNextLevelClicked();
+
+	UFUNCTION()
 	void HandleMainMenuClicked();
 
 protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> ResultText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTDStarsWidget> Stars;
+
+	/** Shown after a victory when the next level exists. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> NextLevelButton;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> RestartButton;

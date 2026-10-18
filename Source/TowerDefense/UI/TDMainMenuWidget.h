@@ -6,7 +6,7 @@
 
 class UButton;
 
-/** Main menu screen: Play and Settings. No Quit button: iOS apps must not quit themselves. */
+/** Main menu screen: Play (opens level select) and Settings. No Quit button: iOS apps must not quit themselves. */
 UCLASS(Abstract)
 class TOWERDEFENSE_API UTDMainMenuWidget : public UUserWidget
 {
