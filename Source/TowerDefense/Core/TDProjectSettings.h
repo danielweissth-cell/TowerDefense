@@ -6,6 +6,7 @@
 
 class USoundClass;
 class USoundMix;
+class UTDEraData;
 
 /** Project-wide settings shared by all levels. Edit in Project Settings -> Game -> TD. */
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "TD"))
@@ -14,6 +15,10 @@ class TOWERDEFENSE_API UTDProjectSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
+	/** Eras in play order (DECISIONS #77). Their assets live in /Game/TD/Data, which is always cooked. */
+	UPROPERTY(Config, EditAnywhere, Category = "Progress")
+	TArray<TSoftObjectPtr<UTDEraData>> Eras;
+
 	/** Side of one build grid cell, cm (DECISIONS #54). */
 	UPROPERTY(Config, EditAnywhere, Category = "Build Grid", meta = (ClampMin = "50"))
 	float GridCellSize = 200.0f;

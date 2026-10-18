@@ -60,6 +60,22 @@ public:
 	UFUNCTION(Exec)
 	void TDSetGameSpeed(float GameSpeed);
 
+	/** Opens every level (marks them won without stars). */
+	UFUNCTION(Exec)
+	void TDUnlockAll();
+
+	/** Forgets all progress: only the first level stays open. */
+	UFUNCTION(Exec)
+	void TDResetProgress();
+
+	/** Sets the stars of a level; LevelName is the end of its data asset name (Medieval_2). 0 = not won. */
+	UFUNCTION(Exec)
+	void TDSetStars(const FString& LevelName, int32 Stars);
+
+	/** Shows every level with its state (locked, open, stars) on screen and in the log. */
+	UFUNCTION(Exec)
+	void TDShowProgress();
+
 	/** Toggles free building: towers cost nothing. */
 	UFUNCTION(Exec)
 	void TDFreeBuild();

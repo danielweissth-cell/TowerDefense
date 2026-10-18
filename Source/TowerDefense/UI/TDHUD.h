@@ -40,6 +40,9 @@ private:
 	UFUNCTION()
 	void HandleMatchEnded(ETDMatchResult Result);
 
+	/** Creates the debug menu and turns cheats on. Does nothing in Shipping builds (DECISIONS #67). */
+	void CreateDebugMenu();
+
 protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UTDUILayoutWidget> LayoutClass;
@@ -53,6 +56,10 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> SettingsClass;
+
+	/** Debug menu with cheat buttons, over the whole UI. Not created in Shipping builds. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> DebugMenuClass;
 
 	/** Victory / defeat screen. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

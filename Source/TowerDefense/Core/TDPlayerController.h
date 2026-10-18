@@ -11,7 +11,6 @@ class UInputAction;
 class UInputMappingContext;
 class UMaterialInterface;
 class UTDTowerData;
-class UUserWidget;
 enum class ETDMatchResult : uint8;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnBuildStateChanged);
@@ -107,9 +106,6 @@ protected:
 	virtual void SetupInputComponent() override;
 
 private:
-	/** Creates the debug menu and turns cheats on. Does nothing in Shipping builds. */
-	void CreateDebugMenu();
-
 	void OnPrimaryTouchStarted();
 	void OnPrimaryTouchEnded();
 	void OnSecondaryTouchStarted();
@@ -168,10 +164,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Input", meta = (ClampMin = "0.05"))
 	float TapMaxDuration = 0.4f;
 
-	/** Debug menu with cheat buttons (DECISIONS #67). Not created in Shipping builds. */
-	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
-	TSubclassOf<UUserWidget> DebugMenuWidgetClass;
-
 	/** Cell highlight shown in build mode. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Build")
 	TSubclassOf<ATDGridOverlay> GridOverlayClass;
@@ -189,9 +181,6 @@ protected:
 	TObjectPtr<UMaterialInterface> PreviewInvalidMaterial;
 
 private:
-	UPROPERTY(Transient)
-	TObjectPtr<UUserWidget> DebugMenuWidget;
-
 	UPROPERTY(Transient)
 	TObjectPtr<UTDTowerData> BuildTowerData;
 

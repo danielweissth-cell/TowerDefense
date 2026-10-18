@@ -11,8 +11,10 @@
 #include "Data/TDTowerData.h"
 #include "Data/TDTowerStatsRow.h"
 #include "Enemies/TDEnemyBase.h"
+#include "Engine/GameInstance.h"
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
+#include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDWaveSubsystem.h"
 #include "Kismet/GameplayStatics.h"
 #include "Towers/TDTowerBase.h"
@@ -320,10 +322,22 @@ void ATDGameMode::EndMatch(ETDMatchResult Result)
 		WaveSubsystem->StopWaves();
 	}
 
+	int32 Stars = 0;
+	const ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(GetWorldSettings());
+	const UTDLevelData* LevelData = WorldSettings ? WorldSettings->GetLevelData() : nullptr;
+	if (Result == ETDMatchResult::Victory && IsValid(LevelData))
+	{
+		Stars = LevelData->GetStarsForLives(TDGameState->GetLives());
+		if (UTDProgressSubsystem* Progress = GetGameInstance()->GetSubsystem<UTDProgressSubsystem>())
+		{
+			Progress->RecordVictory(LevelData, Stars);
+		}
+	}
+
 	// Pausing freezes enemies, towers and timers; the UI keeps working.
 	UGameplayStatics::SetGamePaused(this, true);
-	UE_LOG(LogTD, Log, TEXT("Match ended: %s"), *UEnum::GetValueAsString(Result));
-	TDGameState->SetMatchResult(Result);
+	UE_LOG(LogTD, Log, TEXT("Match ended: %s, %d stars"), *UEnum::GetValueAsString(Result), Stars);
+	TDGameState->SetMatchResult(Result, Stars);
 }
 
 void ATDGameMode::RestartMatch()

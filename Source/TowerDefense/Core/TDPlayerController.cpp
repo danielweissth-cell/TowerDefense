@@ -1,6 +1,5 @@
 #include "Core/TDPlayerController.h"
 
-#include "Blueprint/UserWidget.h"
 #include "Components/MeshComponent.h"
 #include "Core/TDCheatManager.h"
 #include "Core/TDGameMode.h"
@@ -20,12 +19,6 @@
 #include "Towers/TDTowerBase.h"
 #include "UI/TDHUD.h"
 
-namespace TDPlayerController
-{
-	/** Viewport layer of the debug menu: above the whole UI of ATDHUD (layer 0). */
-	constexpr int32 DebugMenuZOrder = 100;
-}
-
 ATDPlayerController::ATDPlayerController()
 {
 	CheatClass = UTDCheatManager::StaticClass();
@@ -38,7 +31,6 @@ void ATDPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	CreateDebugMenu();
 	ApplyFrameRateLimit(false);
 	DeactivateHandle =
 		FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this, &ThisClass::HandleApplicationWillDeactivate);
@@ -141,28 +133,6 @@ bool ATDPlayerController::CanConfirmBuild() const
 {
 	const ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>();
 	return GameMode && IsInBuildMode() && GameMode->CanBuildTower(BuildTowerData, PreviewCell);
-}
-
-void ATDPlayerController::CreateDebugMenu()
-{
-#if !UE_BUILD_SHIPPING
-	// The menu runs cheats; packaged Development builds do not create the cheat manager by themselves.
-	if (!CheatManager)
-	{
-		EnableCheats();
-	}
-
-	if (!DebugMenuWidgetClass)
-	{
-		return;
-	}
-
-	DebugMenuWidget = CreateWidget<UUserWidget>(this, DebugMenuWidgetClass);
-	if (IsValid(DebugMenuWidget))
-	{
-		DebugMenuWidget->AddToViewport(TDPlayerController::DebugMenuZOrder);
-	}
-#endif
 }
 
 void ATDPlayerController::OnPrimaryTouchStarted()

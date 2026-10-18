@@ -47,7 +47,7 @@ void ATDGameState::SetSecondsUntilNextWave(int32 Seconds)
 	OnWaveCountdownChanged.Broadcast(SecondsUntilNextWave);
 }
 
-void ATDGameState::SetMatchResult(ETDMatchResult Result)
+void ATDGameState::SetMatchResult(ETDMatchResult Result, int32 Stars)
 {
 	if (IsMatchOver() || Result == ETDMatchResult::None)
 	{
@@ -55,6 +55,7 @@ void ATDGameState::SetMatchResult(ETDMatchResult Result)
 	}
 
 	MatchResult = Result;
+	StarsEarned = Stars;
 	OnMatchEnded.Broadcast(MatchResult);
 }
 

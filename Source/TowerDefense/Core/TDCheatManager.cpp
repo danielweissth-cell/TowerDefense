@@ -4,6 +4,10 @@
 #include "Combat/TDHealthComponent.h"
 #include "Combat/TDStatusEffectComponent.h"
 #include "Core/TDGameplayTags.h"
+#include "Data/TDEraData.h"
+#include "Data/TDLevelData.h"
+#include "Engine/Engine.h"
+#include "Engine/GameInstance.h"
 #include "Core/TDGameMode.h"
 #include "Core/TDGameState.h"
 #include "Data/TDEnemyData.h"
@@ -13,6 +17,7 @@
 #include "EngineUtils.h"
 #include "Level/TDPath.h"
 #include "Systems/TDBuildGridSubsystem.h"
+#include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "Systems/TDWaveSubsystem.h"
 #include "TimerManager.h"
@@ -22,6 +27,7 @@
 namespace TDCheatManager
 {
 	constexpr float PathLineThickness = 8.0f;
+	constexpr float ProgressMessageSeconds = 8.0f;
 	constexpr float PathEndRadius = 40.0f;
 	constexpr int32 PathEndSegments = 12;
 	constexpr float HealthTextHeight = 120.0f;
@@ -117,6 +123,63 @@ void UTDCheatManager::TDSetGameSpeed(float GameSpeed)
 	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
 	{
 		GameMode->SetGameSpeed(FMath::Max(GameSpeed, 0.1f));
+	}
+}
+
+void UTDCheatManager::TDUnlockAll()
+{
+	if (UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>())
+	{
+		Progress->UnlockAll();
+		TDShowProgress();
+	}
+}
+
+void UTDCheatManager::TDResetProgress()
+{
+	if (UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>())
+	{
+		Progress->ResetProgress();
+		TDShowProgress();
+	}
+}
+
+void UTDCheatManager::TDSetStars(const FString& LevelName, int32 Stars)
+{
+	UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+	if (!Progress)
+	{
+		return;
+	}
+
+	for (const UTDEraData* Era : Progress->GetEras())
+	{
+		for (const UTDLevelData* Level : Era->Levels)
+		{
+			if (IsValid(Level) && Level->GetName().EndsWith(LevelName, ESearchCase::IgnoreCase))
+			{
+				Progress->SetLevelStars(Level, Stars);
+				TDShowProgress();
+				return;
+			}
+		}
+	}
+	UE_LOG(LogTD, Error, TEXT("TDSetStars: no level ends with '%s'"), *LevelName);
+}
+
+void UTDCheatManager::TDShowProgress()
+{
+	const UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+	if (!Progress)
+	{
+		return;
+	}
+
+	const FString Text = Progress->DescribeProgress();
+	UE_LOG(LogTD, Log, TEXT("Progress:\n%s"), *Text);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(INDEX_NONE, TDCheatManager::ProgressMessageSeconds, FColor::Yellow, Text);
 	}
 }
 

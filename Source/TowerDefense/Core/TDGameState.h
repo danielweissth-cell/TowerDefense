@@ -81,8 +81,12 @@ public:
 
 	bool IsMatchOver() const { return MatchResult != ETDMatchResult::None; }
 
-	/** Records the result once and broadcasts OnMatchEnded. Later calls are ignored. */
-	void SetMatchResult(ETDMatchResult Result);
+	/** Records the result once and broadcasts OnMatchEnded. Later calls are ignored. Stars: 1-3 on victory, else 0. */
+	void SetMatchResult(ETDMatchResult Result, int32 Stars = 0);
+
+	/** Stars earned on this level (DECISIONS #77), 0 until a victory. */
+	UFUNCTION(BlueprintPure, Category = "TD|Match")
+	int32 GetStarsEarned() const { return StarsEarned; }
 
 	UPROPERTY(BlueprintAssignable, Category = "TD|Match")
 	FTDOnMatchEnded OnMatchEnded;
@@ -101,4 +105,6 @@ private:
 	float GameSpeed = 1.0f;
 
 	ETDMatchResult MatchResult = ETDMatchResult::None;
+
+	int32 StarsEarned = 0;
 };

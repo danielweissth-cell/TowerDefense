@@ -1,0 +1,23 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Engine/DataAsset.h"
+#include "TDEraData.generated.h"
+
+class UTDLevelData;
+
+/** One era of the game (Middle Ages, modern times, future): its name and its levels in play order. */
+UCLASS(BlueprintType)
+class TOWERDEFENSE_API UTDEraData : public UPrimaryDataAsset
+{
+	GENERATED_BODY()
+
+public:
+	/** Era name shown to the player. Pick an ST_Levels entry. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Era")
+	FText DisplayName;
+
+	/** Levels in play order; each opens after the previous one is won. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Era")
+	TArray<TObjectPtr<UTDLevelData>> Levels;
+};

@@ -5,6 +5,12 @@
 #include "GameFramework/PlayerController.h"
 #include "UI/TDMatchResultWidget.h"
 
+namespace TDHUD
+{
+	/** Viewport layer of the debug menu: above the layout (layer 0). */
+	constexpr int32 DebugMenuZOrder = 100;
+}
+
 UUserWidget* ATDHUD::PushWidget(ETDUILayer Layer, TSubclassOf<UUserWidget> WidgetClass)
 {
 	if (!IsValid(Layout) || !WidgetClass)
@@ -60,11 +66,34 @@ void ATDHUD::BeginPlay()
 	}
 	Layout->AddToViewport();
 	PushWidget(ETDUILayer::Game, GameHUDClass);
+	CreateDebugMenu();
 
 	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
 	{
 		TDGameState->OnMatchEnded.AddDynamic(this, &ThisClass::HandleMatchEnded);
 	}
+}
+
+void ATDHUD::CreateDebugMenu()
+{
+#if !UE_BUILD_SHIPPING
+	APlayerController* PlayerController = GetOwningPlayerController();
+	if (!PlayerController || !DebugMenuClass)
+	{
+		return;
+	}
+
+	// The menu runs cheats; packaged Development builds do not create the cheat manager by themselves.
+	if (!PlayerController->CheatManager)
+	{
+		PlayerController->EnableCheats();
+	}
+
+	if (UUserWidget* DebugMenu = CreateWidget<UUserWidget>(PlayerController, DebugMenuClass))
+	{
+		DebugMenu->AddToViewport(TDHUD::DebugMenuZOrder);
+	}
+#endif
 }
 
 void ATDHUD::HandleMatchEnded(ETDMatchResult Result)
