@@ -330,3 +330,14 @@ void ATDGameMode::RestartMatch()
 {
 	UGameplayStatics::OpenLevel(this, FName(UGameplayStatics::GetCurrentLevelName(this)));
 }
+
+void ATDGameMode::ReturnToMainMenu()
+{
+	if (MainMenuLevel.IsNull())
+	{
+		UE_LOG(LogTD, Error, TEXT("MainMenuLevel is not set in %s"), *GetClass()->GetName());
+		return;
+	}
+
+	UGameplayStatics::OpenLevelBySoftObjectPtr(this, MainMenuLevel);
+}

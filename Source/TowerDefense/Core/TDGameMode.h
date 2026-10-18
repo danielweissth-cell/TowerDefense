@@ -61,6 +61,9 @@ public:
 	/** Reloads the current level from scratch. */
 	void RestartMatch();
 
+	/** Leaves the level for the main menu. */
+	void ReturnToMainMenu();
+
 	/** Switches to the next speed of GameRules->GameSpeeds (x1 -> x2 -> x3 -> x1). Waves, enemies and timers speed up. */
 	void CycleGameSpeed();
 
@@ -76,6 +79,10 @@ protected:
 	virtual void BeginPlay() override;
 
 protected:
+	/** Main menu map. Set in BP_TDGameMode. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Rules")
+	TSoftObjectPtr<UWorld> MainMenuLevel;
+
 	/** Economy and other shared rules. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Rules")
 	TObjectPtr<UTDGameRulesData> GameRules;

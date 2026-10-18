@@ -379,6 +379,14 @@ void ATDPlayerController::RestartMatch()
 	}
 }
 
+void ATDPlayerController::ReturnToMainMenu()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->ReturnToMainMenu();
+	}
+}
+
 void ATDPlayerController::HandleMatchEnded(ETDMatchResult Result)
 {
 	CancelBuildMode();

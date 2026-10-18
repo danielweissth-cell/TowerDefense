@@ -9,6 +9,7 @@ void UTDPauseMenuWidget::NativeConstruct()
 
 	ResumeButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleResumeClicked);
 	RestartButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleRestartClicked);
+	MainMenuButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleMainMenuClicked);
 }
 
 void UTDPauseMenuWidget::HandleResumeClicked()
@@ -24,5 +25,13 @@ void UTDPauseMenuWidget::HandleRestartClicked()
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->RestartMatch();
+	}
+}
+
+void UTDPauseMenuWidget::HandleMainMenuClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->ReturnToMainMenu();
 	}
 }

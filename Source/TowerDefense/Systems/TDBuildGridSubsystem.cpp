@@ -24,7 +24,12 @@ void UTDBuildGridSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Super::OnWorldBeginPlay(InWorld);
 
 	const ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(InWorld.GetWorldSettings());
-	if (!WorldSettings || WorldSettings->GetGridSize().X <= 0 || WorldSettings->GetGridSize().Y <= 0)
+	if (!WorldSettings || !WorldSettings->GetLevelData())
+	{
+		// Not a gameplay level (main menu): nothing to build on.
+		return;
+	}
+	if (WorldSettings->GetGridSize().X <= 0 || WorldSettings->GetGridSize().Y <= 0)
 	{
 		UE_LOG(LogTD, Error, TEXT("Build grid is not set in World Settings of %s"), *InWorld.GetMapName());
 		return;

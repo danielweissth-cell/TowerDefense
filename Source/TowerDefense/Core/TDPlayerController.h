@@ -93,6 +93,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TD|Match")
 	void RestartMatch();
 
+	/** Leaves the level for the main menu (pause and end screen button). */
+	UFUNCTION(BlueprintCallable, Category = "TD|Match")
+	void ReturnToMainMenu();
+
 	/** Broadcast when a tower is selected or deselected, upgraded, or affordability changes. */
 	UPROPERTY(BlueprintAssignable, Category = "TD|Tower")
 	FTDOnTowerSelectionChanged OnTowerSelectionChanged;

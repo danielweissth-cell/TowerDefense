@@ -24,12 +24,18 @@ private:
 	UFUNCTION()
 	void HandleRestartClicked();
 
+	UFUNCTION()
+	void HandleMainMenuClicked();
+
 protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> ResultText;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> RestartButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> MainMenuButton;
 
 	/** Pick the ST_UI entry UI.Result.Victory. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

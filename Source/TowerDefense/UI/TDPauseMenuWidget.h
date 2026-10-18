@@ -6,7 +6,7 @@
 
 class UButton;
 
-/** Pause menu opened by ATDHUD: resume or restart the level. */
+/** Pause menu opened by ATDHUD: resume, restart the level or go to the main menu. */
 UCLASS(Abstract)
 class TOWERDEFENSE_API UTDPauseMenuWidget : public UUserWidget
 {
@@ -22,10 +22,16 @@ private:
 	UFUNCTION()
 	void HandleRestartClicked();
 
+	UFUNCTION()
+	void HandleMainMenuClicked();
+
 protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> ResumeButton;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> RestartButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> MainMenuButton;
 };

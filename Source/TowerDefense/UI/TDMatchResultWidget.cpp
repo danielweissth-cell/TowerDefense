@@ -15,6 +15,7 @@ void UTDMatchResultWidget::NativeConstruct()
 	Super::NativeConstruct();
 
 	RestartButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleRestartClicked);
+	MainMenuButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleMainMenuClicked);
 }
 
 void UTDMatchResultWidget::HandleRestartClicked()
@@ -22,5 +23,13 @@ void UTDMatchResultWidget::HandleRestartClicked()
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->RestartMatch();
+	}
+}
+
+void UTDMatchResultWidget::HandleMainMenuClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->ReturnToMainMenu();
 	}
 }
