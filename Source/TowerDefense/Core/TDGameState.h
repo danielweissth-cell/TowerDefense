@@ -8,6 +8,7 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnLivesChanged, int32, Lives);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnGoldChanged, int32, Gold);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTDOnWaveChanged, int32, CurrentWave, int32, TotalWaves);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnWaveCountdownChanged, int32, SecondsLeft);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnGameSpeedChanged, float, GameSpeed);
 
 /** How the level ended. None while it is being played. */
 UENUM(BlueprintType)
@@ -66,6 +67,15 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "TD|Wave")
 	FTDOnWaveCountdownChanged OnWaveCountdownChanged;
 
+	/** Current game speed multiplier (1 = normal). */
+	UFUNCTION(BlueprintPure, Category = "TD|Speed")
+	float GetGameSpeed() const { return GameSpeed; }
+
+	void SetGameSpeed(float NewGameSpeed);
+
+	UPROPERTY(BlueprintAssignable, Category = "TD|Speed")
+	FTDOnGameSpeedChanged OnGameSpeedChanged;
+
 	UFUNCTION(BlueprintPure, Category = "TD|Match")
 	ETDMatchResult GetMatchResult() const { return MatchResult; }
 
@@ -87,6 +97,8 @@ private:
 	int32 TotalWaves = 0;
 
 	int32 SecondsUntilNextWave = -1;
+
+	float GameSpeed = 1.0f;
 
 	ETDMatchResult MatchResult = ETDMatchResult::None;
 };

@@ -57,3 +57,14 @@ void ATDGameState::SetMatchResult(ETDMatchResult Result)
 	MatchResult = Result;
 	OnMatchEnded.Broadcast(MatchResult);
 }
+
+void ATDGameState::SetGameSpeed(float NewGameSpeed)
+{
+	if (FMath::IsNearlyEqual(NewGameSpeed, GameSpeed))
+	{
+		return;
+	}
+
+	GameSpeed = NewGameSpeed;
+	OnGameSpeedChanged.Broadcast(GameSpeed);
+}

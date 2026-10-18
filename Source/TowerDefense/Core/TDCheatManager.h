@@ -56,6 +56,10 @@ public:
 	UFUNCTION(Exec)
 	void TDLose();
 
+	/** Sets any game speed multiplier, for example 5 to fast-forward a test. */
+	UFUNCTION(Exec)
+	void TDSetGameSpeed(float GameSpeed);
+
 	/** Toggles free building: towers cost nothing. */
 	UFUNCTION(Exec)
 	void TDFreeBuild();

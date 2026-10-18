@@ -18,4 +18,8 @@ public:
 	/** Gold for each second left on the countdown when the player calls the next wave early. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Economy", meta = (ClampMin = "0"))
 	int32 EarlyWaveGoldPerSecond = 0;
+
+	/** Game speeds the speed button cycles through, the first one at level start (1 = normal). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Speed", meta = (ClampMin = "0.1"))
+	TArray<float> GameSpeeds = {1.0f};
 };

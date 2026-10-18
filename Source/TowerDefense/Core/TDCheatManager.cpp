@@ -112,6 +112,14 @@ void UTDCheatManager::TDLose()
 	}
 }
 
+void UTDCheatManager::TDSetGameSpeed(float GameSpeed)
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->SetGameSpeed(FMath::Max(GameSpeed, 0.1f));
+	}
+}
+
 void UTDCheatManager::TDFreeBuild()
 {
 	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())

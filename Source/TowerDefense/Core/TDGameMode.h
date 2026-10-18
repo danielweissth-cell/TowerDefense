@@ -61,6 +61,12 @@ public:
 	/** Reloads the current level from scratch. */
 	void RestartMatch();
 
+	/** Switches to the next speed of GameRules->GameSpeeds (x1 -> x2 -> x3 -> x1). Waves, enemies and timers speed up. */
+	void CycleGameSpeed();
+
+	/** Sets any speed multiplier (debug). Normal play uses CycleGameSpeed. */
+	void SetGameSpeed(float GameSpeed);
+
 	/** Debug: towers cost nothing. */
 	void SetFreeBuild(bool bInFreeBuild) { bFreeBuild = bInFreeBuild; }
 
@@ -92,4 +98,7 @@ private:
 	void HandleAllWavesCompleted();
 
 	bool bFreeBuild = false;
+
+	/** Index into GameRules->GameSpeeds. */
+	int32 GameSpeedIndex = 0;
 };

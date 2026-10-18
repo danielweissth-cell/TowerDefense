@@ -25,6 +25,20 @@ void ATDHUD::RemoveWidget(UUserWidget* Widget)
 	}
 }
 
+void ATDHUD::ShowPauseMenu()
+{
+	if (!IsValid(PauseMenu))
+	{
+		PauseMenu = PushWidget(ETDUILayer::Menu, PauseMenuClass);
+	}
+}
+
+void ATDHUD::HidePauseMenu()
+{
+	RemoveWidget(PauseMenu);
+	PauseMenu = nullptr;
+}
+
 void ATDHUD::BeginPlay()
 {
 	Super::BeginPlay();

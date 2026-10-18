@@ -190,6 +190,31 @@ void ATDGameMode::BeginPlay()
 			TDGameState->SetWave(0, WaveSubsystem->GetWaveCount());
 		}
 	}
+
+	if (GameRules && !GameRules->GameSpeeds.IsEmpty())
+	{
+		SetGameSpeed(GameRules->GameSpeeds[0]);
+	}
+}
+
+void ATDGameMode::CycleGameSpeed()
+{
+	if (!ensureMsgf(GameRules && !GameRules->GameSpeeds.IsEmpty(), TEXT("GameSpeeds are not set in GameRules")))
+	{
+		return;
+	}
+
+	GameSpeedIndex = (GameSpeedIndex + 1) % GameRules->GameSpeeds.Num();
+	SetGameSpeed(GameRules->GameSpeeds[GameSpeedIndex]);
+}
+
+void ATDGameMode::SetGameSpeed(float GameSpeed)
+{
+	UGameplayStatics::SetGlobalTimeDilation(this, GameSpeed);
+	if (ATDGameState* TDGameState = GetGameState<ATDGameState>())
+	{
+		TDGameState->SetGameSpeed(GameSpeed);
+	}
 }
 
 bool ATDGameMode::CanCallNextWave() const

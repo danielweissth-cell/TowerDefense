@@ -25,6 +25,11 @@ public:
 	/** Removes a widget pushed earlier. */
 	void RemoveWidget(UUserWidget* Widget);
 
+	/** Opens the pause menu on the Menu layer (once). The game is paused by ATDPlayerController. */
+	void ShowPauseMenu();
+
+	void HidePauseMenu();
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -40,6 +45,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> GameHUDClass;
 
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> PauseMenuClass;
+
 	/** Victory / defeat screen. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UTDMatchResultWidget> MatchResultClass;
@@ -47,4 +55,7 @@ protected:
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTDUILayoutWidget> Layout;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UUserWidget> PauseMenu;
 };

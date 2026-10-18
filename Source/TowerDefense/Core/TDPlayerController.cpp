@@ -16,6 +16,7 @@
 #include "Systems/TDSpawnSubsystem.h"
 #include "TowerDefense.h"
 #include "Towers/TDTowerBase.h"
+#include "UI/TDHUD.h"
 
 namespace TDPlayerController
 {
@@ -335,6 +336,39 @@ void ATDPlayerController::CycleSelectedTowerTargeting()
 	const int32 NextMode = (static_cast<int32>(SelectedTower->GetTargetingMode()) + 1) % ModeCount;
 	SelectedTower->SetTargetingMode(static_cast<ETDTargetingMode>(NextMode));
 	OnTowerSelectionChanged.Broadcast();
+}
+
+void ATDPlayerController::PauseGame()
+{
+	const ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>();
+	if (IsPaused() || (TDGameState && TDGameState->IsMatchOver()))
+	{
+		return;
+	}
+
+	CancelBuildMode();
+	SetPause(true);
+	if (ATDHUD* TDHUD = GetHUD<ATDHUD>())
+	{
+		TDHUD->ShowPauseMenu();
+	}
+}
+
+void ATDPlayerController::ResumeGame()
+{
+	if (ATDHUD* TDHUD = GetHUD<ATDHUD>())
+	{
+		TDHUD->HidePauseMenu();
+	}
+	SetPause(false);
+}
+
+void ATDPlayerController::CycleGameSpeed()
+{
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->CycleGameSpeed();
+	}
 }
 
 void ATDPlayerController::RestartMatch()

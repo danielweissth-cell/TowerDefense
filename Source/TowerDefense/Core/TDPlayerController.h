@@ -77,6 +77,18 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TD|Wave")
 	void CallNextWave();
 
+	/** Pauses the game and opens the pause menu. Does nothing after the match ends. */
+	UFUNCTION(BlueprintCallable, Category = "TD|Match")
+	void PauseGame();
+
+	/** Closes the pause menu and continues. */
+	UFUNCTION(BlueprintCallable, Category = "TD|Match")
+	void ResumeGame();
+
+	/** Switches the game speed (x1 -> x2 -> x3). */
+	UFUNCTION(BlueprintCallable, Category = "TD|Match")
+	void CycleGameSpeed();
+
 	/** Reloads the level (end screen button). */
 	UFUNCTION(BlueprintCallable, Category = "TD|Match")
 	void RestartMatch();
