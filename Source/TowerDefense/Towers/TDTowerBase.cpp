@@ -6,6 +6,7 @@
 #include "Data/TDTowerData.h"
 #include "Data/TDTowerStatsRow.h"
 #include "Enemies/TDEnemyBase.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TimerManager.h"
@@ -60,6 +61,8 @@ void ATDTowerBase::BeginPlay()
 		SetActorEnableCollision(false);
 	}
 
+	ApplyLevelLook();
+
 	// The preview needs stats too (the build range indicator shows its Range), but it never shoots.
 	if (!ApplyLevelStats() || bIsPreview || !CanShoot())
 	{
@@ -85,7 +88,48 @@ void ATDTowerBase::Upgrade()
 
 	++LevelIndex;
 	ApplyLevelStats();
+	ApplyLevelLook();
 	OnLevelChanged(LevelIndex);
+}
+
+void ATDTowerBase::ApplyLevelLook()
+{
+	if (!LevelLooks.IsValidIndex(LevelIndex))
+	{
+		return;
+	}
+
+	for (UStaticMeshComponent* Component : BodyComponents)
+	{
+		if (IsValid(Component))
+		{
+			Component->DestroyComponent();
+		}
+	}
+	BodyComponents.Reset();
+	BaseMesh->SetVisibility(false);
+
+	float Height = 0.0f;
+	for (UStaticMesh* Part : LevelLooks[LevelIndex].BodyParts)
+	{
+		if (!IsValid(Part))
+		{
+			continue;
+		}
+
+		UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
+		Component->SetStaticMesh(Part);
+		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		Component->SetupAttachment(Root);
+		Component->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, Height), FRotator::ZeroRotator);
+		Component->SetRelativeScale3D(FVector(BodyScale));
+		Component->RegisterComponent();
+		BodyComponents.Add(Component);
+
+		const FBox Bounds = Part->GetBoundingBox();
+		Height += (Bounds.Max.Z - Bounds.Min.Z) * BodyScale;
+	}
+	TurretPivot->SetRelativeLocation(FVector(0.0f, 0.0f, Height));
 }
 
 bool ATDTowerBase::ApplyLevelStats()

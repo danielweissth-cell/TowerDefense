@@ -78,7 +78,11 @@ private:
 	void Finish();
 
 protected:
-	/** Visual only. Its X axis points along the flight direction. */
+	/** Its X axis points along the flight direction. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Projectile")
+	TObjectPtr<USceneComponent> Root;
+
+	/** Visual only. Rotate it in the Blueprint if the model does not point along X. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Projectile")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 

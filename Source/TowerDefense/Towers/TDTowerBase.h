@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Combat/TDStatusEffectSpec.h"
 #include "Towers/TDTargetingMode.h"
+#include "Towers/TDTowerLevelLook.h"
 #include "GameFramework/Actor.h"
 #include "TDTowerBase.generated.h"
 
@@ -80,6 +81,9 @@ protected:
 	void OnLevelChanged(int32 NewLevelIndex);
 
 private:
+	/** Rebuilds the body of the current level from LevelLooks and puts the turret on top of it. */
+	void ApplyLevelLook();
+
 	/** Caches the stats of the current level. Returns false if the row is missing. */
 	bool ApplyLevelStats();
 
@@ -118,6 +122,14 @@ protected:
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<UTDTowerData> TowerData;
 
+	/** Body of each level (index 0 = level 1), stacked from parts. Empty = BaseMesh is used as is. Visual only. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower|Visual")
+	TArray<FTDTowerLevelLook> LevelLooks;
+
+	/** Scale of the body parts (Kenney parts are 1 m wide, a cell is 2 m). */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower|Visual", meta = (ClampMin = "0.1"))
+	float BodyScale = 1.6f;
+
 	/** How often the tower looks for a better target, seconds. Not balance: affects only responsiveness and cost. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower", meta = (ClampMin = "0.02"))
 	float TargetSearchInterval = 0.2f;
@@ -127,6 +139,10 @@ protected:
 	float FireAngleTolerance = 10.0f;
 
 private:
+	/** Components of the current body, rebuilt on upgrade. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UStaticMeshComponent>> BodyComponents;
+
 	TWeakObjectPtr<ATDEnemyBase> CurrentTarget;
 
 	FIntPoint GridCell = FIntPoint::NoneValue;
