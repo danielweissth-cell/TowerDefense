@@ -5,6 +5,7 @@
 #include "UI/TDUILayoutWidget.h"
 #include "TDHUD.generated.h"
 
+class UTDFloatingTextWidget;
 class UTDMatchResultWidget;
 class UUserWidget;
 enum class ETDMatchResult : uint8;
@@ -43,6 +44,10 @@ private:
 	UFUNCTION()
 	void HandleMatchEnded(ETDMatchResult Result);
 
+	/** Shows "+N" over the place the gold came from. */
+	UFUNCTION()
+	void HandleGoldRewarded(int32 Amount, FVector WorldLocation);
+
 	/** Creates the debug menu and turns cheats on. Does nothing in Shipping builds (DECISIONS #67). */
 	void CreateDebugMenu();
 
@@ -72,10 +77,28 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UTDMatchResultWidget> MatchResultClass;
 
+	/** "+N" over a killed enemy. Not set = no floating gold. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UTDFloatingTextWidget> FloatingTextClass;
+
+	/** Text of the floating gold, with a {Gold} argument. From ST_UI. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText GoldRewardFormat;
+
+	/** More kills at once reuse the oldest text, so a big wave does not flood the screen. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI", meta = (ClampMin = "1"))
+	int32 MaxFloatingTexts = 12;
+
 private:
 	UPROPERTY(Transient)
 	TObjectPtr<UTDUILayoutWidget> Layout;
 
 	UPROPERTY(Transient)
 	TObjectPtr<UUserWidget> PauseMenu;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UTDFloatingTextWidget>> FloatingTexts;
+
+	/** Floating text reused next when all are busy. */
+	int32 NextFloatingTextIndex = 0;
 };

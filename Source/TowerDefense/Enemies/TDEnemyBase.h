@@ -13,6 +13,7 @@ class UStaticMeshComponent;
 class UTDEnemyData;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
+class UNiagaraComponent;
 class UNiagaraSystem;
 class UTDHealthComponent;
 class UTDStatusEffectComponent;
@@ -58,7 +59,7 @@ public:
 
 	UNiagaraSystem* GetDeathEffect() const { return DeathEffect; }
 
-	float GetDeathEffectScale() const { return DeathEffectScale; }
+	float GetEffectScale() const { return EffectScale; }
 
 	/** Broadcast once when the enemy reaches the end of its route. */
 	FTDOnEnemyReachedPathEnd OnReachedPathEnd;
@@ -79,6 +80,10 @@ private:
 	/** Overlays the models with the color of the first active status that has one in StatusTintColors. */
 	UFUNCTION()
 	void UpdateStatusTint();
+
+	/** Starts the particle effects of statuses that became active and stops those that ended. */
+	UFUNCTION()
+	void UpdateStatusParticles();
 
 	/** Creates the components of ExtraParts. */
 	void CreateExtraParts();
@@ -131,11 +136,19 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
 	TObjectPtr<UNiagaraSystem> DeathEffect;
 
-	/** Size of DeathEffect: bigger enemies burst wider. */
+	/** Looping particle effect per Status.* tag (fire while burning), shown while the status is active. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (Categories = "Status"))
+	TMap<FGameplayTag, TObjectPtr<UNiagaraSystem>> StatusParticleEffects;
+
+	/** Size of DeathEffect and status effects: bigger enemies get bigger effects. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0.1"))
-	float DeathEffectScale = 1.0f;
+	float EffectScale = 1.0f;
 
 private:
+	/** Running effects of StatusParticleEffects by status tag. */
+	UPROPERTY(Transient)
+	TMap<FGameplayTag, TObjectPtr<UNiagaraComponent>> ActiveStatusParticles;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UTDEnemyData> EnemyData;
 

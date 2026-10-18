@@ -6,6 +6,7 @@
 
 class ATDEnemyBase;
 class ATDTowerBase;
+class UNiagaraSystem;
 class UTDGameRulesData;
 class UTDLevelData;
 class UTDTowerData;
@@ -93,6 +94,10 @@ protected:
 	/** Economy and other shared rules. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Rules")
 	TObjectPtr<UTDGameRulesData> GameRules;
+
+	/** Coins played where a killed enemy gives gold. Visual only. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Visual")
+	TObjectPtr<UNiagaraSystem> GoldRewardEffect;
 
 private:
 	/** Spends gold unless free build is on. Returns false if there is not enough. */

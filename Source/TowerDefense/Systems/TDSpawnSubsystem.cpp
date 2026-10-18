@@ -5,6 +5,7 @@
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
 #include "Level/TDPath.h"
+#include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
 #include "TowerDefense.h"
 #include "Data/TDTowerData.h"
@@ -163,6 +164,27 @@ void UTDSpawnSubsystem::SpawnParticleEffect(UNiagaraSystem* System, const FVecto
 		/*bAutoDestroy*/ true, /*bAutoActivate*/ true, ENCPoolMethod::AutoRelease);
 }
 
+UNiagaraComponent* UTDSpawnSubsystem::SpawnAttachedParticleEffect(UNiagaraSystem* System, USceneComponent* AttachTo,
+	const FVector& RelativeLocation, float Scale)
+{
+	if (!System || !IsValid(AttachTo))
+	{
+		return nullptr;
+	}
+
+	return UNiagaraFunctionLibrary::SpawnSystemAttached(System, AttachTo, NAME_None, RelativeLocation,
+		FRotator::ZeroRotator, FVector(Scale), EAttachLocation::KeepRelativeOffset, /*bAutoDestroy*/ true,
+		ENCPoolMethod::None);
+}
+
+void UTDSpawnSubsystem::StopParticleEffect(UNiagaraComponent* Effect)
+{
+	if (IsValid(Effect))
+	{
+		Effect->Deactivate();
+	}
+}
+
 bool UTDSpawnSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
@@ -176,7 +198,7 @@ void UTDSpawnSubsystem::HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy)
 
 void UTDSpawnSubsystem::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow)
 {
-	SpawnParticleEffect(Enemy->GetDeathEffect(), Enemy->GetAimLocation(), Enemy->GetDeathEffectScale());
+	SpawnParticleEffect(Enemy->GetDeathEffect(), Enemy->GetAimLocation(), Enemy->GetEffectScale());
 	OnEnemyKilled.Broadcast(Enemy, KillingBlow);
 	DespawnEnemy(Enemy);
 }

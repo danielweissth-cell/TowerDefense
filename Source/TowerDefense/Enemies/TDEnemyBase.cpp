@@ -9,6 +9,8 @@
 #include "Level/TDPath.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
+#include "NiagaraComponent.h"
+#include "Systems/TDSpawnSubsystem.h"
 #include "TowerDefense.h"
 
 ATDEnemyBase::ATDEnemyBase()
@@ -62,6 +64,7 @@ void ATDEnemyBase::BeginPlay()
 	MoveSpeed = Stats->MoveSpeed;
 	HealthComponent->OnDied.AddDynamic(this, &ThisClass::HandleDied);
 	StatusEffectComponent->OnEffectsChanged.AddDynamic(this, &ThisClass::UpdateStatusTint);
+	StatusEffectComponent->OnEffectsChanged.AddDynamic(this, &ThisClass::UpdateStatusParticles);
 
 	MeshBaseLocation = Mesh->GetRelativeLocation();
 	CreateExtraParts();
@@ -165,6 +168,38 @@ void ATDEnemyBase::UpdateStatusTint()
 	for (UStaticMeshComponent* Model : Models)
 	{
 		Model->SetOverlayMaterial(Color ? StatusOverlay.Get() : nullptr);
+	}
+}
+
+void ATDEnemyBase::UpdateStatusParticles()
+{
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!SpawnSubsystem)
+	{
+		return;
+	}
+
+	FGameplayTagContainer ActiveTags;
+	StatusEffectComponent->GetActiveEffectTags(ActiveTags);
+	for (const TPair<FGameplayTag, TObjectPtr<UNiagaraSystem>>& Pair : StatusParticleEffects)
+	{
+		const bool bStatusActive = ActiveTags.HasTagExact(Pair.Key);
+		const TObjectPtr<UNiagaraComponent>* Running = ActiveStatusParticles.Find(Pair.Key);
+		if (bStatusActive && !Running)
+		{
+			// Attached to the root, not the mesh: the mesh scale would shrink the effect.
+			const FVector RelativeLocation = GetActorTransform().InverseTransformPosition(GetAimLocation());
+			if (UNiagaraComponent* Effect =
+					SpawnSubsystem->SpawnAttachedParticleEffect(Pair.Value, Root, RelativeLocation, EffectScale))
+			{
+				ActiveStatusParticles.Add(Pair.Key, Effect);
+			}
+		}
+		else if (!bStatusActive && Running)
+		{
+			SpawnSubsystem->StopParticleEffect(*Running);
+			ActiveStatusParticles.Remove(Pair.Key);
+		}
 	}
 }
 

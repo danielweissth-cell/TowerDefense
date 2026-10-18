@@ -6,6 +6,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnLivesChanged, int32, Lives);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnGoldChanged, int32, Gold);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTDOnGoldRewarded, int32, Amount, FVector, WorldLocation);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FTDOnWaveChanged, int32, CurrentWave, int32, TotalWaves);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnWaveCountdownChanged, int32, SecondsLeft);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnGameSpeedChanged, float, GameSpeed);
@@ -45,6 +46,13 @@ public:
 
 	UPROPERTY(BlueprintAssignable, Category = "TD|Gold")
 	FTDOnGoldChanged OnGoldChanged;
+
+	/** Adds gold earned at a place in the world (a killed enemy) and broadcasts OnGoldRewarded. */
+	void RewardGold(int32 Amount, const FVector& WorldLocation);
+
+	/** For the floating "+N" over the place the gold came from. */
+	UPROPERTY(BlueprintAssignable, Category = "TD|Gold")
+	FTDOnGoldRewarded OnGoldRewarded;
 
 	/** Number of the current wave (1-based), 0 before the first one. */
 	UFUNCTION(BlueprintPure, Category = "TD|Wave")

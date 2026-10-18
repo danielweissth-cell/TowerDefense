@@ -24,6 +24,17 @@ void ATDGameState::SetGold(int32 NewGold)
 	OnGoldChanged.Broadcast(Gold);
 }
 
+void ATDGameState::RewardGold(int32 Amount, const FVector& WorldLocation)
+{
+	if (Amount <= 0)
+	{
+		return;
+	}
+
+	SetGold(Gold + Amount);
+	OnGoldRewarded.Broadcast(Amount, WorldLocation);
+}
+
 void ATDGameState::SetWave(int32 NewCurrentWave, int32 NewTotalWaves)
 {
 	if (NewCurrentWave == CurrentWave && NewTotalWaves == TotalWaves)

@@ -3,12 +3,15 @@
 #include "Core/TDGameState.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "UI/TDFloatingTextWidget.h"
 #include "UI/TDMatchResultWidget.h"
 
 namespace TDHUD
 {
 	/** Viewport layer of the debug menu: above the layout (layer 0). */
 	constexpr int32 DebugMenuZOrder = 100;
+	/** Viewport layer of floating texts: under the layout, as they belong to the world, not the HUD. */
+	constexpr int32 FloatingTextZOrder = -1;
 }
 
 UUserWidget* ATDHUD::PushWidget(ETDUILayer Layer, TSubclassOf<UUserWidget> WidgetClass)
@@ -76,7 +79,39 @@ void ATDHUD::BeginPlay()
 	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
 	{
 		TDGameState->OnMatchEnded.AddDynamic(this, &ThisClass::HandleMatchEnded);
+		TDGameState->OnGoldRewarded.AddDynamic(this, &ThisClass::HandleGoldRewarded);
 	}
+}
+
+void ATDHUD::HandleGoldRewarded(int32 Amount, FVector WorldLocation)
+{
+	if (!FloatingTextClass)
+	{
+		return;
+	}
+
+	TObjectPtr<UTDFloatingTextWidget>* FreeText =
+		FloatingTexts.FindByPredicate([](const UTDFloatingTextWidget* Widget) { return !Widget->IsShowing(); });
+	UTDFloatingTextWidget* FloatingText = FreeText ? FreeText->Get() : nullptr;
+	if (!FloatingText && FloatingTexts.Num() < MaxFloatingTexts)
+	{
+		FloatingText = CreateWidget<UTDFloatingTextWidget>(GetOwningPlayerController(), FloatingTextClass);
+		if (!FloatingText)
+		{
+			return;
+		}
+		FloatingText->AddToViewport(TDHUD::FloatingTextZOrder);
+		FloatingTexts.Add(FloatingText);
+	}
+	if (!FloatingText)
+	{
+		FloatingText = FloatingTexts[NextFloatingTextIndex];
+		NextFloatingTextIndex = (NextFloatingTextIndex + 1) % FloatingTexts.Num();
+	}
+
+	FFormatNamedArguments Arguments;
+	Arguments.Add(TEXT("Gold"), FText::AsNumber(Amount));
+	FloatingText->Show(FText::Format(GoldRewardFormat, Arguments), WorldLocation);
 }
 
 void ATDHUD::CreateDebugMenu()

@@ -10,6 +10,7 @@ class ATDProjectile;
 class ATDTowerBase;
 class UTDTowerData;
 class UTDEnemyData;
+class UNiagaraComponent;
 class UNiagaraSystem;
 struct FTDDamageInfo;
 struct FTDProjectileParams;
@@ -59,6 +60,13 @@ public:
 
 	/** Plays a one-shot particle effect. Niagara pools the components, so frequent hits stay cheap (DECISIONS #6). */
 	void SpawnParticleEffect(UNiagaraSystem* System, const FVector& Location, float Scale = 1.0f);
+
+	/** Plays a looping particle effect attached to a component until StopParticleEffect is called. */
+	UNiagaraComponent* SpawnAttachedParticleEffect(UNiagaraSystem* System, USceneComponent* AttachTo,
+		const FVector& RelativeLocation, float Scale = 1.0f);
+
+	/** Stops spawning new particles; the effect removes itself when the last ones fade. */
+	void StopParticleEffect(UNiagaraComponent* Effect);
 
 	/** Broadcast when an enemy reaches the end of its path, before it is removed. */
 	FTDOnEnemyEvent OnEnemyReachedPathEnd;

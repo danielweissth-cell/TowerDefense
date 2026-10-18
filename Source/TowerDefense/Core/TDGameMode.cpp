@@ -293,7 +293,11 @@ void ATDGameMode::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& Ki
 		return;
 	}
 
-	TDGameState->SetGold(TDGameState->GetGold() + Stats->GoldReward);
+	TDGameState->RewardGold(Stats->GoldReward, Enemy->GetAimLocation());
+	if (UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>())
+	{
+		SpawnSubsystem->SpawnParticleEffect(GoldRewardEffect, Enemy->GetAimLocation());
+	}
 }
 
 void ATDGameMode::HandleAllWavesCompleted()
