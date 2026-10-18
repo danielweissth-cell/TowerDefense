@@ -5,6 +5,7 @@
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
 #include "Level/TDPath.h"
+#include "NiagaraFunctionLibrary.h"
 #include "TowerDefense.h"
 #include "Data/TDTowerData.h"
 #include "Towers/TDProjectile.h"
@@ -151,6 +152,17 @@ void UTDSpawnSubsystem::DespawnEffect(AActor* Effect)
 	}
 }
 
+void UTDSpawnSubsystem::SpawnParticleEffect(UNiagaraSystem* System, const FVector& Location, float Scale)
+{
+	if (!System)
+	{
+		return;
+	}
+
+	UNiagaraFunctionLibrary::SpawnSystemAtLocation(GetWorld(), System, Location, FRotator::ZeroRotator, FVector(Scale),
+		/*bAutoDestroy*/ true, /*bAutoActivate*/ true, ENCPoolMethod::AutoRelease);
+}
+
 bool UTDSpawnSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
 {
 	return WorldType == EWorldType::Game || WorldType == EWorldType::PIE;
@@ -164,6 +176,7 @@ void UTDSpawnSubsystem::HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy)
 
 void UTDSpawnSubsystem::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow)
 {
+	SpawnParticleEffect(Enemy->GetDeathEffect(), Enemy->GetAimLocation(), Enemy->GetDeathEffectScale());
 	OnEnemyKilled.Broadcast(Enemy, KillingBlow);
 	DespawnEnemy(Enemy);
 }

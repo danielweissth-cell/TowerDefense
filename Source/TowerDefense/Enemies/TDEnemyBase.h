@@ -13,6 +13,7 @@ class UStaticMeshComponent;
 class UTDEnemyData;
 class UMaterialInstanceDynamic;
 class UMaterialInterface;
+class UNiagaraSystem;
 class UTDHealthComponent;
 class UTDStatusEffectComponent;
 struct FTDDamageInfo;
@@ -54,6 +55,10 @@ public:
 
 	/** How far the enemy still has to go to the castle, cm. Towers target the smallest value first. */
 	float GetRemainingPathDistance() const;
+
+	UNiagaraSystem* GetDeathEffect() const { return DeathEffect; }
+
+	float GetDeathEffectScale() const { return DeathEffectScale; }
 
 	/** Broadcast once when the enemy reaches the end of its route. */
 	FTDOnEnemyReachedPathEnd OnReachedPathEnd;
@@ -121,6 +126,14 @@ protected:
 	/** True: bouncing hops that touch the ground (walkers). False: smooth up-and-down (flyers). */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
 	bool bHopTouchesGround = true;
+
+	/** Played where the enemy dies. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
+	TObjectPtr<UNiagaraSystem> DeathEffect;
+
+	/** Size of DeathEffect: bigger enemies burst wider. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0.1"))
+	float DeathEffectScale = 1.0f;
 
 private:
 	UPROPERTY(Transient)

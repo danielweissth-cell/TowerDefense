@@ -15,7 +15,9 @@
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
+#include "GameFramework/PlayerController.h"
 #include "Level/TDPath.h"
+#include "NiagaraSystem.h"
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
@@ -37,6 +39,8 @@ namespace TDCheatManager
 	constexpr float DebugLineHeight = 10.0f;
 	/** Cell outlines are drawn slightly smaller than the cell, so neighbors do not overlap. */
 	constexpr float GridCellDrawFraction = 0.9f;
+	/** TDPlayEffect plays effects this high above the ground, about the middle of an enemy. */
+	constexpr float EffectHeight = 60.0f;
 }
 
 void UTDCheatManager::TDSpawnEnemies(int32 Count, const FString& EnemyName, float Interval)
@@ -368,6 +372,39 @@ void UTDCheatManager::TDShowGrid()
 	}
 
 	TimerManager.SetTimer(GridTimerHandle, this, &ThisClass::DrawGrid, DebugRefreshInterval, true, 0.0f);
+}
+
+void UTDCheatManager::TDPlayEffect(const FString& EffectName, float Scale)
+{
+	const TObjectPtr<UNiagaraSystem>* Effect = DebugEffects.FindByPredicate([&EffectName](const UNiagaraSystem* System)
+		{ return IsValid(System) && System->GetName().EndsWith(TEXT("_") + EffectName, ESearchCase::IgnoreCase); });
+	if (!Effect)
+	{
+		UE_LOG(LogTD, Error, TEXT("TDPlayEffect: '%s' is not in DebugEffects of %s"), *EffectName,
+			*GetClass()->GetName());
+		return;
+	}
+
+	APlayerController* PlayerController = GetOuterAPlayerController();
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!PlayerController || !SpawnSubsystem)
+	{
+		return;
+	}
+
+	int32 ViewportWidth = 0;
+	int32 ViewportHeight = 0;
+	PlayerController->GetViewportSize(ViewportWidth, ViewportHeight);
+	FHitResult Hit;
+	if (!PlayerController->GetHitResultAtScreenPosition(FVector2D(ViewportWidth, ViewportHeight) * 0.5f,
+			ECC_Visibility, false, Hit))
+	{
+		UE_LOG(LogTD, Warning, TEXT("TDPlayEffect: no ground in the middle of the screen"));
+		return;
+	}
+
+	SpawnSubsystem->SpawnParticleEffect(*Effect, Hit.ImpactPoint + FVector(0.0f, 0.0f, TDCheatManager::EffectHeight),
+		Scale);
 }
 
 void UTDCheatManager::DrawGrid()

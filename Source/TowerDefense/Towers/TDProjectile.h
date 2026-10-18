@@ -9,6 +9,7 @@
 
 class ATDEnemyBase;
 class ATDProjectile;
+class UNiagaraSystem;
 class UStaticMeshComponent;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnProjectileFinished, ATDProjectile* /*Projectile*/);
@@ -86,12 +87,17 @@ protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Projectile")
 	TObjectPtr<UStaticMeshComponent> Mesh;
 
-	/**
-	 * Visual spawned where area damage lands, scaled to the splash radius.
-	 * Its mesh must be 1 m across at scale 1 (like /Engine/BasicShapes/Sphere) and destroy itself (Initial Life Span).
-	 */
+	/** Played where a projectile without area damage arrives. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile")
-	TSubclassOf<AActor> ImpactEffectClass;
+	TObjectPtr<UNiagaraSystem> HitEffect;
+
+	/** Played where area damage lands, scaled by SplashRadius / SplashEffectRadius. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile")
+	TObjectPtr<UNiagaraSystem> SplashEffect;
+
+	/** Area damage radius SplashEffect is made for at scale 1, cm. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile", meta = (ClampMin = "1"))
+	float SplashEffectRadius = 100.0f;
 
 private:
 	TWeakObjectPtr<ATDEnemyBase> Target;

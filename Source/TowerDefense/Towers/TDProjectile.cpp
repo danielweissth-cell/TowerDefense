@@ -7,12 +7,6 @@
 #include "Engine/World.h"
 #include "Systems/TDSpawnSubsystem.h"
 
-namespace TDProjectile
-{
-	/** Diameter of the impact effect mesh at scale 1, cm (see ImpactEffectClass). */
-	constexpr float ImpactEffectMeshDiameter = 100.0f;
-}
-
 ATDProjectile::ATDProjectile()
 {
 	// Flight needs every frame (DECISIONS #53).
@@ -72,9 +66,17 @@ void ATDProjectile::Impact(const FVector& ImpactLocation, ATDEnemyBase* DirectTa
 	{
 		ApplySplashDamage(ImpactLocation);
 	}
-	else if (IsValid(DirectTarget) && !DirectTarget->GetHealthComponent()->IsDead())
+	else
 	{
-		HitEnemy(DirectTarget);
+		if (UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>())
+		{
+			SpawnSubsystem->SpawnParticleEffect(HitEffect, ImpactLocation);
+		}
+
+		if (IsValid(DirectTarget) && !DirectTarget->GetHealthComponent()->IsDead())
+		{
+			HitEnemy(DirectTarget);
+		}
 	}
 	Finish();
 }
@@ -101,11 +103,7 @@ void ATDProjectile::ApplySplashDamage(const FVector& ImpactLocation) const
 		return;
 	}
 
-	if (ImpactEffectClass)
-	{
-		const float Scale = Params.SplashRadius * 2.0f / TDProjectile::ImpactEffectMeshDiameter;
-		SpawnSubsystem->SpawnEffect(ImpactEffectClass, FTransform(FRotator::ZeroRotator, ImpactLocation, FVector(Scale)));
-	}
+	SpawnSubsystem->SpawnParticleEffect(SplashEffect, ImpactLocation, Params.SplashRadius / SplashEffectRadius);
 
 	// Copy: killed enemies are removed from the list.
 	const float RadiusSquared = FMath::Square(Params.SplashRadius);

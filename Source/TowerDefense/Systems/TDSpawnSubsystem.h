@@ -10,6 +10,7 @@ class ATDProjectile;
 class ATDTowerBase;
 class UTDTowerData;
 class UTDEnemyData;
+class UNiagaraSystem;
 struct FTDDamageInfo;
 struct FTDProjectileParams;
 
@@ -51,10 +52,13 @@ public:
 
 	void DespawnTower(ATDTowerBase* Tower);
 
-	/** Spawns a purely visual actor (grid overlay, hit effect). */
+	/** Spawns a purely visual actor (grid overlay, range indicator). */
 	AActor* SpawnEffect(TSubclassOf<AActor> EffectClass, const FTransform& SpawnTransform);
 
 	void DespawnEffect(AActor* Effect);
+
+	/** Plays a one-shot particle effect. Niagara pools the components, so frequent hits stay cheap (DECISIONS #6). */
+	void SpawnParticleEffect(UNiagaraSystem* System, const FVector& Location, float Scale = 1.0f);
 
 	/** Broadcast when an enemy reaches the end of its path, before it is removed. */
 	FTDOnEnemyEvent OnEnemyReachedPathEnd;

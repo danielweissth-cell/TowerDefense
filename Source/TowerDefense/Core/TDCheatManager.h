@@ -5,6 +5,7 @@
 #include "GameFramework/CheatManager.h"
 #include "TDCheatManager.generated.h"
 
+class UNiagaraSystem;
 class UTDEnemyData;
 
 /**
@@ -107,6 +108,13 @@ public:
 	UFUNCTION(Exec)
 	void TDShowGrid();
 
+	/**
+	 * Plays an effect of DebugEffects on the ground in the middle of the screen.
+	 * EffectName is the end of the asset name (Hit for NS_Hit). Scale enlarges it like a bigger splash or enemy.
+	 */
+	UFUNCTION(Exec)
+	void TDPlayEffect(const FString& EffectName, float Scale = 1.0f);
+
 private:
 	void SpawnNextEnemy();
 
@@ -123,6 +131,10 @@ protected:
 	/** Effects TDApplyStatus can apply, found by the end of their Status.* tag. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
 	TArray<FTDStatusEffectSpec> DebugStatusEffects;
+
+	/** Effects TDPlayEffect can play. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
+	TArray<TObjectPtr<UNiagaraSystem>> DebugEffects;
 
 	/** Enemy types TDSpawnEnemies can spawn. The first one is used when no name is given. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
