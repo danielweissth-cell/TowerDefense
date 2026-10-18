@@ -6,7 +6,9 @@
 #include "Internationalization/Culture.h"
 #include "Internationalization/Internationalization.h"
 #include "Internationalization/TextLocalizationManager.h"
+#include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
+#include "Misc/CoreDelegates.h"
 #include "Sound/SoundClass.h"
 #include "Sound/SoundMix.h"
 #include "TowerDefense.h"
@@ -24,11 +26,14 @@ void UTDSettingsSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 	ApplyLanguage();
 	PostLoadMapHandle = FCoreUObjectDelegates::PostLoadMapWithWorld.AddUObject(this, &ThisClass::HandlePostLoadMap);
+	DeactivateHandle =
+		FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this, &ThisClass::HandleApplicationWillDeactivate);
 }
 
 void UTDSettingsSubsystem::Deinitialize()
 {
 	FCoreUObjectDelegates::PostLoadMapWithWorld.Remove(PostLoadMapHandle);
+	FCoreDelegates::ApplicationWillDeactivateDelegate.Remove(DeactivateHandle);
 	Super::Deinitialize();
 }
 
@@ -106,6 +111,23 @@ void UTDSettingsSubsystem::SetGraphicsQuality(ETDGraphicsQuality Quality)
 	}
 }
 
+void UTDSettingsSubsystem::ApplyFrameRateLimit(bool bInMenu) const
+{
+	const UTDProjectSettings* ProjectSettings = GetDefault<UTDProjectSettings>();
+	const float MaxFPS = bInMenu ? ProjectSettings->MenuMaxFPS : ProjectSettings->GameplayMaxFPS;
+	if (GIsEditor)
+	{
+		// t.MaxFPS is global: in the editor it would also slow down the editor itself.
+		UE_LOG(LogTD, Log, TEXT("Frame rate limit %.0f (not applied in the editor)"), MaxFPS);
+		return;
+	}
+
+	if (GEngine)
+	{
+		GEngine->SetMaxFPS(MaxFPS);
+	}
+}
+
 void UTDSettingsSubsystem::SaveSettings()
 {
 	if (UTDGameUserSettings* Settings = UTDGameUserSettings::Get())
@@ -161,4 +183,9 @@ void UTDSettingsSubsystem::ApplyVolumes() const
 void UTDSettingsSubsystem::HandlePostLoadMap(UWorld* LoadedWorld)
 {
 	ApplyVolumes();
+}
+
+void UTDSettingsSubsystem::HandleApplicationWillDeactivate()
+{
+	SaveSettings();
 }

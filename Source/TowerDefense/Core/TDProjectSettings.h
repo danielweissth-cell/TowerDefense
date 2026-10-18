@@ -18,6 +18,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Build Grid", meta = (ClampMin = "50"))
 	float GridCellSize = 200.0f;
 
+	/** Frame rate limit in menus and while paused: saves battery where nothing moves (DECISIONS #76). */
+	UPROPERTY(Config, EditAnywhere, Category = "Frame Rate", meta = (ClampMin = "15"))
+	float MenuMaxFPS = 30.0f;
+
+	/** Frame rate limit while playing a level. */
+	UPROPERTY(Config, EditAnywhere, Category = "Frame Rate", meta = (ClampMin = "15"))
+	float GameplayMaxFPS = 60.0f;
+
 	/** Sound mix that applies the volume settings. Its assets live in /Game/TD/Audio, which is always cooked. */
 	UPROPERTY(Config, EditAnywhere, Category = "Audio")
 	TSoftObjectPtr<USoundMix> SettingsSoundMix;

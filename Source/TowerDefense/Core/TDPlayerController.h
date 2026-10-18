@@ -103,6 +103,7 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void SetupInputComponent() override;
 
 private:
@@ -137,6 +138,12 @@ private:
 
 	UFUNCTION()
 	void HandleMatchEnded(ETDMatchResult Result);
+
+	/** The app goes to the background (home button, call): pause so the player does not lose lives meanwhile. */
+	void HandleApplicationWillDeactivate();
+
+	/** Menu frame rate while paused or after the match ends, gameplay frame rate otherwise (DECISIONS #76). */
+	void ApplyFrameRateLimit(bool bInMenu) const;
 
 	void BroadcastBuildStateChanged();
 
@@ -199,6 +206,8 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<ATDTowerBase> SelectedTower;
+
+	FDelegateHandle DeactivateHandle;
 
 	FIntPoint PreviewCell = FIntPoint::NoneValue;
 

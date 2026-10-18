@@ -19,7 +19,8 @@ DECLARE_MULTICAST_DELEGATE(FTDOnSettingsChanged);
 
 /**
  * Applies and saves the player settings of UTDGameUserSettings: language (DECISIONS #75), music and effects volume,
- * graphics quality. Applies them at startup and after every map load. The settings screen calls the setters.
+ * graphics quality. Applies them at startup and after every map load, saves them when the app is sent to the background.
+ * The settings screen calls the setters.
  */
 UCLASS()
 class TOWERDEFENSE_API UTDSettingsSubsystem : public UGameInstanceSubsystem
@@ -50,6 +51,9 @@ public:
 
 	void SetGraphicsQuality(ETDGraphicsQuality Quality);
 
+	/** Limits the frame rate for menus (low) or gameplay. Not applied in the editor, only logged. */
+	void ApplyFrameRateLimit(bool bInMenu) const;
+
 	/** Writes the settings to disk (the setters change them only in memory, so dragging a slider stays cheap). */
 	void SaveSettings();
 
@@ -63,5 +67,10 @@ private:
 
 	void HandlePostLoadMap(UWorld* LoadedWorld);
 
+	/** The app goes to the background: settings must be on disk, iOS may close it without notice. */
+	void HandleApplicationWillDeactivate();
+
 	FDelegateHandle PostLoadMapHandle;
+
+	FDelegateHandle DeactivateHandle;
 };

@@ -12,7 +12,9 @@
 #include "InputMappingContext.h"
 #include "Level/TDGridOverlay.h"
 #include "Level/TDRangeIndicator.h"
+#include "Misc/CoreDelegates.h"
 #include "Systems/TDBuildGridSubsystem.h"
+#include "Systems/TDSettingsSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TowerDefense.h"
 #include "Towers/TDTowerBase.h"
@@ -37,6 +39,9 @@ void ATDPlayerController::BeginPlay()
 	Super::BeginPlay();
 
 	CreateDebugMenu();
+	ApplyFrameRateLimit(false);
+	DeactivateHandle =
+		FCoreDelegates::ApplicationWillDeactivateDelegate.AddUObject(this, &ThisClass::HandleApplicationWillDeactivate);
 
 	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
 	{
@@ -59,6 +64,12 @@ void ATDPlayerController::BeginPlay()
 	{
 		UE_LOG(LogTD, Error, TEXT("Enhanced Input subsystem not found, gameplay input is disabled"));
 	}
+}
+
+void ATDPlayerController::EndPlay(const EEndPlayReason::Type EndPlayReason)
+{
+	FCoreDelegates::ApplicationWillDeactivateDelegate.Remove(DeactivateHandle);
+	Super::EndPlay(EndPlayReason);
 }
 
 void ATDPlayerController::SetupInputComponent()
@@ -348,6 +359,7 @@ void ATDPlayerController::PauseGame()
 
 	CancelBuildMode();
 	SetPause(true);
+	ApplyFrameRateLimit(true);
 	if (ATDHUD* TDHUD = GetHUD<ATDHUD>())
 	{
 		TDHUD->ShowPauseMenu();
@@ -361,6 +373,7 @@ void ATDPlayerController::ResumeGame()
 		TDHUD->HidePauseMenu();
 	}
 	SetPause(false);
+	ApplyFrameRateLimit(false);
 }
 
 void ATDPlayerController::CycleGameSpeed()
@@ -387,8 +400,23 @@ void ATDPlayerController::ReturnToMainMenu()
 	}
 }
 
+void ATDPlayerController::HandleApplicationWillDeactivate()
+{
+	PauseGame();
+}
+
+void ATDPlayerController::ApplyFrameRateLimit(bool bInMenu) const
+{
+	const UGameInstance* GameInstance = GetGameInstance();
+	if (const UTDSettingsSubsystem* Settings = GameInstance ? GameInstance->GetSubsystem<UTDSettingsSubsystem>() : nullptr)
+	{
+		Settings->ApplyFrameRateLimit(bInMenu);
+	}
+}
+
 void ATDPlayerController::HandleMatchEnded(ETDMatchResult Result)
 {
+	ApplyFrameRateLimit(true);
 	CancelBuildMode();
 	ClearTowerSelection();
 }
