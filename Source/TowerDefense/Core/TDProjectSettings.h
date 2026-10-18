@@ -4,6 +4,9 @@
 #include "Engine/DeveloperSettings.h"
 #include "TDProjectSettings.generated.h"
 
+class USoundClass;
+class USoundMix;
+
 /** Project-wide settings shared by all levels. Edit in Project Settings -> Game -> TD. */
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "TD"))
 class TOWERDEFENSE_API UTDProjectSettings : public UDeveloperSettings
@@ -14,4 +17,16 @@ public:
 	/** Side of one build grid cell, cm (DECISIONS #54). */
 	UPROPERTY(Config, EditAnywhere, Category = "Build Grid", meta = (ClampMin = "50"))
 	float GridCellSize = 200.0f;
+
+	/** Sound mix that applies the volume settings. Its assets live in /Game/TD/Audio, which is always cooked. */
+	UPROPERTY(Config, EditAnywhere, Category = "Audio")
+	TSoftObjectPtr<USoundMix> SettingsSoundMix;
+
+	/** Sound class of music, controlled by the music volume setting. */
+	UPROPERTY(Config, EditAnywhere, Category = "Audio")
+	TSoftObjectPtr<USoundClass> MusicSoundClass;
+
+	/** Sound class of game sounds, controlled by the effects volume setting. */
+	UPROPERTY(Config, EditAnywhere, Category = "Audio")
+	TSoftObjectPtr<USoundClass> EffectsSoundClass;
 };

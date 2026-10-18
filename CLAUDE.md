@@ -90,7 +90,7 @@
 
 ## 5. Имена ассетов в редакторе
 `BP_` Blueprint · `DA_` Data Asset · `DT_` Data Table · `WBP_` виджет · `M_` материал · `MI_` инстанс материала ·
-`SM_` статичный меш · `SK_` скелетный меш · `T_` текстура · `NS_` Niagara · `S_`/`SC_` звук/cue ·
+`SM_` статичный меш · `SK_` скелетный меш · `T_` текстура · `NS_` Niagara · `S_`/`SC_` звук/cue · `SCL_` класс звука (Sound Class) · `SMX_` звуковой микс (Sound Mix) ·
 `IA_` Input Action · `IMC_` Input Mapping Context · `L_` уровень (карта) · `ST_` String Table · `FNT_` шрифт (Font) · `FF_` начертание (Font Face).
 Все ассеты проекта внутри `Content/TD/`.
 

@@ -6,7 +6,7 @@
 
 class UButton;
 
-/** Main menu screen: Play (and Settings from step 4). No Quit button: iOS apps must not quit themselves. */
+/** Main menu screen: Play and Settings. No Quit button: iOS apps must not quit themselves. */
 UCLASS(Abstract)
 class TOWERDEFENSE_API UTDMainMenuWidget : public UUserWidget
 {
@@ -17,9 +17,15 @@ protected:
 
 private:
 	UFUNCTION()
+	void HandleSettingsClicked();
+
+	UFUNCTION()
 	void HandlePlayClicked();
 
 protected:
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> SettingsButton;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> PlayButton;
 };

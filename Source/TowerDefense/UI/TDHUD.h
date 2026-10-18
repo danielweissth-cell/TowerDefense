@@ -30,6 +30,9 @@ public:
 
 	void HidePauseMenu();
 
+	/** Opens the settings screen on the Menu layer, over the main menu or the pause menu. */
+	void ShowSettings();
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -47,6 +50,9 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> PauseMenuClass;
+
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> SettingsClass;
 
 	/** Victory / defeat screen. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

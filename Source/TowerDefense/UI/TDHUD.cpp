@@ -39,6 +39,11 @@ void ATDHUD::HidePauseMenu()
 	PauseMenu = nullptr;
 }
 
+void ATDHUD::ShowSettings()
+{
+	PushWidget(ETDUILayer::Menu, SettingsClass);
+}
+
 void ATDHUD::BeginPlay()
 {
 	Super::BeginPlay();

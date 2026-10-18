@@ -2,11 +2,14 @@
 
 #include "Components/Button.h"
 #include "Core/TDPlayerController.h"
+#include "GameFramework/PlayerController.h"
+#include "UI/TDHUD.h"
 
 void UTDPauseMenuWidget::NativeConstruct()
 {
 	Super::NativeConstruct();
 
+	SettingsButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSettingsClicked);
 	ResumeButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleResumeClicked);
 	RestartButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleRestartClicked);
 	MainMenuButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleMainMenuClicked);
@@ -33,5 +36,13 @@ void UTDPauseMenuWidget::HandleMainMenuClicked()
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->ReturnToMainMenu();
+	}
+}
+
+void UTDPauseMenuWidget::HandleSettingsClicked()
+{
+	if (ATDHUD* TDHUD = GetOwningPlayer() ? GetOwningPlayer()->GetHUD<ATDHUD>() : nullptr)
+	{
+		TDHUD->ShowSettings();
 	}
 }
