@@ -52,6 +52,15 @@ public:
 	/** Moves to the next level and applies its stats. Gold is handled by ATDGameMode. */
 	void Upgrade();
 
+	/** False for support towers (no targetable enemy tags), which never shoot. */
+	bool CanShoot() const;
+
+	/** Damage bonus this tower gives to towers around it (0 = not a support tower). */
+	float GetAuraDamageBonus() const { return AuraDamageBonus; }
+
+	/** Best damage bonus from support towers whose aura reaches this tower (DECISIONS #78). */
+	float GetReceivedDamageBonus() const;
+
 	UFUNCTION(BlueprintPure, Category = "TD|Tower")
 	ETDTargetingMode GetTargetingMode() const { return TargetingMode; }
 
@@ -140,6 +149,7 @@ private:
 	float FireInterval = 0.0f;
 	float ProjectileSpeed = 0.0f;
 	float SplashRadius = 0.0f;
+	float AuraDamageBonus = 0.0f;
 	TArray<FTDStatusEffectSpec> OnHitEffects;
 
 	/** World time when the tower may fire again. */

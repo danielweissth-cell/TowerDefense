@@ -114,6 +114,10 @@ ATDTowerBase* UTDSpawnSubsystem::SpawnTower(UTDTowerData* TowerData, const FTran
 
 	Tower->Initialize(TowerData, bAsPreview);
 	Tower->FinishSpawning(SpawnTransform);
+	if (!bAsPreview)
+	{
+		ActiveTowers.Add(Tower);
+	}
 	return Tower;
 }
 
@@ -121,6 +125,7 @@ void UTDSpawnSubsystem::DespawnTower(ATDTowerBase* Tower)
 {
 	if (IsValid(Tower))
 	{
+		ActiveTowers.Remove(Tower);
 		Tower->Destroy();
 	}
 }

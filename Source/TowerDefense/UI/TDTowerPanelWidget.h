@@ -40,6 +40,10 @@ protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> TitleText;
 
+	/** Damage bonus this tower gives (support) or gets (from a support tower nearby); hidden when there is none. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> BonusText;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> TargetingButton;
 
@@ -61,6 +65,14 @@ protected:
 	/** {Name} and {Level} arguments. Pick the ST_UI entry UI.Tower.Title. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText TitleFormat;
+
+	/** {Bonus} argument (percent). Pick the ST_UI entry UI.Tower.AuraBonus. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText AuraBonusFormat;
+
+	/** {Bonus} argument (percent). Pick the ST_UI entry UI.Tower.ReceivedBonus. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText ReceivedBonusFormat;
 
 	/** {Mode} argument. Pick the ST_UI entry UI.Tower.Targeting. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

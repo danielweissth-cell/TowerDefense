@@ -334,12 +334,21 @@ void UTDCheatManager::TDShowTowerRanges()
 void UTDCheatManager::DrawTowerRanges()
 {
 	const FVector Lift(0.0f, 0.0f, TDCheatManager::DebugLineHeight);
-	for (const ATDTowerBase* Tower : TActorRange<ATDTowerBase>(GetWorld()))
+	for (ATDTowerBase* Tower : TActorRange<ATDTowerBase>(GetWorld()))
 	{
+		// Attack range cyan, support aura yellow; boosted towers show their bonus.
 		const FVector Center = Tower->GetActorLocation() + Lift;
-		DrawDebugCircle(GetWorld(), Center, Tower->GetRange(), TDCheatManager::RangeCircleSegments, FColor::Cyan, false,
+		const FColor CircleColor = Tower->GetAuraDamageBonus() > 0.0f ? FColor::Yellow : FColor::Cyan;
+		DrawDebugCircle(GetWorld(), Center, Tower->GetRange(), TDCheatManager::RangeCircleSegments, CircleColor, false,
 			DebugRefreshInterval, 0, TDCheatManager::RangeCircleThickness, FVector::XAxisVector, FVector::YAxisVector,
 			false);
+		const float Bonus = Tower->GetReceivedDamageBonus();
+		if (Bonus > 0.0f)
+		{
+			DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight),
+				FString::Printf(TEXT("+%.0f%%"), Bonus * 100.0f), Tower, FColor::Yellow,
+				DebugRefreshInterval);
+		}
 
 		if (const ATDEnemyBase* Target = Tower->GetCurrentTarget())
 		{

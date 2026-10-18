@@ -37,6 +37,9 @@ public:
 
 	const TArray<TObjectPtr<ATDEnemyBase>>& GetActiveEnemies() const { return ActiveEnemies; }
 
+	/** Built towers (previews excluded). */
+	const TArray<TObjectPtr<ATDTowerBase>>& GetActiveTowers() const { return ActiveTowers; }
+
 	/** Spawns a projectile flying to the target. Removed automatically when it finishes. */
 	ATDProjectile* SpawnProjectile(TSubclassOf<ATDProjectile> ProjectileClass, const FTransform& SpawnTransform,
 		ATDEnemyBase* Target, const FTDDamageInfo& DamageInfo, const FTDProjectileParams& Params);
@@ -74,4 +77,7 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ATDEnemyBase>> ActiveEnemies;
+
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<ATDTowerBase>> ActiveTowers;
 };

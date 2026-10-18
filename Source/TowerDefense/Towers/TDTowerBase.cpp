@@ -61,7 +61,7 @@ void ATDTowerBase::BeginPlay()
 	}
 
 	// The preview needs stats too (the build range indicator shows its Range), but it never shoots.
-	if (!ApplyLevelStats() || bIsPreview)
+	if (!ApplyLevelStats() || bIsPreview || !CanShoot())
 	{
 		return;
 	}
@@ -104,6 +104,7 @@ bool ATDTowerBase::ApplyLevelStats()
 	FireInterval = Stats->FireInterval;
 	ProjectileSpeed = Stats->ProjectileSpeed;
 	SplashRadius = Stats->SplashRadius;
+	AuraDamageBonus = Stats->AuraDamageBonus;
 	OnHitEffects = Stats->OnHitEffects;
 	return true;
 }
@@ -134,6 +135,31 @@ void ATDTowerBase::Tick(float DeltaSeconds)
 void ATDTowerBase::UpdateTarget()
 {
 	SetCurrentTarget(FindBestTarget());
+}
+
+bool ATDTowerBase::CanShoot() const
+{
+	return IsValid(TowerData) && !TowerData->TargetableEnemyTags.IsEmpty();
+}
+
+float ATDTowerBase::GetReceivedDamageBonus() const
+{
+	const UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!SpawnSubsystem || bIsPreview)
+	{
+		return 0.0f;
+	}
+
+	float BestBonus = 0.0f;
+	for (const ATDTowerBase* Other : SpawnSubsystem->GetActiveTowers())
+	{
+		if (IsValid(Other) && Other != this && Other->GetAuraDamageBonus() > BestBonus
+			&& FVector::DistSquared2D(Other->GetActorLocation(), GetActorLocation()) <= FMath::Square(Other->GetRange()))
+		{
+			BestBonus = Other->GetAuraDamageBonus();
+		}
+	}
+	return BestBonus;
 }
 
 void ATDTowerBase::SetTargetingMode(ETDTargetingMode NewMode)
@@ -220,7 +246,7 @@ void ATDTowerBase::Fire(ATDEnemyBase* Target)
 	}
 
 	FTDDamageInfo DamageInfo;
-	DamageInfo.Amount = Damage;
+	DamageInfo.Amount = Damage * (1.0f + GetReceivedDamageBonus());
 	DamageInfo.DamageType = TowerData->DamageType;
 	DamageInfo.DamageCauser = this;
 

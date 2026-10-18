@@ -62,6 +62,18 @@ void UTDTowerPanelWidget::Refresh()
 	TitleArguments.Add(TEXT("Level"), FText::AsNumber(Tower->GetLevelIndex() + 1));
 	TitleText->SetText(FText::Format(TitleFormat, TitleArguments));
 
+	// A support tower shows what it gives, any other tower what it gets.
+	const bool bIsSupport = Tower->GetAuraDamageBonus() > 0.0f;
+	const float Bonus = bIsSupport ? Tower->GetAuraDamageBonus() : Tower->GetReceivedDamageBonus();
+	BonusText->SetVisibility(Bonus > 0.0f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	if (Bonus > 0.0f)
+	{
+		FFormatNamedArguments BonusArguments;
+		BonusArguments.Add(TEXT("Bonus"), FText::AsPercent(Bonus));
+		BonusText->SetText(FText::Format(bIsSupport ? AuraBonusFormat : ReceivedBonusFormat, BonusArguments));
+	}
+
+	TargetingButton->SetVisibility(Tower->CanShoot() ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	FFormatNamedArguments TargetingArguments;
 	TargetingArguments.Add(TEXT("Mode"), TargetingModeNames.FindRef(Tower->GetTargetingMode()));
 	TargetingLabel->SetText(FText::Format(TargetingFormat, TargetingArguments));
