@@ -23,9 +23,10 @@ public:
 	/**
 	 * Spawns Count enemies one after another on a route that fits them (road or air).
 	 * EnemyName is the end of the data asset name (Harpy for DA_Enemy_Harpy); empty = the first of DebugEnemies.
+	 * Interval is the seconds between enemies; 0 = DebugSpawnInterval. Applies when no spawn is running.
 	 */
 	UFUNCTION(Exec)
-	void TDSpawnEnemies(int32 Count = 1, const FString& EnemyName = TEXT(""));
+	void TDSpawnEnemies(int32 Count = 1, const FString& EnemyName = TEXT(""), float Interval = 0.0f);
 
 	/** Removes all enemies from the level. */
 	UFUNCTION(Exec)

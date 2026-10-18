@@ -33,7 +33,7 @@ namespace TDCheatManager
 	constexpr float GridCellDrawFraction = 0.9f;
 }
 
-void UTDCheatManager::TDSpawnEnemies(int32 Count, const FString& EnemyName)
+void UTDCheatManager::TDSpawnEnemies(int32 Count, const FString& EnemyName, float Interval)
 {
 	UTDEnemyData* EnemyData = FindDebugEnemy(EnemyName);
 	if (!IsValid(EnemyData))
@@ -47,8 +47,8 @@ void UTDCheatManager::TDSpawnEnemies(int32 Count, const FString& EnemyName)
 	}
 	if (!SpawnQueue.IsEmpty() && !GetWorld()->GetTimerManager().IsTimerActive(SpawnTimerHandle))
 	{
-		GetWorld()->GetTimerManager().SetTimer(SpawnTimerHandle, this, &ThisClass::SpawnNextEnemy, DebugSpawnInterval,
-			true, 0.0f);
+		const float Rate = Interval > 0.0f ? Interval : DebugSpawnInterval;
+		GetWorld()->GetTimerManager().SetTimer(SpawnTimerHandle, this, &ThisClass::SpawnNextEnemy, Rate, true, 0.0f);
 	}
 }
 
