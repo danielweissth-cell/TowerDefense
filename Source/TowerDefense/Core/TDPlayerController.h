@@ -90,8 +90,6 @@ protected:
 	virtual void SetupInputComponent() override;
 
 private:
-	void CreateDebugHUD();
-
 	/** Creates the debug menu and turns cheats on. Does nothing in Shipping builds. */
 	void CreateDebugMenu();
 
@@ -147,10 +145,6 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Input", meta = (ClampMin = "0.05"))
 	float TapMaxDuration = 0.4f;
 
-	/** Temporary text HUD for prototyping. */
-	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
-	TSubclassOf<UUserWidget> DebugHUDWidgetClass;
-
 	/** Debug menu with cheat buttons (DECISIONS #67). Not created in Shipping builds. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> DebugMenuWidgetClass;
@@ -172,9 +166,6 @@ protected:
 	TObjectPtr<UMaterialInterface> PreviewInvalidMaterial;
 
 private:
-	UPROPERTY(Transient)
-	TObjectPtr<UUserWidget> DebugHUDWidget;
-
 	UPROPERTY(Transient)
 	TObjectPtr<UUserWidget> DebugMenuWidget;
 

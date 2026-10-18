@@ -1,0 +1,50 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/HUD.h"
+#include "UI/TDUILayoutWidget.h"
+#include "TDHUD.generated.h"
+
+class UTDMatchResultWidget;
+class UUserWidget;
+enum class ETDMatchResult : uint8;
+
+/**
+ * Builds and owns the level's UI (DECISIONS #72): the layered root widget, the in-game HUD and the screens
+ * opened over it. Widget classes are set in BP_TDHUD. Holds no game logic.
+ */
+UCLASS()
+class TOWERDEFENSE_API ATDHUD : public AHUD
+{
+	GENERATED_BODY()
+
+public:
+	/** Creates a widget on a layer. Returns nullptr if the class is not set. */
+	UUserWidget* PushWidget(ETDUILayer Layer, TSubclassOf<UUserWidget> WidgetClass);
+
+	/** Removes a widget pushed earlier. */
+	void RemoveWidget(UUserWidget* Widget);
+
+protected:
+	virtual void BeginPlay() override;
+
+private:
+	UFUNCTION()
+	void HandleMatchEnded(ETDMatchResult Result);
+
+protected:
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UTDUILayoutWidget> LayoutClass;
+
+	/** In-game HUD shown on the Game layer for the whole level. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> GameHUDClass;
+
+	/** Victory / defeat screen. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UTDMatchResultWidget> MatchResultClass;
+
+private:
+	UPROPERTY(Transient)
+	TObjectPtr<UTDUILayoutWidget> Layout;
+};

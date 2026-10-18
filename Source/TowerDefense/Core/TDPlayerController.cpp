@@ -19,7 +19,7 @@
 
 namespace TDPlayerController
 {
-	/** Viewport layer of the debug menu: above the HUD (layer 0) and its end screen. */
+	/** Viewport layer of the debug menu: above the whole UI of ATDHUD (layer 0). */
 	constexpr int32 DebugMenuZOrder = 100;
 }
 
@@ -35,7 +35,6 @@ void ATDPlayerController::BeginPlay()
 {
 	Super::BeginPlay();
 
-	CreateDebugHUD();
 	CreateDebugMenu();
 
 	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
@@ -152,20 +151,6 @@ void ATDPlayerController::CreateDebugMenu()
 		DebugMenuWidget->AddToViewport(TDPlayerController::DebugMenuZOrder);
 	}
 #endif
-}
-
-void ATDPlayerController::CreateDebugHUD()
-{
-	if (!ensureMsgf(DebugHUDWidgetClass, TEXT("DebugHUDWidgetClass is not set in %s"), *GetClass()->GetName()))
-	{
-		return;
-	}
-
-	DebugHUDWidget = CreateWidget<UUserWidget>(this, DebugHUDWidgetClass);
-	if (IsValid(DebugHUDWidget))
-	{
-		DebugHUDWidget->AddToViewport();
-	}
 }
 
 void ATDPlayerController::OnPrimaryTouchStarted()
