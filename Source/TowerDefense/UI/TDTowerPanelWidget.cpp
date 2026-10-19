@@ -1,11 +1,13 @@
 #include "UI/TDTowerPanelWidget.h"
 
 #include "Components/Button.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Core/TDGameMode.h"
 #include "Core/TDGameState.h"
 #include "Core/TDPlayerController.h"
 #include "Data/TDTowerData.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "Towers/TDTowerBase.h"
 
@@ -61,6 +63,7 @@ void UTDTowerPanelWidget::Refresh()
 	TitleArguments.Add(TEXT("Name"), Tower->GetTowerData()->DisplayName);
 	TitleArguments.Add(TEXT("Level"), FText::AsNumber(Tower->GetLevelIndex() + 1));
 	TitleText->SetText(FText::Format(TitleFormat, TitleArguments));
+	TowerIcon->SetBrushFromTexture(Tower->GetTowerData()->Icon);
 
 	// A support tower shows what it gives, any other tower what it gets.
 	const bool bIsSupport = Tower->GetAuraDamageBonus() > 0.0f;

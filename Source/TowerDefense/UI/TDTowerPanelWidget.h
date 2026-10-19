@@ -7,6 +7,7 @@
 
 class ATDGameState;
 class UButton;
+class UImage;
 class UTextBlock;
 enum class ETDMatchResult : uint8;
 
@@ -37,6 +38,9 @@ private:
 	void HandleSellClicked();
 
 protected:
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage> TowerIcon;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> TitleText;
 

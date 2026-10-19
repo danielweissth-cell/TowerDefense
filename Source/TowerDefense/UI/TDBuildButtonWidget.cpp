@@ -1,9 +1,11 @@
 #include "UI/TDBuildButtonWidget.h"
 
 #include "Components/Button.h"
+#include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Core/TDPlayerController.h"
 #include "Data/TDTowerData.h"
+#include "Engine/Texture2D.h"
 
 void UTDBuildButtonWidget::SetTower(UTDTowerData* InTowerData, int32 Cost)
 {
@@ -12,6 +14,8 @@ void UTDBuildButtonWidget::SetTower(UTDTowerData* InTowerData, int32 Cost)
 	{
 		return;
 	}
+
+	Icon->SetBrushFromTexture(TowerData->Icon);
 
 	FFormatNamedArguments Arguments;
 	Arguments.Add(TEXT("Name"), TowerData->DisplayName);

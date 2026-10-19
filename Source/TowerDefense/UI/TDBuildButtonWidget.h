@@ -5,10 +5,11 @@
 #include "TDBuildButtonWidget.generated.h"
 
 class UButton;
+class UImage;
 class UTDTowerData;
 class UTextBlock;
 
-/** Build menu button for one tower type: shows its name and cost, starts build mode on click. */
+/** Build menu button for one tower type: shows its picture and cost, starts build mode on click. */
 UCLASS(Abstract)
 class TOWERDEFENSE_API UTDBuildButtonWidget : public UUserWidget
 {
@@ -27,6 +28,9 @@ private:
 protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> Button;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UImage> Icon;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> Label;

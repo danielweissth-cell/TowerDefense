@@ -9,6 +9,7 @@
 
 class ATDProjectile;
 class ATDTowerBase;
+class UTexture2D;
 struct FTDTowerStatsRow;
 
 /** Describes one tower type: which actor to spawn, whom it can shoot and where the balance numbers of its levels are. */
@@ -26,6 +27,10 @@ public:
 	/** Tower name shown to the player. Pick an ST_Towers entry. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
 	FText DisplayName;
+
+	/** Picture of the tower in the build menu and the tower panel (T_Icon_Tower_*). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<UTexture2D> Icon;
 
 	/** Blueprint with the tower's look. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tower")
