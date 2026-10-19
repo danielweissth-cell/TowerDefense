@@ -44,6 +44,12 @@ private:
 
 	void SetZoomDistance(float NewDistance);
 
+	/**
+	 * Keeps the depth of field focused on the ground in the middle of the screen (tilt-shift look, DECISIONS #84).
+	 * The blur itself is set in the camera's post process settings in the Blueprint.
+	 */
+	void UpdateFocusDistance();
+
 	/** Puts the pawn's root on the ground below it, so panning works on the ground plane. */
 	void SnapToGround();
 

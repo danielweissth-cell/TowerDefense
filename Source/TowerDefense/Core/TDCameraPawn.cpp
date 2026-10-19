@@ -49,6 +49,7 @@ void ATDCameraPawn::BeginPlay()
 		*GetClass()->GetName());
 	SnapToGround();
 	CalculateMovementBounds();
+	UpdateFocusDistance();
 }
 
 void ATDCameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -177,6 +178,14 @@ void ATDCameraPawn::BeginPan()
 void ATDCameraPawn::SetZoomDistance(float NewDistance)
 {
 	SpringArm->TargetArmLength = FMath::Clamp(NewDistance, MinZoomDistance, MaxZoomDistance);
+	UpdateFocusDistance();
+}
+
+void ATDCameraPawn::UpdateFocusDistance()
+{
+	// The arm ends at the pawn, which stands on the ground under the middle of the screen.
+	Camera->PostProcessSettings.bOverride_DepthOfFieldFocalDistance = true;
+	Camera->PostProcessSettings.DepthOfFieldFocalDistance = SpringArm->TargetArmLength;
 }
 
 void ATDCameraPawn::SnapToGround()
