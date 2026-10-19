@@ -16,6 +16,17 @@ class TOWERDEFENSE_API UTDAudioData : public UPrimaryDataAsset
 	GENERATED_BODY()
 
 public:
+	/** Looping music of the main menu. Battle music is set per era (UTDEraData). Must use SCL_Music. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Audio|Music")
+	TObjectPtr<USoundBase> MenuMusic;
+
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Audio|Music", meta = (ClampMin = "0"))
+	float MusicFadeInSeconds = 1.5f;
+
+	/** Music fades out when the match ends, so the victory or defeat jingle is heard. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Audio|Music", meta = (ClampMin = "0"))
+	float MusicFadeOutSeconds = 1.0f;
+
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Audio")
 	TObjectPtr<USoundBase> WaveStartSound;
 

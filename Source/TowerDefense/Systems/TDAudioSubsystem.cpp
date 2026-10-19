@@ -2,11 +2,16 @@
 
 #include "Core/TDGameMode.h"
 #include "Core/TDGameState.h"
+#include "Components/AudioComponent.h"
 #include "Core/TDProjectSettings.h"
+#include "Core/TDWorldSettings.h"
 #include "Data/TDAudioData.h"
+#include "Data/TDEraData.h"
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
+#include "Engine/GameInstance.h"
 #include "Kismet/GameplayStatics.h"
+#include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "Systems/TDWaveSubsystem.h"
 #include "TowerDefense.h"
@@ -45,6 +50,8 @@ void UTDAudioSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	{
 		SpawnSubsystem->OnEnemyKilled.AddUObject(this, &ThisClass::HandleEnemyKilled);
 	}
+
+	StartMusic();
 }
 
 void UTDAudioSubsystem::PlaySound(USoundBase* Sound, bool bVaryPitch) const
@@ -56,6 +63,48 @@ void UTDAudioSubsystem::PlaySound(USoundBase* Sound, bool bVaryPitch) const
 
 	const float Variation = (bVaryPitch && AudioData) ? AudioData->PitchVariation : 0.0f;
 	UGameplayStatics::PlaySound2D(this, Sound, 1.0f, 1.0f + FMath::FRandRange(-Variation, Variation));
+}
+
+void UTDAudioSubsystem::ToggleMusic()
+{
+	if (IsValid(Music) && Music->IsPlaying())
+	{
+		Music->Stop();
+	}
+	else if (IsValid(Music))
+	{
+		Music->Play();
+	}
+}
+
+void UTDAudioSubsystem::StartMusic()
+{
+	if (!AudioData)
+	{
+		return;
+	}
+
+	USoundBase* Track = AudioData->MenuMusic;
+	const ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(GetWorld()->GetWorldSettings());
+	const UTDLevelData* LevelData = WorldSettings ? WorldSettings->GetLevelData() : nullptr;
+	if (LevelData)
+	{
+		const UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+		const UTDEraData* Era = Progress ? Progress->FindEraOfLevel(LevelData) : nullptr;
+		Track = Era ? Era->BattleMusic.Get() : nullptr;
+	}
+	if (!Track)
+	{
+		return;
+	}
+
+	// A UI sound keeps playing while the game is paused (pause menu, match result).
+	Music = UGameplayStatics::CreateSound2D(this, Track, 1.0f, 1.0f, 0.0f, nullptr, false, /*bAutoDestroy*/ false);
+	if (IsValid(Music))
+	{
+		Music->bIsUISound = true;
+		Music->FadeIn(AudioData->MusicFadeInSeconds);
+	}
 }
 
 bool UTDAudioSubsystem::DoesSupportWorldType(const EWorldType::Type WorldType) const
@@ -93,6 +142,11 @@ void UTDAudioSubsystem::HandleMatchEnded(ETDMatchResult Result)
 	if (!AudioData)
 	{
 		return;
+	}
+
+	if (IsValid(Music))
+	{
+		Music->FadeOut(AudioData->MusicFadeOutSeconds, 0.0f);
 	}
 
 	// The match end pauses the world: a UI sound still plays while paused.

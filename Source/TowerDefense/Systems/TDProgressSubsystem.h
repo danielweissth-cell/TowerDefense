@@ -26,6 +26,9 @@ public:
 	/** All eras in order, from Project Settings > TD. */
 	const TArray<TObjectPtr<UTDEraData>>& GetEras() const { return Eras; }
 
+	/** The era a level belongs to, nullptr if it is in none (L_Prototype). */
+	UTDEraData* FindEraOfLevel(const UTDLevelData* Level) const;
+
 	/** Best stars of a level, 0 if it was never won. */
 	int32 GetLevelStars(const UTDLevelData* Level) const;
 

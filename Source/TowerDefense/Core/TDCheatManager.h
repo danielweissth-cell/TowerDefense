@@ -120,6 +120,10 @@ public:
 	UFUNCTION(Exec)
 	void TDPlaySound(const FString& SoundName);
 
+	/** Stops the music or starts it again. */
+	UFUNCTION(Exec)
+	void TDToggleMusic();
+
 private:
 	void SpawnNextEnemy();
 

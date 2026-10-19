@@ -4,6 +4,7 @@
 #include "Engine/DataAsset.h"
 #include "TDEraData.generated.h"
 
+class USoundBase;
 class UTDLevelData;
 
 /** One era of the game (Middle Ages, modern times, future): its name and its levels in play order. */
@@ -20,4 +21,8 @@ public:
 	/** Levels in play order; each opens after the previous one is won. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Era")
 	TArray<TObjectPtr<UTDLevelData>> Levels;
+
+	/** Looping music of this era's levels. Must use SCL_Music for the volume slider. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Era")
+	TObjectPtr<USoundBase> BattleMusic;
 };

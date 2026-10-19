@@ -425,6 +425,14 @@ void UTDCheatManager::TDPlaySound(const FString& SoundName)
 	}
 }
 
+void UTDCheatManager::TDToggleMusic()
+{
+	if (UTDAudioSubsystem* AudioSubsystem = GetWorld()->GetSubsystem<UTDAudioSubsystem>())
+	{
+		AudioSubsystem->ToggleMusic();
+	}
+}
+
 void UTDCheatManager::DrawGrid()
 {
 	const UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();

@@ -189,6 +189,13 @@ void UTDProgressSubsystem::SaveProgress()
 	OnProgressChanged.Broadcast();
 }
 
+UTDEraData* UTDProgressSubsystem::FindEraOfLevel(const UTDLevelData* Level) const
+{
+	int32 EraIndex = INDEX_NONE;
+	int32 LevelIndex = INDEX_NONE;
+	return FindLevel(Level, EraIndex, LevelIndex) ? Eras[EraIndex].Get() : nullptr;
+}
+
 bool UTDProgressSubsystem::FindLevel(const UTDLevelData* Level, int32& OutEraIndex, int32& OutLevelIndex) const
 {
 	for (int32 EraIndex = 0; EraIndex < Eras.Num(); ++EraIndex)
