@@ -18,6 +18,8 @@
 #include "GameFramework/PlayerController.h"
 #include "Level/TDPath.h"
 #include "NiagaraSystem.h"
+#include "Sound/SoundBase.h"
+#include "Systems/TDAudioSubsystem.h"
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
@@ -405,6 +407,22 @@ void UTDCheatManager::TDPlayEffect(const FString& EffectName, float Scale)
 
 	SpawnSubsystem->SpawnParticleEffect(*Effect, Hit.ImpactPoint + FVector(0.0f, 0.0f, TDCheatManager::EffectHeight),
 		Scale);
+}
+
+void UTDCheatManager::TDPlaySound(const FString& SoundName)
+{
+	const TObjectPtr<USoundBase>* Sound = DebugSounds.FindByPredicate([&SoundName](const USoundBase* Candidate)
+		{ return IsValid(Candidate) && Candidate->GetName().EndsWith(TEXT("_") + SoundName, ESearchCase::IgnoreCase); });
+	if (!Sound)
+	{
+		UE_LOG(LogTD, Error, TEXT("TDPlaySound: '%s' is not in DebugSounds of %s"), *SoundName, *GetClass()->GetName());
+		return;
+	}
+
+	if (const UTDAudioSubsystem* AudioSubsystem = GetWorld()->GetSubsystem<UTDAudioSubsystem>())
+	{
+		AudioSubsystem->PlaySound(*Sound, false);
+	}
 }
 
 void UTDCheatManager::DrawGrid()

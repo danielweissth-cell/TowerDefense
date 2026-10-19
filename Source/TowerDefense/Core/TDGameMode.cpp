@@ -92,6 +92,7 @@ ATDTowerBase* ATDGameMode::BuildTower(UTDTowerData* TowerData, const FIntPoint& 
 	Tower->AddInvestedGold(Cost);
 	Tower->SetGridCell(Cell);
 	Grid->SetOccupant(Cell, Tower);
+	OnTowerBuilt.Broadcast(Tower);
 	return Tower;
 }
 
@@ -124,6 +125,7 @@ bool ATDGameMode::UpgradeTower(ATDTowerBase* Tower)
 	TrySpendGold(Cost);
 	Tower->AddInvestedGold(Cost);
 	Tower->Upgrade();
+	OnTowerUpgraded.Broadcast(Tower);
 	return true;
 }
 
@@ -152,6 +154,7 @@ void ATDGameMode::SellTower(ATDTowerBase* Tower)
 	{
 		Grid->SetOccupant(Tower->GetGridCell(), nullptr);
 	}
+	OnTowerSold.Broadcast(Tower);
 	SpawnSubsystem->DespawnTower(Tower);
 }
 

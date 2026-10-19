@@ -5,6 +5,7 @@
 #include "TDProjectSettings.generated.h"
 
 class USoundClass;
+class UTDAudioData;
 class USoundMix;
 class UTDEraData;
 
@@ -42,4 +43,8 @@ public:
 	/** Sound class of game sounds, controlled by the effects volume setting. */
 	UPROPERTY(Config, EditAnywhere, Category = "Audio")
 	TSoftObjectPtr<USoundClass> EffectsSoundClass;
+
+	/** Sounds of game events (DA_Audio). Lives in /Game/TD/Data, which is always cooked. */
+	UPROPERTY(Config, EditAnywhere, Category = "Audio")
+	TSoftObjectPtr<UTDAudioData> AudioData;
 };

@@ -8,6 +8,7 @@
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
+#include "Systems/TDAudioSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TimerManager.h"
 #include "TowerDefense.h"
@@ -302,5 +303,9 @@ void ATDTowerBase::Fire(ATDEnemyBase* Target)
 
 	SpawnSubsystem->SpawnProjectile(TowerData->ProjectileClass, Muzzle->GetComponentTransform(), Target, DamageInfo,
 		Params);
+	if (const UTDAudioSubsystem* AudioSubsystem = GetWorld()->GetSubsystem<UTDAudioSubsystem>())
+	{
+		AudioSubsystem->PlaySound(FireSound);
+	}
 	NextFireTime = GetWorld()->GetTimeSeconds() + FireInterval;
 }

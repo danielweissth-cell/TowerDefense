@@ -6,6 +6,7 @@
 #include "TDCheatManager.generated.h"
 
 class UNiagaraSystem;
+class USoundBase;
 class UTDEnemyData;
 
 /**
@@ -115,6 +116,10 @@ public:
 	UFUNCTION(Exec)
 	void TDPlayEffect(const FString& EffectName, float Scale = 1.0f);
 
+	/** Plays a sound of DebugSounds. SoundName is the end of the asset name (Archers_Fire for S_Tower_Archers_Fire). */
+	UFUNCTION(Exec)
+	void TDPlaySound(const FString& SoundName);
+
 private:
 	void SpawnNextEnemy();
 
@@ -131,6 +136,10 @@ protected:
 	/** Effects TDApplyStatus can apply, found by the end of their Status.* tag. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
 	TArray<FTDStatusEffectSpec> DebugStatusEffects;
+
+	/** Sounds TDPlaySound can play. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")
+	TArray<TObjectPtr<USoundBase>> DebugSounds;
 
 	/** Effects TDPlayEffect can play. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Debug")

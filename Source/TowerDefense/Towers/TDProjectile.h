@@ -10,6 +10,7 @@
 class ATDEnemyBase;
 class ATDProjectile;
 class UNiagaraSystem;
+class USoundBase;
 class UStaticMeshComponent;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnProjectileFinished, ATDProjectile* /*Projectile*/);
@@ -94,6 +95,14 @@ protected:
 	/** Played where area damage lands, scaled by SplashRadius / SplashEffectRadius. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile")
 	TObjectPtr<UNiagaraSystem> SplashEffect;
+
+	/** Played with HitEffect. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile|Audio")
+	TObjectPtr<USoundBase> HitSound;
+
+	/** Played with SplashEffect. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile|Audio")
+	TObjectPtr<USoundBase> SplashSound;
 
 	/** Area damage radius SplashEffect is made for at scale 1, cm. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile", meta = (ClampMin = "1"))

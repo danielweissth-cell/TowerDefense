@@ -5,6 +5,7 @@
 #include "Components/StaticMeshComponent.h"
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
+#include "Systems/TDAudioSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 
 ATDProjectile::ATDProjectile()
@@ -72,6 +73,10 @@ void ATDProjectile::Impact(const FVector& ImpactLocation, ATDEnemyBase* DirectTa
 		{
 			SpawnSubsystem->SpawnParticleEffect(HitEffect, ImpactLocation);
 		}
+		if (const UTDAudioSubsystem* AudioSubsystem = GetWorld()->GetSubsystem<UTDAudioSubsystem>())
+		{
+			AudioSubsystem->PlaySound(HitSound);
+		}
 
 		if (IsValid(DirectTarget) && !DirectTarget->GetHealthComponent()->IsDead())
 		{
@@ -104,6 +109,10 @@ void ATDProjectile::ApplySplashDamage(const FVector& ImpactLocation) const
 	}
 
 	SpawnSubsystem->SpawnParticleEffect(SplashEffect, ImpactLocation, Params.SplashRadius / SplashEffectRadius);
+	if (const UTDAudioSubsystem* AudioSubsystem = GetWorld()->GetSubsystem<UTDAudioSubsystem>())
+	{
+		AudioSubsystem->PlaySound(SplashSound);
+	}
 
 	// Copy: killed enemies are removed from the list.
 	const float RadiusSquared = FMath::Square(Params.SplashRadius);

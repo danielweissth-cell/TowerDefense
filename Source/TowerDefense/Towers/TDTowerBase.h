@@ -8,6 +8,7 @@
 #include "TDTowerBase.generated.h"
 
 class ATDEnemyBase;
+class USoundBase;
 class UStaticMeshComponent;
 class UTDTowerData;
 
@@ -121,6 +122,9 @@ protected:
 
 	UPROPERTY(Transient, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<UTDTowerData> TowerData;
+
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower|Audio")
+	TObjectPtr<USoundBase> FireSound;
 
 	/** Body of each level (index 0 = level 1), stacked from parts. Empty = BaseMesh is used as is. Visual only. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Tower|Visual")

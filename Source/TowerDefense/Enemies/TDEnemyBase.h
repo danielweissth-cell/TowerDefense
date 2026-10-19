@@ -15,6 +15,7 @@ class UMaterialInstanceDynamic;
 class UMaterialInterface;
 class UNiagaraComponent;
 class UNiagaraSystem;
+class USoundBase;
 class UTDHealthComponent;
 class UTDStatusEffectComponent;
 struct FTDDamageInfo;
@@ -60,6 +61,8 @@ public:
 	UNiagaraSystem* GetDeathEffect() const { return DeathEffect; }
 
 	float GetEffectScale() const { return EffectScale; }
+
+	USoundBase* GetDeathSound() const { return DeathSound; }
 
 	/** Broadcast once when the enemy reaches the end of its route. */
 	FTDOnEnemyReachedPathEnd OnReachedPathEnd;
@@ -135,6 +138,9 @@ protected:
 	/** Played where the enemy dies. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
 	TObjectPtr<UNiagaraSystem> DeathEffect;
+
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Audio")
+	TObjectPtr<USoundBase> DeathSound;
 
 	/** Looping particle effect per Status.* tag (fire while burning), shown while the status is active. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (Categories = "Status"))

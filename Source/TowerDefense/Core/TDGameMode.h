@@ -14,6 +14,8 @@ struct FTDDamageInfo;
 enum class ETDMatchResult : uint8;
 
 /** Level rules: start, victory, defeat. Wires up the project's controller, state and camera classes. */
+DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnTowerEvent, ATDTowerBase* /*Tower*/);
+
 UCLASS()
 class TOWERDEFENSE_API ATDGameMode : public AGameModeBase
 {
@@ -77,6 +79,11 @@ public:
 
 	/** Sets any speed multiplier (debug). Normal play uses CycleGameSpeed. */
 	void SetGameSpeed(float GameSpeed);
+
+	/** Broadcast after the player builds, upgrades or sells a tower (for sounds). */
+	FTDOnTowerEvent OnTowerBuilt;
+	FTDOnTowerEvent OnTowerUpgraded;
+	FTDOnTowerEvent OnTowerSold;
 
 	/** Debug: towers cost nothing. */
 	void SetFreeBuild(bool bInFreeBuild) { bFreeBuild = bInFreeBuild; }
