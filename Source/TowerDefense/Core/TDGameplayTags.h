@@ -22,4 +22,9 @@ namespace TDGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_WaveStarted);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_TowerSelected);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_TowerUpgraded);
+
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Pointer_Tower);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Pointer_BuildMenu);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Pointer_BuildConfirm);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Pointer_NextWave);
 }

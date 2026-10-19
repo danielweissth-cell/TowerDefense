@@ -21,4 +21,13 @@ namespace TDGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
 		Tutorial_Event_TowerSelected, "Tutorial.Event.TowerSelected", "The player tapped a built tower.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Tutorial_Event_TowerUpgraded, "Tutorial.Event.TowerUpgraded", "A tower was upgraded.");
+
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
+		Tutorial_Pointer_Tower, "Tutorial.Pointer.Tower", "The tutorial arrow points at the first built tower.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
+		Tutorial_Pointer_BuildMenu, "Tutorial.Pointer.BuildMenu", "The tutorial arrow points at the tower buttons.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
+		Tutorial_Pointer_BuildConfirm, "Tutorial.Pointer.BuildConfirm", "The tutorial arrow points at the Build button.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
+		Tutorial_Pointer_NextWave, "Tutorial.Pointer.NextWave", "The tutorial arrow points at the Next wave button.");
 }

@@ -18,6 +18,13 @@ struct TOWERDEFENSE_API FTDTutorialStep
 	/** Game event that completes the step. Empty: the player taps Next. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tutorial", meta = (Categories = "Tutorial.Event"))
 	FGameplayTag CompleteOn;
+
+	/**
+	 * What the arrow points at: Tutorial.Pointer.Tower, or a HUD widget mapped to the tag in WBP_TutorialHint.
+	 * Empty = no arrow.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Tutorial", meta = (Categories = "Tutorial.Pointer"))
+	FGameplayTag Pointer;
 };
 
 /** Hints shown in order the first time a level is played (DECISIONS #80). Set on the level (UTDLevelData). */
