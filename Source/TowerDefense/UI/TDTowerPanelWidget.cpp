@@ -65,16 +65,36 @@ void UTDTowerPanelWidget::Refresh()
 	TitleText->SetText(FText::Format(TitleFormat, TitleArguments));
 	TowerIcon->SetBrushFromTexture(Tower->GetTowerData()->Icon);
 
-	// A support tower shows what it gives, any other tower what it gets.
-	const bool bIsSupport = Tower->GetAuraDamageBonus() > 0.0f;
-	const float Bonus = bIsSupport ? Tower->GetAuraDamageBonus() : Tower->GetReceivedDamageBonus();
-	BonusText->SetVisibility(Bonus > 0.0f ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-	if (Bonus > 0.0f)
+	// A support tower shows what it gives, any other tower what it gets; one line per bonus.
+	TArray<FText> BonusLines;
+	const auto AddBonusLine = [&BonusLines](const FText& Format, float Bonus, const ATDTowerBase* Source)
 	{
-		FFormatNamedArguments BonusArguments;
-		BonusArguments.Add(TEXT("Bonus"), FText::AsPercent(Bonus));
-		BonusText->SetText(FText::Format(bIsSupport ? AuraBonusFormat : ReceivedBonusFormat, BonusArguments));
+		if (Bonus <= 0.0f)
+		{
+			return;
+		}
+		FFormatNamedArguments Arguments;
+		Arguments.Add(TEXT("Bonus"), FText::AsPercent(Bonus));
+		if (Source)
+		{
+			Arguments.Add(TEXT("Source"), Source->GetTowerData()->DisplayName);
+		}
+		BonusLines.Add(FText::Format(Format, Arguments));
+	};
+	if (Tower->IsSupport())
+	{
+		AddBonusLine(AuraBonusFormat, Tower->GetAuraDamageBonus(), nullptr);
+		AddBonusLine(AuraRangeBonusFormat, Tower->GetAuraRangeBonus(), nullptr);
 	}
+	else
+	{
+		const ATDTowerBase* DamageSource = Tower->FindDamageAuraSource();
+		const ATDTowerBase* RangeSource = Tower->FindRangeAuraSource();
+		AddBonusLine(ReceivedBonusFormat, Tower->GetReceivedDamageBonus(), DamageSource);
+		AddBonusLine(ReceivedRangeBonusFormat, Tower->GetReceivedRangeBonus(), RangeSource);
+	}
+	BonusText->SetVisibility(BonusLines.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
+	BonusText->SetText(FText::Join(FText::AsCultureInvariant(TEXT("\n")), BonusLines));
 
 	TargetingButton->SetVisibility(Tower->CanShoot() ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	FFormatNamedArguments TargetingArguments;

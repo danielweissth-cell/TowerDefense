@@ -461,7 +461,7 @@ void ATDPlayerController::ShowRangeIndicator(const ATDTowerBase* Tower)
 
 	if (IsValid(RangeIndicator))
 	{
-		RangeIndicator->ShowAt(Tower->GetActorLocation(), Tower->GetRange());
+		RangeIndicator->ShowAt(Tower->GetActorLocation(), Tower->GetAttackRange());
 	}
 }
 

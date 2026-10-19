@@ -42,6 +42,10 @@ struct TOWERDEFENSE_API FTDTowerStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "0"))
 	float AuraDamageBonus = 0.0f;
 
+	/** Support aura: towers within Range reach this much farther (0.15 = +15%). Strongest counts, like damage. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "0"))
+	float AuraRangeBonus = 0.0f;
+
 	/** Status effects every hit applies (slow, burning). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower")
 	TArray<FTDStatusEffectSpec> OnHitEffects;

@@ -346,7 +346,7 @@ void UTDCheatManager::DrawTowerRanges()
 		// Attack range cyan, support aura yellow; boosted towers show their bonus.
 		const FVector Center = Tower->GetActorLocation() + Lift;
 		const FColor CircleColor = Tower->GetAuraDamageBonus() > 0.0f ? FColor::Yellow : FColor::Cyan;
-		DrawDebugCircle(GetWorld(), Center, Tower->GetRange(), TDCheatManager::RangeCircleSegments, CircleColor, false,
+		DrawDebugCircle(GetWorld(), Center, Tower->GetAttackRange(), TDCheatManager::RangeCircleSegments, CircleColor, false,
 			DebugRefreshInterval, 0, TDCheatManager::RangeCircleThickness, FVector::XAxisVector, FVector::YAxisVector,
 			false);
 		const float Bonus = Tower->GetReceivedDamageBonus();

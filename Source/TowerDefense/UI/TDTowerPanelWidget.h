@@ -70,13 +70,21 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText TitleFormat;
 
-	/** {Bonus} argument (percent). Pick the ST_UI entry UI.Tower.AuraBonus. */
+	/** Damage a support tower gives, {Bonus} argument (percent). Pick the ST_UI entry UI.Tower.AuraBonus. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText AuraBonusFormat;
 
-	/** {Bonus} argument (percent). Pick the ST_UI entry UI.Tower.ReceivedBonus. */
+	/** Range a support tower gives, {Bonus} argument (percent). Pick the ST_UI entry UI.Tower.AuraRangeBonus. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText AuraRangeBonusFormat;
+
+	/** Damage got from a support tower: {Source} (its name) and {Bonus}. Pick the ST_UI entry UI.Tower.ReceivedBonus. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText ReceivedBonusFormat;
+
+	/** Range got from a support tower: {Source} and {Bonus}. Pick the ST_UI entry UI.Tower.ReceivedRangeBonus. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText ReceivedRangeBonusFormat;
 
 	/** {Mode} argument. Pick the ST_UI entry UI.Tower.Targeting. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

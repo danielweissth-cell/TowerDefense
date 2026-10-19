@@ -150,6 +150,7 @@ bool ATDTowerBase::ApplyLevelStats()
 	ProjectileSpeed = Stats->ProjectileSpeed;
 	SplashRadius = Stats->SplashRadius;
 	AuraDamageBonus = Stats->AuraDamageBonus;
+	AuraRangeBonus = Stats->AuraRangeBonus;
 	OnHitEffects = Stats->OnHitEffects;
 	return true;
 }
@@ -187,24 +188,52 @@ bool ATDTowerBase::CanShoot() const
 	return IsValid(TowerData) && !TowerData->TargetableEnemyTags.IsEmpty();
 }
 
+float ATDTowerBase::GetAttackRange() const
+{
+	return Range * (1.0f + GetReceivedRangeBonus());
+}
+
+const ATDTowerBase* ATDTowerBase::FindDamageAuraSource() const
+{
+	return FindBestAuraSource(&ThisClass::AuraDamageBonus);
+}
+
+const ATDTowerBase* ATDTowerBase::FindRangeAuraSource() const
+{
+	return FindBestAuraSource(&ThisClass::AuraRangeBonus);
+}
+
 float ATDTowerBase::GetReceivedDamageBonus() const
+{
+	const ATDTowerBase* Source = FindDamageAuraSource();
+	return Source ? Source->AuraDamageBonus : 0.0f;
+}
+
+float ATDTowerBase::GetReceivedRangeBonus() const
+{
+	const ATDTowerBase* Source = FindRangeAuraSource();
+	return Source ? Source->AuraRangeBonus : 0.0f;
+}
+
+const ATDTowerBase* ATDTowerBase::FindBestAuraSource(float ATDTowerBase::*Bonus) const
 {
 	const UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
 	if (!SpawnSubsystem || bIsPreview)
 	{
-		return 0.0f;
+		return nullptr;
 	}
 
-	float BestBonus = 0.0f;
+	// Reach uses the supporter's own Range, so supporters do not widen each other's auras.
+	const ATDTowerBase* Best = nullptr;
 	for (const ATDTowerBase* Other : SpawnSubsystem->GetActiveTowers())
 	{
-		if (IsValid(Other) && Other != this && Other->GetAuraDamageBonus() > BestBonus
-			&& FVector::DistSquared2D(Other->GetActorLocation(), GetActorLocation()) <= FMath::Square(Other->GetRange()))
+		if (IsValid(Other) && Other != this && Other->*Bonus > (Best ? Best->*Bonus : 0.0f)
+			&& FVector::DistSquared2D(Other->GetActorLocation(), GetActorLocation()) <= FMath::Square(Other->Range))
 		{
-			BestBonus = Other->GetAuraDamageBonus();
+			Best = Other;
 		}
 	}
-	return BestBonus;
+	return Best;
 }
 
 void ATDTowerBase::SetTargetingMode(ETDTargetingMode NewMode)
@@ -225,7 +254,7 @@ ATDEnemyBase* ATDTowerBase::FindBestTarget() const
 	}
 
 	const FVector TowerLocation = GetActorLocation();
-	const float RangeSquared = FMath::Square(Range);
+	const float RangeSquared = FMath::Square(GetAttackRange());
 
 	// Lower score is better.
 	const auto Score = [this, &TowerLocation](const ATDEnemyBase* Enemy)

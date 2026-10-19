@@ -33,8 +33,11 @@ public:
 
 	UTDTowerData* GetTowerData() const { return TowerData; }
 
-	/** Attack radius on the ground plane, cm. */
+	/** Own radius from the stats row, cm: reach of a support aura. Use GetAttackRange for shooting. */
 	float GetRange() const { return Range; }
+
+	/** Attack radius on the ground plane with the range bonus of a support tower nearby, cm. */
+	float GetAttackRange() const;
 
 	ATDEnemyBase* GetCurrentTarget() const { return CurrentTarget.Get(); }
 
@@ -57,11 +60,26 @@ public:
 	/** False for support towers (no targetable enemy tags), which never shoot. */
 	bool CanShoot() const;
 
-	/** Damage bonus this tower gives to towers around it (0 = not a support tower). */
+	/** Damage bonus this tower gives to towers around it (0 = no damage aura). */
 	float GetAuraDamageBonus() const { return AuraDamageBonus; }
 
-	/** Best damage bonus from support towers whose aura reaches this tower (DECISIONS #78). */
+	/** Range bonus this tower gives to towers around it (0 = no range aura). */
+	float GetAuraRangeBonus() const { return AuraRangeBonus; }
+
+	/** True for a tower with any aura. */
+	bool IsSupport() const { return AuraDamageBonus > 0.0f || AuraRangeBonus > 0.0f; }
+
+	/** Support tower giving this tower the biggest damage bonus, or nullptr (auras do not stack, DECISIONS #78). */
+	const ATDTowerBase* FindDamageAuraSource() const;
+
+	/** Support tower giving this tower the biggest range bonus, or nullptr. */
+	const ATDTowerBase* FindRangeAuraSource() const;
+
+	/** Best damage bonus from support towers whose aura reaches this tower. */
 	float GetReceivedDamageBonus() const;
+
+	/** Best range bonus from support towers whose aura reaches this tower. */
+	float GetReceivedRangeBonus() const;
 
 	UFUNCTION(BlueprintPure, Category = "TD|Tower")
 	ETDTargetingMode GetTargetingMode() const { return TargetingMode; }
@@ -82,6 +100,9 @@ protected:
 	void OnLevelChanged(int32 NewLevelIndex);
 
 private:
+	/** Support tower in reach with the biggest value of Bonus, or nullptr. */
+	const ATDTowerBase* FindBestAuraSource(float ATDTowerBase::*Bonus) const;
+
 	/** Rebuilds the body of the current level from LevelLooks and puts the turret on top of it. */
 	void ApplyLevelLook();
 
@@ -170,6 +191,7 @@ private:
 	float ProjectileSpeed = 0.0f;
 	float SplashRadius = 0.0f;
 	float AuraDamageBonus = 0.0f;
+	float AuraRangeBonus = 0.0f;
 	TArray<FTDStatusEffectSpec> OnHitEffects;
 
 	/** World time when the tower may fire again. */

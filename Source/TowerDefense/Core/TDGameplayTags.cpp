@@ -10,6 +10,8 @@ namespace TDGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Physical, "Damage.Physical", "Arrows, bolts, stones. Reduced by armor.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Magic, "Damage.Magic", "Spells. Armor does not reduce it.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Damage_Fire, "Damage.Fire", "Burning oil and tar, dragon fire.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
+		Damage_Piercing, "Damage.Piercing", "Armor-piercing rounds. No enemy resists it (DECISIONS #96).");
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Slowed, "Status.Slowed", "Moves slower for a while.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Burning, "Status.Burning", "Takes fire damage over time.");
