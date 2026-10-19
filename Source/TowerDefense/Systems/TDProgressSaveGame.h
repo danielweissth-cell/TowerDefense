@@ -11,7 +11,7 @@ class TOWERDEFENSE_API UTDProgressSaveGame : public USaveGame
 	GENERATED_BODY()
 
 public:
-	static constexpr int32 CurrentVersion = 1;
+	static constexpr int32 CurrentVersion = 2;
 
 	UPROPERTY()
 	int32 Version = CurrentVersion;
@@ -19,4 +19,8 @@ public:
 	/** Best stars per won level, keyed by the level data asset name. A level in the map counts as won. */
 	UPROPERTY()
 	TMap<FName, int32> LevelStars;
+
+	/** Tutorials finished or skipped, by tutorial data asset name (added in version 2). */
+	UPROPERTY()
+	TSet<FName> CompletedTutorials;
 };

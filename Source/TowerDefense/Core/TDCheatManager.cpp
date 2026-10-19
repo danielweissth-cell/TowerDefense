@@ -23,6 +23,7 @@
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
+#include "Systems/TDTutorialSubsystem.h"
 #include "Systems/TDWaveSubsystem.h"
 #include "TimerManager.h"
 #include "Towers/TDTowerBase.h"
@@ -422,6 +423,30 @@ void UTDCheatManager::TDPlaySound(const FString& SoundName)
 	if (const UTDAudioSubsystem* AudioSubsystem = GetWorld()->GetSubsystem<UTDAudioSubsystem>())
 	{
 		AudioSubsystem->PlaySound(*Sound, false);
+	}
+}
+
+void UTDCheatManager::TDResetTutorial()
+{
+	if (UTDTutorialSubsystem* Tutorial = GetWorld()->GetSubsystem<UTDTutorialSubsystem>())
+	{
+		Tutorial->Restart();
+	}
+}
+
+void UTDCheatManager::TDSkipTutorial()
+{
+	if (UTDTutorialSubsystem* Tutorial = GetWorld()->GetSubsystem<UTDTutorialSubsystem>())
+	{
+		Tutorial->Skip();
+	}
+}
+
+void UTDCheatManager::TDTutorialStep(int32 Step)
+{
+	if (UTDTutorialSubsystem* Tutorial = GetWorld()->GetSubsystem<UTDTutorialSubsystem>())
+	{
+		Tutorial->JumpToStep(Step - 1);
 	}
 }
 

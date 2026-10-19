@@ -16,4 +16,10 @@ namespace TDGameplayTags
 
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Status_Slowed);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Status_Burning);
+
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_TowerChosen);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_TowerBuilt);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_WaveStarted);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_TowerSelected);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Event_TowerUpgraded);
 }

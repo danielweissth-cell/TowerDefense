@@ -7,6 +7,7 @@
 class UTDEraData;
 class UTDLevelData;
 class UTDProgressSaveGame;
+class UTDTutorialData;
 
 DECLARE_MULTICAST_DELEGATE(FTDOnProgressChanged);
 
@@ -50,6 +51,14 @@ public:
 
 	/** Debug: forgets all progress. */
 	void ResetProgress();
+
+	bool IsTutorialCompleted(const UTDTutorialData* Tutorial) const;
+
+	/** Remembers that the tutorial was finished or skipped, so it is not shown again. */
+	void MarkTutorialCompleted(const UTDTutorialData* Tutorial);
+
+	/** Debug: shows the tutorial again next time. */
+	void ForgetTutorial(const UTDTutorialData* Tutorial);
 
 	/** Debug: a readable list of every level with its state. */
 	FString DescribeProgress() const;

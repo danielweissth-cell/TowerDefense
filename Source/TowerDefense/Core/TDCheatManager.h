@@ -120,6 +120,18 @@ public:
 	UFUNCTION(Exec)
 	void TDPlaySound(const FString& SoundName);
 
+	/** Shows the level's tutorial again from the first hint. */
+	UFUNCTION(Exec)
+	void TDResetTutorial();
+
+	/** Ends the running tutorial as if finished. */
+	UFUNCTION(Exec)
+	void TDSkipTutorial();
+
+	/** Shows tutorial hint number Step (1 = first). */
+	UFUNCTION(Exec)
+	void TDTutorialStep(int32 Step);
+
 	/** Stops the music or starts it again. */
 	UFUNCTION(Exec)
 	void TDToggleMusic();

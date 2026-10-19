@@ -3,6 +3,7 @@
 #include "Core/TDProjectSettings.h"
 #include "Data/TDEraData.h"
 #include "Data/TDLevelData.h"
+#include "Data/TDTutorialData.h"
 #include "Kismet/GameplayStatics.h"
 #include "Systems/TDProgressSaveGame.h"
 #include "TowerDefense.h"
@@ -133,7 +134,31 @@ void UTDProgressSubsystem::SetLevelStars(const UTDLevelData* Level, int32 Stars)
 void UTDProgressSubsystem::ResetProgress()
 {
 	Progress->LevelStars.Reset();
+	Progress->CompletedTutorials.Reset();
 	SaveProgress();
+}
+
+bool UTDProgressSubsystem::IsTutorialCompleted(const UTDTutorialData* Tutorial) const
+{
+	return IsValid(Tutorial) && Progress->CompletedTutorials.Contains(Tutorial->GetFName());
+}
+
+void UTDProgressSubsystem::MarkTutorialCompleted(const UTDTutorialData* Tutorial)
+{
+	if (IsValid(Tutorial))
+	{
+		Progress->CompletedTutorials.Add(Tutorial->GetFName());
+		SaveProgress();
+	}
+}
+
+void UTDProgressSubsystem::ForgetTutorial(const UTDTutorialData* Tutorial)
+{
+	if (IsValid(Tutorial))
+	{
+		Progress->CompletedTutorials.Remove(Tutorial->GetFName());
+		SaveProgress();
+	}
 }
 
 FString UTDProgressSubsystem::DescribeProgress() const
@@ -176,7 +201,7 @@ void UTDProgressSubsystem::LoadProgress()
 		UE_LOG(LogTD, Warning, TEXT("Progress was saved by a newer game version (%d); reading what is known"),
 			Progress->Version);
 	}
-	// Migrations from older versions go here.
+	// Migrations from older versions go here. Version 2 only added CompletedTutorials (empty by default).
 	Progress->Version = UTDProgressSaveGame::CurrentVersion;
 }
 

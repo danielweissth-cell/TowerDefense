@@ -13,4 +13,12 @@ namespace TDGameplayTags
 
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Slowed, "Status.Slowed", "Moves slower for a while.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Status_Burning, "Status.Burning", "Takes fire damage over time.");
+
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
+		Tutorial_Event_TowerChosen, "Tutorial.Event.TowerChosen", "The player picked a tower in the build menu.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Tutorial_Event_TowerBuilt, "Tutorial.Event.TowerBuilt", "A tower was built.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Tutorial_Event_WaveStarted, "Tutorial.Event.WaveStarted", "A wave started.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(
+		Tutorial_Event_TowerSelected, "Tutorial.Event.TowerSelected", "The player tapped a built tower.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Tutorial_Event_TowerUpgraded, "Tutorial.Event.TowerUpgraded", "A tower was upgraded.");
 }

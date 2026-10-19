@@ -6,6 +6,7 @@
 #include "TDLevelData.generated.h"
 
 class UTDTowerData;
+class UTDTutorialData;
 class UWorld;
 
 /** Settings of one level. Assigned to a map in World Settings (ATDWorldSettings::LevelData). */
@@ -53,4 +54,8 @@ public:
 	/** Countdown between the end of a wave and the automatic start of the next one, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level", meta = (ClampMin = "0"))
 	float TimeBetweenWaves = 0.0f;
+
+	/** Hints shown the first time the level is played. Empty = no tutorial. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level")
+	TObjectPtr<UTDTutorialData> Tutorial;
 };

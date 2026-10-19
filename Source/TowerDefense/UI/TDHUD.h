@@ -77,6 +77,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UTDMatchResultWidget> MatchResultClass;
 
+	/** Tutorial hint on the Game layer; it hides itself when no tutorial runs. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> TutorialHintClass;
+
 	/** "+N" over a killed enemy. Not set = no floating gold. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UTDFloatingTextWidget> FloatingTextClass;

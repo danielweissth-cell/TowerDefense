@@ -74,6 +74,7 @@ void ATDHUD::BeginPlay()
 	}
 	Layout->AddToViewport();
 	PushWidget(ETDUILayer::Game, GameHUDClass);
+	PushWidget(ETDUILayer::Game, TutorialHintClass);
 	CreateDebugMenu();
 
 	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
