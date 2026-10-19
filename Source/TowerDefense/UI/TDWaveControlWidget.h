@@ -7,6 +7,7 @@
 class ATDGameState;
 class UButton;
 class UTextBlock;
+class UWidget;
 enum class ETDMatchResult : uint8;
 
 /** Countdown to the next wave and the button that calls it early (DECISIONS #60). Hidden while it cannot be used. */
@@ -36,6 +37,10 @@ private:
 	void Refresh();
 
 protected:
+	/** The countdown with its icon; hidden while no countdown runs. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UWidget> CountdownRow;
+
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> CountdownText;
 

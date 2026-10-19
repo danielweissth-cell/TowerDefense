@@ -72,7 +72,7 @@ void UTDWaveControlWidget::Refresh()
 	}
 
 	const int32 SecondsLeft = GameState->GetSecondsUntilNextWave();
-	CountdownText->SetVisibility(SecondsLeft > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	CountdownRow->SetVisibility(SecondsLeft > 0 ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
 	if (SecondsLeft > 0)
 	{
 		FFormatNamedArguments CountdownArguments;
