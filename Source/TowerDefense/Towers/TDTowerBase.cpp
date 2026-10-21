@@ -111,24 +111,28 @@ void ATDTowerBase::ApplyLevelLook()
 	BaseMesh->SetVisibility(false);
 
 	float Height = 0.0f;
-	for (UStaticMesh* Part : LevelLooks[LevelIndex].BodyParts)
+	for (const FTDTowerPart& Part : LevelLooks[LevelIndex].Parts)
 	{
-		if (!IsValid(Part))
+		if (!IsValid(Part.Mesh))
 		{
 			continue;
 		}
 
+		// Placed by its bounds: bottom on the stack, centered on the tower, wherever the model's pivot is.
+		const float Scale = BodyScale * Part.Scale;
+		const FBox Bounds = Part.Mesh->GetBoundingBox();
+		const FVector Center = Bounds.GetCenter();
+		const FVector Location(-Center.X * Scale, -Center.Y * Scale, Height - Bounds.Min.Z * Scale);
 		UStaticMeshComponent* Component = NewObject<UStaticMeshComponent>(this);
-		Component->SetStaticMesh(Part);
+		Component->SetStaticMesh(Part.Mesh);
 		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Component->SetupAttachment(Root);
-		Component->SetRelativeLocationAndRotation(FVector(0.0f, 0.0f, Height), FRotator::ZeroRotator);
-		Component->SetRelativeScale3D(FVector(BodyScale));
+		Component->SetRelativeLocationAndRotation(Location + Part.Offset, FRotator::ZeroRotator);
+		Component->SetRelativeScale3D(FVector(Scale));
 		Component->RegisterComponent();
 		BodyComponents.Add(Component);
 
-		const FBox Bounds = Part->GetBoundingBox();
-		Height += (Bounds.Max.Z - Bounds.Min.Z) * BodyScale;
+		Height += (Bounds.Max.Z - Bounds.Min.Z) * Scale;
 	}
 	TurretPivot->SetRelativeLocation(FVector(0.0f, 0.0f, Height));
 }
