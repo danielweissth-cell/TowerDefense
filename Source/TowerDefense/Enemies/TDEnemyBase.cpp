@@ -11,6 +11,7 @@
 #include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
 #include "Systems/TDSpawnSubsystem.h"
+#include "TimerManager.h"
 #include "TowerDefense.h"
 
 ATDEnemyBase::ATDEnemyBase()
@@ -42,12 +43,36 @@ ATDEnemyBase::ATDEnemyBase()
 	StatusTintColors.Add(TDGameplayTags::Status_Slowed, FLinearColor(0.2f, 0.5f, 1.0f));
 }
 
-void ATDEnemyBase::Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath)
+void ATDEnemyBase::Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath, float InStartDistance)
 {
 	ensureMsgf(!HasActorBegunPlay(), TEXT("Initialize must be called before BeginPlay"));
 
 	EnemyData = InEnemyData;
 	Path = InPath;
+	DistanceAlongPath = InStartDistance;
+}
+
+float ATDEnemyBase::GetTimeUntilNextRelease() const
+{
+	return GetWorldTimerManager().IsTimerActive(ReleaseTimerHandle)
+		? GetWorldTimerManager().GetTimerRemaining(ReleaseTimerHandle)
+		: -1.0f;
+}
+
+void ATDEnemyBase::ReleaseEnemies()
+{
+	const FTDEnemyStatsRow* Stats = EnemyData->FindStats();
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	if (!Stats || !SpawnSubsystem)
+	{
+		return;
+	}
+
+	for (int32 Index = 0; Index < Stats->SpawnCount; ++Index)
+	{
+		const float StartDistance = FMath::Max(DistanceAlongPath - ReleaseSpacing * (Index + 1), 0.0f);
+		SpawnSubsystem->SpawnEnemy(EnemyData->SpawnedEnemy, Path, StartDistance, this);
+	}
 }
 
 void ATDEnemyBase::BeginPlay()
@@ -79,6 +104,11 @@ void ATDEnemyBase::BeginPlay()
 	HealthComponent->InitializeHealth(Stats->MaxHealth);
 	HealthComponent->OnShieldChanged.AddDynamic(this, &ThisClass::HandleShieldChanged);
 	HealthComponent->InitializeShield(Stats->MaxShield, Stats->ShieldRegenDelay, Stats->ShieldRegenPerSecond);
+	if (IsValid(EnemyData->SpawnedEnemy) && Stats->SpawnInterval > 0.0f && Stats->SpawnCount > 0)
+	{
+		GetWorldTimerManager().SetTimer(
+			ReleaseTimerHandle, this, &ThisClass::ReleaseEnemies, Stats->SpawnInterval, true);
+	}
 
 	DistanceAlongPath = 0.0f;
 	UpdateLocationOnPath();
@@ -99,6 +129,7 @@ void ATDEnemyBase::Tick(float DeltaSeconds)
 	{
 		bHasReachedPathEnd = true;
 		SetActorTickEnabled(false);
+		GetWorldTimerManager().ClearTimer(ReleaseTimerHandle);
 		OnReachedPathEnd.Broadcast(this);
 	}
 }
@@ -149,6 +180,7 @@ void ATDEnemyBase::HandleShieldChanged(UTDHealthComponent* ChangedHealthComponen
 void ATDEnemyBase::HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow)
 {
 	SetActorTickEnabled(false);
+	GetWorldTimerManager().ClearTimer(ReleaseTimerHandle);
 	StatusEffectComponent->ClearEffects();
 	OnKilled.Broadcast(this, KillingBlow);
 }

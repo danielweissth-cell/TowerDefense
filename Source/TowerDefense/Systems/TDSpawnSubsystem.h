@@ -16,6 +16,7 @@ struct FTDDamageInfo;
 struct FTDProjectileParams;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyEvent, ATDEnemyBase* /*Enemy*/);
+DECLARE_MULTICAST_DELEGATE_TwoParams(FTDOnEnemyReleasedEvent, ATDEnemyBase* /*Enemy*/, ATDEnemyBase* /*Spawner*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(
 	FTDOnEnemyKilledEvent, ATDEnemyBase* /*Enemy*/, const FTDDamageInfo& /*KillingBlow*/);
 
@@ -29,8 +30,12 @@ class TOWERDEFENSE_API UTDSpawnSubsystem : public UWorldSubsystem
 	GENERATED_BODY()
 
 public:
-	/** Spawns an enemy at the start of the path. Returns nullptr on invalid data. */
-	ATDEnemyBase* SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path);
+	/**
+	 * Spawns an enemy on the path StartDistance cm from its start. Spawner is the enemy that released it (the
+	 * mothership), nullptr for wave enemies. Returns nullptr on invalid data.
+	 */
+	ATDEnemyBase* SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path, float StartDistance = 0.0f,
+		ATDEnemyBase* Spawner = nullptr);
 
 	/** Removes an enemy from the world. */
 	void DespawnEnemy(ATDEnemyBase* Enemy);
@@ -76,6 +81,9 @@ public:
 
 	/** Broadcast whenever an enemy leaves the level for any reason (killed, reached the castle, cheats). */
 	FTDOnEnemyEvent OnEnemyRemoved;
+
+	/** An enemy released another one (the mothership a drone): the new enemy belongs to the spawner's wave. */
+	FTDOnEnemyReleasedEvent OnEnemyReleased;
 
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;

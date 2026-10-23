@@ -30,4 +30,8 @@ public:
 	/** Row in DT_EnemyStats with speed, lives cost and other balance numbers. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy", meta = (RowType = "/Script/TowerDefense.TDEnemyStatsRow"))
 	FDataTableRowHandle StatsRow;
+
+	/** Enemy this one releases while alive (the mothership's drones); they go on along its route. Empty = none. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy")
+	TObjectPtr<UTDEnemyData> SpawnedEnemy;
 };

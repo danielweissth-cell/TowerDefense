@@ -97,7 +97,7 @@ public:
 	UFUNCTION(Exec)
 	void TDApplyStatus(const FString& StatusName);
 
-	/** Toggles health numbers (with shield and active statuses) above enemies. */
+	/** Toggles health numbers (with shield, active statuses and the next drone release) above enemies. */
 	UFUNCTION(Exec)
 	void TDShowEnemyHealth();
 

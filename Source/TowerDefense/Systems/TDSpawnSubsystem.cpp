@@ -12,7 +12,8 @@
 #include "Towers/TDProjectile.h"
 #include "Towers/TDTowerBase.h"
 
-ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path)
+ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path, float StartDistance,
+	ATDEnemyBase* Spawner)
 {
 	if (!IsValid(EnemyData) || !IsValid(Path))
 	{
@@ -26,7 +27,7 @@ ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Pa
 		return nullptr;
 	}
 
-	const FTransform SpawnTransform(Path->GetLocationAtDistance(0.0f));
+	const FTransform SpawnTransform(Path->GetLocationAtDistance(StartDistance));
 	ATDEnemyBase* Enemy = GetWorld()->SpawnActorDeferred<ATDEnemyBase>(EnemyData->EnemyClass, SpawnTransform, nullptr,
 		nullptr, ESpawnActorCollisionHandlingMethod::AlwaysSpawn);
 	if (!IsValid(Enemy))
@@ -34,11 +35,15 @@ ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Pa
 		return nullptr;
 	}
 
-	Enemy->Initialize(EnemyData, Path);
+	Enemy->Initialize(EnemyData, Path, StartDistance);
 	Enemy->OnReachedPathEnd.AddUObject(this, &ThisClass::HandleEnemyReachedPathEnd);
 	Enemy->OnKilled.AddUObject(this, &ThisClass::HandleEnemyKilled);
 	ActiveEnemies.Add(Enemy);
 	Enemy->FinishSpawning(SpawnTransform);
+	if (Spawner)
+	{
+		OnEnemyReleased.Broadcast(Enemy, Spawner);
+	}
 	return Enemy;
 }
 

@@ -26,6 +26,14 @@ struct TOWERDEFENSE_API FTDEnemyStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "0"))
 	int32 GoldReward = 0;
 
+	/** Spawner (SpawnedEnemy in the enemy data): seconds between releases of new enemies. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Spawner", meta = (ClampMin = "0"))
+	float SpawnInterval = 0.0f;
+
+	/** Spawner: enemies released each time. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Spawner", meta = (ClampMin = "0"))
+	int32 SpawnCount = 0;
+
 	/** Energy shield that takes damage before health (after resistances). 0 = no shield. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Shield", meta = (ClampMin = "0"))
 	float MaxShield = 0.0f;

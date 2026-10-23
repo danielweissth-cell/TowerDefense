@@ -61,6 +61,8 @@ private:
 
 	void HandleEnemyRemoved(ATDEnemyBase* Enemy);
 
+	void HandleEnemyReleased(ATDEnemyBase* Enemy, ATDEnemyBase* Spawner);
+
 	/** Finishes the wave if everything was spawned and no wave enemy is left. */
 	void CheckWaveCompleted();
 

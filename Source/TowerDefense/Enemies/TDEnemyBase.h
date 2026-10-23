@@ -37,7 +37,10 @@ public:
 	ATDEnemyBase();
 
 	/** Sets the enemy type and route. Must be called before BeginPlay. */
-	void Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath);
+	void Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath, float InStartDistance = 0.0f);
+
+	/** Seconds until this enemy releases its next enemies, or a negative value if it releases none. */
+	float GetTimeUntilNextRelease() const;
 
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -76,6 +79,9 @@ protected:
 private:
 	/** Places the actor on the route at the current distance. */
 	void UpdateLocationOnPath();
+
+	/** Releases SpawnedEnemy (enemy data) SpawnCount times along this enemy's route, just behind it. */
+	void ReleaseEnemies();
 
 	UFUNCTION()
 	void HandleShieldChanged(UTDHealthComponent* ChangedHealthComponent, float Shield, float MaxShield);
@@ -125,6 +131,10 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0", ClampMax = "1"))
 	float StatusOverlayOpacity = 0.45f;
+
+	/** Enemies this one releases appear this far behind it and behind one another, cm. Visual spread only. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0"))
+	float ReleaseSpacing = 60.0f;
 
 	/** Extra models attached to the main mesh (a rider). */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
@@ -178,6 +188,8 @@ private:
 	float MoveSpeed = 0.0f;
 
 	float DistanceAlongPath = 0.0f;
+
+	FTimerHandle ReleaseTimerHandle;
 
 	bool bHasReachedPathEnd = false;
 };

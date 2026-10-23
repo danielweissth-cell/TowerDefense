@@ -321,6 +321,10 @@ void UTDCheatManager::DrawEnemyHealth()
 		{
 			Text += FString::Printf(TEXT(" shield %.0f"), Health->GetShield());
 		}
+		if (Enemy->GetTimeUntilNextRelease() >= 0.0f)
+		{
+			Text += FString::Printf(TEXT(" release in %.1fs"), Enemy->GetTimeUntilNextRelease());
+		}
 		FGameplayTagContainer Statuses;
 		Enemy->GetStatusEffectComponent()->GetActiveEffectTags(Statuses);
 		for (const FGameplayTag& Status : Statuses)

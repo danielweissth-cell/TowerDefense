@@ -37,6 +37,7 @@ void UTDWaveSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	if (UTDSpawnSubsystem* SpawnSubsystem = InWorld.GetSubsystem<UTDSpawnSubsystem>())
 	{
 		SpawnSubsystem->OnEnemyRemoved.AddUObject(this, &ThisClass::HandleEnemyRemoved);
+		SpawnSubsystem->OnEnemyReleased.AddUObject(this, &ThisClass::HandleEnemyReleased);
 	}
 }
 
@@ -148,6 +149,15 @@ void UTDWaveSubsystem::SpawnFromGroup(int32 GroupIndex)
 		UE_LOG(LogTD, Error, TEXT("Wave %d group %d: could not spawn an enemy (data or path '%s' missing)"),
 			CurrentWaveIndex + 1, GroupIndex + 1, *Group.PathId.ToString());
 		CheckWaveCompleted();
+	}
+}
+
+void UTDWaveSubsystem::HandleEnemyReleased(ATDEnemyBase* Enemy, ATDEnemyBase* Spawner)
+{
+	// Drones of a wave enemy keep the wave going until they are gone too.
+	if (AliveWaveEnemies.Contains(Spawner))
+	{
+		AliveWaveEnemies.Add(Enemy);
 	}
 }
 
