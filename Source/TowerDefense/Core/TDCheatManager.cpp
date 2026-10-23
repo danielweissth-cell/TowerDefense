@@ -26,6 +26,7 @@
 #include "Systems/TDTutorialSubsystem.h"
 #include "Systems/TDWaveSubsystem.h"
 #include "TimerManager.h"
+#include "Towers/TDBeamTower.h"
 #include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
 
@@ -355,6 +356,12 @@ void UTDCheatManager::DrawTowerRanges()
 			DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight),
 				FString::Printf(TEXT("+%.0f%%"), Bonus * 100.0f), Tower, FColor::Yellow,
 				DebugRefreshInterval);
+		}
+
+		if (const ATDBeamTower* BeamTower = Cast<ATDBeamTower>(Tower); BeamTower && BeamTower->GetBeamMultiplier() > 1.0f)
+		{
+			DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight),
+				FString::Printf(TEXT("x%.1f"), BeamTower->GetBeamMultiplier()), Tower, FColor::Orange, DebugRefreshInterval);
 		}
 
 		if (const ATDEnemyBase* Target = Tower->GetCurrentTarget())

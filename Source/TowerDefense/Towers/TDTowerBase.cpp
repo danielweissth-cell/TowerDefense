@@ -2,6 +2,7 @@
 
 #include "Combat/TDDamageInfo.h"
 #include "Combat/TDHealthComponent.h"
+#include "Combat/TDStatusEffectComponent.h"
 #include "Core/TDWorldSettings.h"
 #include "Components/StaticMeshComponent.h"
 #include "Data/TDLevelData.h"
@@ -339,8 +340,13 @@ bool ATDTowerBase::CanAttack(const ATDEnemyBase* Enemy) const
 
 void ATDTowerBase::SetCurrentTarget(ATDEnemyBase* NewTarget)
 {
+	const bool bChanged = CurrentTarget.Get() != NewTarget;
 	CurrentTarget = NewTarget;
 	SetActorTickEnabled(NewTarget != nullptr);
+	if (bChanged)
+	{
+		HandleTargetChanged(NewTarget);
+	}
 }
 
 bool ATDTowerBase::IsAimedAt(const ATDEnemyBase* Target) const
@@ -358,11 +364,7 @@ void ATDTowerBase::Fire(ATDEnemyBase* Target)
 		return;
 	}
 
-	FTDDamageInfo DamageInfo;
-	DamageInfo.Amount = Damage * (1.0f + GetReceivedDamageBonus());
-	DamageInfo.DamageType = TowerData->DamageType;
-	DamageInfo.DamageCauser = this;
-
+	const FTDDamageInfo DamageInfo = MakeDamageInfo();
 	FTDProjectileParams Params;
 	Params.Speed = ProjectileSpeed;
 	Params.SplashRadius = SplashRadius;
@@ -375,5 +377,33 @@ void ATDTowerBase::Fire(ATDEnemyBase* Target)
 	{
 		AudioSubsystem->PlaySound(FireSound);
 	}
+	StartFireCooldown();
+}
+
+FTDDamageInfo ATDTowerBase::MakeDamageInfo()
+{
+	FTDDamageInfo DamageInfo;
+	DamageInfo.Amount = Damage * (1.0f + GetReceivedDamageBonus());
+	DamageInfo.DamageType = TowerData->DamageType;
+	DamageInfo.DamageCauser = this;
+	return DamageInfo;
+}
+
+void ATDTowerBase::HitEnemy(ATDEnemyBase* Enemy, const FTDDamageInfo& DamageInfo) const
+{
+	Enemy->GetHealthComponent()->ApplyDamage(DamageInfo);
+	if (Enemy->GetHealthComponent()->IsDead())
+	{
+		return;
+	}
+
+	for (const FTDStatusEffectSpec& Effect : OnHitEffects)
+	{
+		Enemy->GetStatusEffectComponent()->ApplyEffect(Effect, DamageInfo.DamageCauser.Get());
+	}
+}
+
+void ATDTowerBase::StartFireCooldown()
+{
 	NextFireTime = GetWorld()->GetTimeSeconds() + FireInterval;
 }

@@ -46,6 +46,14 @@ struct TOWERDEFENSE_API FTDTowerStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower", meta = (ClampMin = "0"))
 	float AuraRangeBonus = 0.0f;
 
+	/** Beam tower: each hit on the same target multiplies Damage by this much more (0.05 = +5% per hit). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower|Beam", meta = (ClampMin = "0"))
+	float BeamRampPerHit = 0.0f;
+
+	/** Beam tower: the damage multiplier stops growing here (3 = triple damage). A new target starts again at 1. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower|Beam", meta = (ClampMin = "1"))
+	float BeamMaxMultiplier = 1.0f;
+
 	/** Status effects every hit applies (slow, burning). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower")
 	TArray<FTDStatusEffectSpec> OnHitEffects;

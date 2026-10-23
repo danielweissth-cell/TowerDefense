@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Combat/TDDamageInfo.h"
 #include "Combat/TDStatusEffectSpec.h"
 #include "Towers/TDTargetingMode.h"
 #include "Towers/TDTowerLevelLook.h"
@@ -98,6 +99,21 @@ public:
 protected:
 	virtual void BeginPlay() override;
 
+	/** Attacks the aimed target. The default shoots a projectile; other towers hit directly. */
+	virtual void Fire(ATDEnemyBase* Target);
+
+	/** Called when the tower switches to another target or loses it (NewTarget = nullptr). */
+	virtual void HandleTargetChanged(ATDEnemyBase* NewTarget) {}
+
+	/** Damage of one hit with the bonus of a support tower nearby. */
+	FTDDamageInfo MakeDamageInfo();
+
+	/** Damages an enemy directly (no projectile) and applies the on-hit status effects. */
+	void HitEnemy(ATDEnemyBase* Enemy, const FTDDamageInfo& DamageInfo) const;
+
+	/** The next shot waits FireInterval from now. */
+	void StartFireCooldown();
+
 	/** Visual reaction to an upgrade (model, effect, sound). LevelIndex 0 = first level. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "TD|Tower")
 	void OnLevelChanged(int32 NewLevelIndex);
@@ -123,8 +139,6 @@ private:
 
 	/** True when the turret points at the target within FireAngleTolerance. */
 	bool IsAimedAt(const ATDEnemyBase* Target) const;
-
-	void Fire(ATDEnemyBase* Target);
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")

@@ -101,7 +101,7 @@ public:
 	UFUNCTION(Exec)
 	void TDShowEnemyHealth();
 
-	/** Toggles tower range circles and lines to their current targets. */
+	/** Toggles tower range circles, lines to their current targets and the damage multiplier of beam towers. */
 	UFUNCTION(Exec)
 	void TDShowTowerRanges();
 
