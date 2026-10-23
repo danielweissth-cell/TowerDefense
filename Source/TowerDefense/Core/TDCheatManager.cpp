@@ -27,6 +27,7 @@
 #include "Systems/TDWaveSubsystem.h"
 #include "TimerManager.h"
 #include "Towers/TDBeamTower.h"
+#include "Towers/TDRailgunTower.h"
 #include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
 
@@ -362,6 +363,12 @@ void UTDCheatManager::DrawTowerRanges()
 		{
 			DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight),
 				FString::Printf(TEXT("x%.1f"), BeamTower->GetBeamMultiplier()), Tower, FColor::Orange, DebugRefreshInterval);
+		}
+
+		if (const ATDRailgunTower* Railgun = Cast<ATDRailgunTower>(Tower); Railgun && Railgun->GetLastHitCount() > 0)
+		{
+			DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight),
+				FString::Printf(TEXT("hit %d"), Railgun->GetLastHitCount()), Tower, FColor::Orange, DebugRefreshInterval);
 		}
 
 		if (const ATDEnemyBase* Target = Tower->GetCurrentTarget())

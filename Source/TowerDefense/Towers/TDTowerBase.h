@@ -114,6 +114,9 @@ protected:
 	/** The next shot waits FireInterval from now. */
 	void StartFireCooldown();
 
+	/** Alive and of a kind this tower can hit. */
+	bool CanAttack(const ATDEnemyBase* Enemy) const;
+
 	/** Visual reaction to an upgrade (model, effect, sound). LevelIndex 0 = first level. */
 	UFUNCTION(BlueprintImplementableEvent, Category = "TD|Tower")
 	void OnLevelChanged(int32 NewLevelIndex);
@@ -132,8 +135,6 @@ private:
 	void UpdateTarget();
 
 	ATDEnemyBase* FindBestTarget() const;
-
-	bool CanAttack(const ATDEnemyBase* Enemy) const;
 
 	void SetCurrentTarget(ATDEnemyBase* NewTarget);
 
