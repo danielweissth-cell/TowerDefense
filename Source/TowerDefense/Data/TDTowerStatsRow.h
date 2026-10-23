@@ -54,6 +54,18 @@ struct TOWERDEFENSE_API FTDTowerStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower|Beam", meta = (ClampMin = "1"))
 	float BeamMaxMultiplier = 1.0f;
 
+	/** Chain tower: after the target, the lightning jumps to this many more enemies, one after another. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower|Chain", meta = (ClampMin = "0"))
+	int32 ChainJumps = 0;
+
+	/** Chain tower: the next enemy must be this close to the previous one, cm. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower|Chain", meta = (ClampMin = "0"))
+	float ChainRange = 0.0f;
+
+	/** Chain tower: each jump multiplies the damage by this (0.7 = 30% weaker every jump). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower|Chain", meta = (ClampMin = "0", ClampMax = "1"))
+	float ChainFalloff = 1.0f;
+
 	/** Status effects every hit applies (slow, burning). */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Tower")
 	TArray<FTDStatusEffectSpec> OnHitEffects;
