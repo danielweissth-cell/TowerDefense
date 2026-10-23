@@ -26,6 +26,18 @@ struct TOWERDEFENSE_API FTDEnemyStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "0"))
 	int32 GoldReward = 0;
 
+	/** Energy shield that takes damage before health (after resistances). 0 = no shield. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Shield", meta = (ClampMin = "0"))
+	float MaxShield = 0.0f;
+
+	/** Seconds without any damage before the shield starts to recover. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Shield", meta = (ClampMin = "0"))
+	float ShieldRegenDelay = 0.0f;
+
+	/** Shield points recovered per second once it recovers. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Shield", meta = (ClampMin = "0"))
+	float ShieldRegenPerSecond = 0.0f;
+
 	/**
 	 * Fraction of damage the enemy ignores, per Damage.* type: Damage.Physical 0.5 halves arrows and bolts (armor).
 	 * Types not listed deal full damage.

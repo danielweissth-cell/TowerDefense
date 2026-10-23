@@ -317,6 +317,10 @@ void UTDCheatManager::DrawEnemyHealth()
 
 		const UTDHealthComponent* Health = Enemy->GetHealthComponent();
 		FString Text = FString::Printf(TEXT("%.0f/%.0f"), Health->GetHealth(), Health->GetMaxHealth());
+		if (Health->GetMaxShield() > 0.0f)
+		{
+			Text += FString::Printf(TEXT(" shield %.0f"), Health->GetShield());
+		}
 		FGameplayTagContainer Statuses;
 		Enemy->GetStatusEffectComponent()->GetActiveEffectTags(Statuses);
 		for (const FGameplayTag& Status : Statuses)

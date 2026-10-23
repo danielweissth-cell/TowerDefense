@@ -78,6 +78,9 @@ private:
 	void UpdateLocationOnPath();
 
 	UFUNCTION()
+	void HandleShieldChanged(UTDHealthComponent* ChangedHealthComponent, float Shield, float MaxShield);
+
+	UFUNCTION()
 	void HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow);
 
 	/** Overlays the models with the color of the first active status that has one in StatusTintColors. */
@@ -101,6 +104,10 @@ protected:
 	/** Visual only. Offset it in the Blueprint so the model stands on the road. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
 	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	/** Shown while the enemy has shield points left (DT_EnemyStats MaxShield). Set its model in the Blueprint. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
+	TObjectPtr<UStaticMeshComponent> ShieldMesh;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
 	TObjectPtr<UTDHealthComponent> HealthComponent;

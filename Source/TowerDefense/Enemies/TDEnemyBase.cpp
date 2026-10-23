@@ -27,6 +27,13 @@ ATDEnemyBase::ATDEnemyBase()
 	Mesh->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
 	Mesh->SetGenerateOverlapEvents(false);
 
+	ShieldMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("ShieldMesh"));
+	ShieldMesh->SetupAttachment(Root);
+	ShieldMesh->SetCollisionProfileName(UCollisionProfile::NoCollision_ProfileName);
+	ShieldMesh->SetGenerateOverlapEvents(false);
+	ShieldMesh->SetCastShadow(false);
+	ShieldMesh->SetVisibility(false);
+
 	HealthComponent = CreateDefaultSubobject<UTDHealthComponent>(TEXT("HealthComponent"));
 	StatusEffectComponent = CreateDefaultSubobject<UTDStatusEffectComponent>(TEXT("StatusEffectComponent"));
 
@@ -70,6 +77,8 @@ void ATDEnemyBase::BeginPlay()
 	CreateExtraParts();
 	HealthComponent->SetDamageResistances(Stats->DamageResistances);
 	HealthComponent->InitializeHealth(Stats->MaxHealth);
+	HealthComponent->OnShieldChanged.AddDynamic(this, &ThisClass::HandleShieldChanged);
+	HealthComponent->InitializeShield(Stats->MaxShield, Stats->ShieldRegenDelay, Stats->ShieldRegenPerSecond);
 
 	DistanceAlongPath = 0.0f;
 	UpdateLocationOnPath();
@@ -130,6 +139,11 @@ void ATDEnemyBase::UpdateLocationOnPath()
 	// Only yaw: enemies stay upright on slopes.
 	const FRotator PathRotation = Path->GetRotationAtDistance(DistanceAlongPath);
 	SetActorLocationAndRotation(Path->GetLocationAtDistance(DistanceAlongPath), FRotator(0.0f, PathRotation.Yaw, 0.0f));
+}
+
+void ATDEnemyBase::HandleShieldChanged(UTDHealthComponent* ChangedHealthComponent, float Shield, float MaxShield)
+{
+	ShieldMesh->SetVisibility(Shield > 0.0f);
 }
 
 void ATDEnemyBase::HandleDied(UTDHealthComponent* DeadHealthComponent, const FTDDamageInfo& KillingBlow)
