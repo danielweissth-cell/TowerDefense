@@ -101,7 +101,7 @@ public:
 	UFUNCTION(Exec)
 	void TDShowEnemyHealth();
 
-	/** Toggles tower range circles, lines to targets, the beam damage multiplier and enemies hit by railgun and tesla. */
+	/** Toggles tower range circles, lines to targets, the beam multiplier and enemies hit by railgun, tesla and fields. */
 	UFUNCTION(Exec)
 	void TDShowTowerRanges();
 

@@ -96,7 +96,7 @@ void UTDTowerPanelWidget::Refresh()
 	BonusText->SetVisibility(BonusLines.IsEmpty() ? ESlateVisibility::Collapsed : ESlateVisibility::HitTestInvisible);
 	BonusText->SetText(FText::Join(FText::AsCultureInvariant(TEXT("\n")), BonusLines));
 
-	TargetingButton->SetVisibility(Tower->CanShoot() ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
+	TargetingButton->SetVisibility(Tower->HasTargetingModes() ? ESlateVisibility::Visible : ESlateVisibility::Collapsed);
 	FFormatNamedArguments TargetingArguments;
 	TargetingArguments.Add(TEXT("Mode"), TargetingModeNames.FindRef(Tower->GetTargetingMode()));
 	TargetingLabel->SetText(FText::Format(TargetingFormat, TargetingArguments));

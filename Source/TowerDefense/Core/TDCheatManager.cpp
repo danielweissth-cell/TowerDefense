@@ -28,6 +28,7 @@
 #include "TimerManager.h"
 #include "Towers/TDBeamTower.h"
 #include "Towers/TDChainTower.h"
+#include "Towers/TDFieldTower.h"
 #include "Towers/TDRailgunTower.h"
 #include "Towers/TDTowerBase.h"
 #include "TowerDefense.h"
@@ -376,6 +377,12 @@ void UTDCheatManager::DrawTowerRanges()
 		{
 			DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight),
 				FString::Printf(TEXT("chain %d"), Chain->GetLastHitCount()), Tower, FColor::Orange, DebugRefreshInterval);
+		}
+
+		if (const ATDFieldTower* Field = Cast<ATDFieldTower>(Tower); Field && Field->GetLastHitCount() > 0)
+		{
+			DrawDebugString(GetWorld(), FVector(0.0f, 0.0f, TDCheatManager::HealthTextHeight),
+				FString::Printf(TEXT("field %d"), Field->GetLastHitCount()), Tower, FColor::Orange, DebugRefreshInterval);
 		}
 
 		if (const ATDEnemyBase* Target = Tower->GetCurrentTarget())

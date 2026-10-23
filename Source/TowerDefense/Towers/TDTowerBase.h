@@ -61,6 +61,9 @@ public:
 	/** False for support towers (no targetable enemy tags), which never shoot. */
 	bool CanShoot() const;
 
+	/** True if the player can switch the targeting mode (towers that pick one target). */
+	virtual bool HasTargetingModes() const { return CanShoot(); }
+
 	/** Damage bonus this tower gives to towers around it (0 = no damage aura). */
 	float GetAuraDamageBonus() const { return AuraDamageBonus; }
 
