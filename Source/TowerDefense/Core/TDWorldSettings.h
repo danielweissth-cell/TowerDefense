@@ -19,6 +19,8 @@ public:
 
 	const FIntPoint& GetGridSize() const { return GridSize; }
 
+	const TArray<FIntPoint>& GetWaterCells() const { return WaterCells; }
+
 protected:
 	/** Starting lives and other settings of the level on this map. */
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "TD|Level")
@@ -31,4 +33,8 @@ protected:
 	/** Number of cells along X and Y. Cell size is in Project Settings -> TD. */
 	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid", meta = (ClampMin = "0"))
 	FIntPoint GridSize = FIntPoint::ZeroValue;
+
+	/** Cells of the sea inside the grid: buildable, a tower there stands on an island. Filled by the level builder. */
+	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid")
+	TArray<FIntPoint> WaterCells;
 };

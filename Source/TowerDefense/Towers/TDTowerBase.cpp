@@ -2,13 +2,16 @@
 
 #include "Combat/TDDamageInfo.h"
 #include "Combat/TDHealthComponent.h"
+#include "Core/TDWorldSettings.h"
 #include "Components/StaticMeshComponent.h"
+#include "Data/TDLevelData.h"
 #include "Data/TDTowerData.h"
 #include "Data/TDTowerStatsRow.h"
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Systems/TDAudioSubsystem.h"
+#include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TimerManager.h"
 #include "TowerDefense.h"
@@ -24,6 +27,11 @@ ATDTowerBase::ATDTowerBase()
 
 	BaseMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("BaseMesh"));
 	BaseMesh->SetupAttachment(Root);
+
+	FoundationMesh = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("FoundationMesh"));
+	FoundationMesh->SetupAttachment(Root);
+	FoundationMesh->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	FoundationMesh->SetVisibility(false);
 
 	TurretPivot = CreateDefaultSubobject<USceneComponent>(TEXT("TurretPivot"));
 	TurretPivot->SetupAttachment(Root);
@@ -63,6 +71,7 @@ void ATDTowerBase::BeginPlay()
 	}
 
 	ApplyLevelLook();
+	UpdateFoundation();
 
 	// The preview needs stats too (the build range indicator shows its Range), but it never shoots.
 	if (!ApplyLevelStats() || bIsPreview || !CanShoot())
@@ -135,6 +144,32 @@ void ATDTowerBase::ApplyLevelLook()
 		Height += (Bounds.Max.Z - Bounds.Min.Z) * Scale;
 	}
 	TurretPivot->SetRelativeLocation(FVector(0.0f, 0.0f, Height));
+}
+
+void ATDTowerBase::UpdateFoundation()
+{
+	const UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
+	const ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(GetWorld()->GetWorldSettings());
+	const UTDLevelData* LevelData = WorldSettings ? WorldSettings->GetLevelData() : nullptr;
+	FIntPoint Cell;
+	const bool bOnWater = Grid && Grid->WorldToCell(GetActorLocation(), Cell) && Grid->IsWater(Cell);
+	UStaticMesh* const Mesh = IsValid(LevelData) ? LevelData->WaterFoundation.Mesh.Get() : nullptr;
+	if (!bOnWater || !IsValid(Mesh))
+	{
+		ensureMsgf(!bOnWater, TEXT("%s stands on water, but the level has no WaterFoundation mesh"), *GetName());
+		FoundationMesh->SetVisibility(false);
+		return;
+	}
+
+	// Centered under the tower with its top at the tower's foot, wherever the model's pivot is.
+	const FTDTowerPart& Foundation = LevelData->WaterFoundation;
+	const FBox Bounds = Mesh->GetBoundingBox();
+	const FVector Center = Bounds.GetCenter();
+	FoundationMesh->SetStaticMesh(Mesh);
+	FoundationMesh->SetRelativeLocation(
+		FVector(-Center.X, -Center.Y, -Bounds.Max.Z) * Foundation.Scale + Foundation.Offset);
+	FoundationMesh->SetRelativeScale3D(FVector(Foundation.Scale));
+	FoundationMesh->SetVisibility(true);
 }
 
 bool ATDTowerBase::ApplyLevelStats()

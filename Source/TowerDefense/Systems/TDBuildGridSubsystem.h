@@ -15,6 +15,9 @@ struct FTDGridCell
 	/** Road, obstacle or castle: nothing can ever be built here. */
 	bool bIsBlocked = false;
 
+	/** Sea: buildable, but a tower here gets an island under it. */
+	bool bIsWater = false;
+
 	/** Tower standing on the cell, if any. */
 	UPROPERTY()
 	TWeakObjectPtr<AActor> Occupant;
@@ -46,6 +49,8 @@ public:
 
 	bool IsBlocked(const FIntPoint& Cell) const;
 
+	bool IsWater(const FIntPoint& Cell) const;
+
 	AActor* GetOccupant(const FIntPoint& Cell) const;
 
 	/** Puts an actor (tower) on a free cell, or clears the cell with nullptr. */
@@ -70,6 +75,8 @@ private:
 	void BlockRoadCells();
 
 	void BlockObstacleCells();
+
+	void MarkWaterCells(const TArray<FIntPoint>& WaterCells);
 
 	FVector GridOrigin = FVector::ZeroVector;
 

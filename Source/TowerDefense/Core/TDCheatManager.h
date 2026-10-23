@@ -105,7 +105,7 @@ public:
 	UFUNCTION(Exec)
 	void TDShowTowerRanges();
 
-	/** Toggles the build grid: green free, red blocked, blue occupied. */
+	/** Toggles the build grid: green free, cyan free water, red blocked, blue occupied. */
 	UFUNCTION(Exec)
 	void TDShowGrid();
 

@@ -476,6 +476,7 @@ void UTDCheatManager::DrawGrid()
 			const FIntPoint Cell(X, Y);
 			const FColor Color = Grid->IsBlocked(Cell) ? FColor::Red
 				: Grid->GetOccupant(Cell)              ? FColor::Blue
+				: Grid->IsWater(Cell)                  ? FColor::Cyan
 													   : FColor::Green;
 			DrawDebugBox(GetWorld(), Grid->GetCellCenter(Cell) + Lift, Extent, Color, false, DebugRefreshInterval);
 		}

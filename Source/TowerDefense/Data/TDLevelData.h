@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Data/TDWaveTypes.h"
+#include "Towers/TDTowerPart.h"
 #include "Engine/DataAsset.h"
 #include "TDLevelData.generated.h"
 
@@ -54,6 +55,13 @@ public:
 	/** Countdown between the end of a wave and the automatic start of the next one, seconds. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level", meta = (ClampMin = "0"))
 	float TimeBetweenWaves = 0.0f;
+
+	/**
+	 * Island under a tower built on a water cell (ATDWorldSettings::WaterCells). Visual only. Its top is at the ground
+	 * height; Scale is absolute here (not multiplied by the tower's BodyScale), so every island has the same size.
+	 */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level")
+	FTDTowerPart WaterFoundation;
 
 	/** Hints shown the first time the level is played. Empty = no tutorial. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Level")

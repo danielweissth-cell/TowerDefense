@@ -42,6 +42,7 @@ void UTDBuildGridSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 
 	BlockRoadCells();
 	BlockObstacleCells();
+	MarkWaterCells(WorldSettings->GetWaterCells());
 }
 
 bool UTDBuildGridSubsystem::IsValidCell(const FIntPoint& Cell) const
@@ -74,6 +75,11 @@ bool UTDBuildGridSubsystem::CanBuildAt(const FIntPoint& Cell) const
 bool UTDBuildGridSubsystem::IsBlocked(const FIntPoint& Cell) const
 {
 	return IsValidCell(Cell) && Cells[ToIndex(Cell)].bIsBlocked;
+}
+
+bool UTDBuildGridSubsystem::IsWater(const FIntPoint& Cell) const
+{
+	return IsValidCell(Cell) && Cells[ToIndex(Cell)].bIsWater;
 }
 
 AActor* UTDBuildGridSubsystem::GetOccupant(const FIntPoint& Cell) const
@@ -181,6 +187,17 @@ void UTDBuildGridSubsystem::BlockObstacleCells()
 			{
 				GridCell.bIsBlocked = true;
 			}
+		}
+	}
+}
+
+void UTDBuildGridSubsystem::MarkWaterCells(const TArray<FIntPoint>& WaterCells)
+{
+	for (const FIntPoint& Cell : WaterCells)
+	{
+		if (ensureMsgf(IsValidCell(Cell), TEXT("Water cell %s is outside the grid"), *Cell.ToString()))
+		{
+			Cells[ToIndex(Cell)].bIsWater = true;
 		}
 	}
 }

@@ -92,6 +92,9 @@ public:
 
 	void AddInvestedGold(int32 Gold) { InvestedGold += Gold; }
 
+	/** Shows the level's island under the tower if it stands on a water cell. Call after moving the tower. */
+	void UpdateFoundation();
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -129,6 +132,10 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
 	TObjectPtr<UStaticMeshComponent> BaseMesh;
+
+	/** Island under a tower on water (UTDLevelData::WaterFoundation); hidden on land. */
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")
+	TObjectPtr<UStaticMeshComponent> FoundationMesh;
 
 	/** Rotates around Z toward the target. Its X axis is the aiming direction. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Tower")

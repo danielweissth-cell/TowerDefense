@@ -224,6 +224,7 @@ void ATDPlayerController::SetPreviewCell(const FIntPoint& Cell)
 	if (IsValid(PreviewTower))
 	{
 		PreviewTower->SetActorLocation(Location);
+		PreviewTower->UpdateFoundation();
 	}
 	else
 	{
