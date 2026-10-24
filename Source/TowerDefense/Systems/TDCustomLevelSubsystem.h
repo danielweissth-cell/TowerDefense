@@ -49,6 +49,15 @@ public:
 	/** Opens the custom level map with the level of a slot. Returns false for an unused slot or no map in the settings. */
 	bool PlayLevel(int32 Slot);
 
+	/** Opens the level of a slot in the level editor (the custom level map with the editor game mode). */
+	bool EditLevel(int32 Slot);
+
+	/** True while the custom level map is open in the level editor rather than for play. */
+	bool IsEditing() const { return bIsEditing; }
+
+	/** Slot the custom level map shows, INDEX_NONE before any. */
+	int32 GetPlayingSlot() const { return PlayingSlot; }
+
 	/** Era of the level data built for the custom level being played, nullptr for any other level. */
 	UTDEraData* FindEraOfRuntimeLevel(const UTDLevelData* LevelData) const;
 
@@ -84,6 +93,8 @@ private:
 
 	/** Slot the custom level map is built from. */
 	int32 PlayingSlot = INDEX_NONE;
+
+	bool bIsEditing = false;
 
 	FDelegateHandle PostWorldInitializationHandle;
 	FDelegateHandle WorldInitializedActorsHandle;

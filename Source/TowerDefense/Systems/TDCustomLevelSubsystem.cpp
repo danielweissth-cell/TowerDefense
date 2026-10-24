@@ -48,7 +48,24 @@ bool UTDCustomLevelSubsystem::PlayLevel(int32 Slot)
 	}
 
 	PlayingSlot = Slot;
+	bIsEditing = false;
 	UGameplayStatics::OpenLevelBySoftObjectPtr(this, Map);
+	return true;
+}
+
+bool UTDCustomLevelSubsystem::EditLevel(int32 Slot)
+{
+	const UTDProjectSettings* Settings = GetDefault<UTDProjectSettings>();
+	if (!IsSlotUsed(Slot) || Settings->CustomLevelMap.IsNull() || Settings->CustomLevelEditorGameMode.IsNull())
+	{
+		UE_LOG(LogTD, Error, TEXT("EditLevel: slot %d is empty or the custom level map / editor game mode is not set"), Slot);
+		return false;
+	}
+
+	PlayingSlot = Slot;
+	bIsEditing = true;
+	const FString Options = FString::Printf(TEXT("game=%s"), *Settings->CustomLevelEditorGameMode.ToString());
+	UGameplayStatics::OpenLevelBySoftObjectPtr(this, Settings->CustomLevelMap, true, Options);
 	return true;
 }
 
@@ -79,15 +96,18 @@ void UTDCustomLevelSubsystem::HandlePostWorldInitialization(UWorld* World, const
 		UE_LOG(LogTD, Error, TEXT("Custom level map opened without a playable slot (%d)"), PlayingSlot);
 		return;
 	}
-	Cast<ATDWorldSettings>(World->GetWorldSettings())->SetRuntimeLevelData(RuntimeLevelData);
+	ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(World->GetWorldSettings());
+	WorldSettings->SetRuntimeLevelData(RuntimeLevelData);
+	WorldSettings->SetRuntimeGrid(FTDCustomLevelBuilder::GetGridOrigin(*Level), Level->GridSize);
 }
 
 void UTDCustomLevelSubsystem::HandleWorldInitializedActors(const FActorsInitializedParams& Params)
 {
 	const FTDCustomLevel* Level = GetLevel(PlayingSlot);
-	if (IsCustomLevelWorld(Params.World) && RuntimeLevelData && Level)
+	// In the editor the level editor subsystem builds the map, and rebuilds it after every change.
+	if (IsCustomLevelWorld(Params.World) && RuntimeLevelData && Level && !bIsEditing)
 	{
-		FTDCustomLevelBuilder::BuildWorld(Params.World, *Level);
+		FTDCustomLevelBuilder::BuildWorld(Params.World, *Level, true);
 	}
 }
 
@@ -182,8 +202,8 @@ FString UTDCustomLevelSubsystem::DescribeSlots() const
 		{
 			RoadCells += Road.Cells.Num();
 		}
-		Text += FString::Printf(TEXT("%d: '%s' %s, roads %d (%d cells), HQ %s, props %d, waves %d, gold %d, lives %d\n"),
-			Slot, *Level.Name.ToString(), *GetNameSafe(Level.Era), Level.Roads.Num(), RoadCells,
+		Text += FString::Printf(TEXT("%d: '%s' %s %dx%d, roads %d (%d cells), HQ %s, props %d, waves %d, gold %d, lives %d\n"),
+			Slot, *Level.Name.ToString(), *GetNameSafe(Level.Era), Level.GridSize.X, Level.GridSize.Y, Level.Roads.Num(), RoadCells,
 			*Level.HeadquartersCell.ToString(), Level.Props.Num(), Level.Waves.Num(), Level.StartingGold,
 			Level.StartingLives);
 	}
@@ -207,6 +227,7 @@ void UTDCustomLevelSubsystem::LoadLevels()
 		UE_LOG(LogTD, Warning, TEXT("Custom levels were saved by a newer game version (%d); reading what is known"),
 			SaveGame->Version);
 	}
+	// Version 2 added GridSize; older levels keep its default, the size the campaign maps have.
 	SaveGame->Version = UTDCustomLevelsSaveGame::CurrentVersion;
 
 	// The slot count may have changed in the settings: never drop a saved level, only add empty slots.

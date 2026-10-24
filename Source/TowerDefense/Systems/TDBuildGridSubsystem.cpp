@@ -35,14 +35,27 @@ void UTDBuildGridSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 		return;
 	}
 
+	Reinitialize();
+}
+
+void UTDBuildGridSubsystem::Reinitialize()
+{
+	const ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(GetWorld()->GetWorldSettings());
+	if (!WorldSettings)
+	{
+		return;
+	}
+
 	GridOrigin = WorldSettings->GetGridOrigin();
 	GridSize = WorldSettings->GetGridSize();
 	CellSize = GetDefault<UTDProjectSettings>()->GridCellSize;
+	Cells.Reset();
 	Cells.SetNum(GridSize.X * GridSize.Y);
 
 	BlockRoadCells();
 	BlockObstacleCells();
 	MarkWaterCells(WorldSettings->GetWaterCells());
+	OnCellChanged.Broadcast(FIntPoint::NoneValue);
 }
 
 bool UTDBuildGridSubsystem::IsValidCell(const FIntPoint& Cell) const

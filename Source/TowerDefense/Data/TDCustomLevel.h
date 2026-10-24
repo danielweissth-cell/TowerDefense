@@ -48,6 +48,10 @@ struct TOWERDEFENSE_API FTDCustomLevel
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
 	FText Name;
 
+	/** Board size in cells: X toward the headquarters end, Y across (one of the sizes in Project Settings > TD). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
+	FIntPoint GridSize = FIntPoint(20, 12);
+
 	/** Look of the ground and decorations, the towers and the enemies the level uses. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
 	TObjectPtr<UTDEraData> Era;

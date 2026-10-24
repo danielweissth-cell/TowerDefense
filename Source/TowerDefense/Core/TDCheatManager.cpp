@@ -22,6 +22,7 @@
 #include "Sound/SoundBase.h"
 #include "Systems/TDAudioSubsystem.h"
 #include "Systems/TDBuildGridSubsystem.h"
+#include "Systems/TDCustomLevelRules.h"
 #include "Systems/TDCustomLevelSubsystem.h"
 #include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
@@ -235,6 +236,30 @@ void UTDCheatManager::TDCustomCreateTest(int32 Slot, int32 EraIndex)
 	Level.Name = FText::AsCultureInvariant(FString::Printf(TEXT("Test %d"), Slot + 1));
 	Level.Waves = Level.Era->Levels[0]->Waves;
 	CustomLevels->SaveLevel(Slot, Level);
+	TDCustomShow();
+}
+
+void UTDCheatManager::TDCustomEdit(int32 Slot)
+{
+	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())
+	{
+		CustomLevels->EditLevel(Slot);
+	}
+}
+
+void UTDCheatManager::TDCustomResize(int32 Slot, int32 SizeX, int32 SizeY)
+{
+	UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+	if (!CustomLevels || !CustomLevels->IsSlotUsed(Slot) || SizeX < 4 || SizeY < 4)
+	{
+		UE_LOG(LogTD, Error, TEXT("TDCustomResize: slot %d is empty or the size %dx%d is too small"), Slot, SizeX, SizeY);
+		return;
+	}
+
+	FTDCustomLevel Level = *CustomLevels->GetLevel(Slot);
+	const int32 Removed = FTDCustomLevelRules::Resize(Level, FIntPoint(SizeX, SizeY));
+	CustomLevels->SaveLevel(Slot, Level);
+	UE_LOG(LogTD, Log, TEXT("TDCustomResize: %d cells and decorations removed"), Removed);
 	TDCustomShow();
 }
 

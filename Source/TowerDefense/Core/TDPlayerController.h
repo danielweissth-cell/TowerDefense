@@ -109,6 +109,11 @@ protected:
 	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
 	virtual void SetupInputComponent() override;
 
+	/** A tap landed on a build grid cell (bIsCellValid) or outside the grid. Builds or selects towers here. */
+	virtual void HandleCellTapped(const FIntPoint& Cell, bool bIsCellValid);
+
+	void SetGridOverlayVisible(bool bVisible);
+
 private:
 	void OnPrimaryTouchStarted();
 	void OnPrimaryTouchEnded();
@@ -125,8 +130,6 @@ private:
 
 	/** Applies the valid/invalid preview material to all meshes of the preview tower. */
 	void UpdatePreviewMaterial();
-
-	void SetGridOverlayVisible(bool bVisible);
 
 	void SelectTower(ATDTowerBase* Tower);
 

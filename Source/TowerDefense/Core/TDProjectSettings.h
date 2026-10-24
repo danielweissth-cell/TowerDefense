@@ -7,6 +7,7 @@
 class USoundClass;
 class UTDAudioData;
 class USoundMix;
+class AGameModeBase;
 class ATDCastle;
 class UTDEraData;
 class UWorld;
@@ -46,9 +47,17 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "0"))
 	float CustomLevelOuterGroundWidth = 3000.0f;
 
-	/** Build grid of a player's own level, cells along X (toward the headquarters) and Y; same as the campaign maps. */
+	/** Board size of a new custom level, cells along X (toward the headquarters) and Y; same as the campaign maps. */
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "4"))
 	FIntPoint CustomLevelGridSize = FIntPoint(20, 12);
+
+	/** Board sizes the player can pick for a custom level. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
+	TArray<FIntPoint> CustomLevelGridSizes = {FIntPoint(12, 8), FIntPoint(16, 10), FIntPoint(20, 12), FIntPoint(28, 16)};
+
+	/** Game mode of the level editor on the custom level map (no waves; editor controller and HUD). */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
+	TSoftClassPtr<AGameModeBase> CustomLevelEditorGameMode;
 
 	/** Side of one build grid cell, cm (DECISIONS #54). */
 	UPROPERTY(Config, EditAnywhere, Category = "Build Grid", meta = (ClampMin = "50"))

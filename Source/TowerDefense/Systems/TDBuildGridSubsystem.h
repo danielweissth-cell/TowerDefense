@@ -63,7 +63,13 @@ public:
 	/** Height of the (flat) ground under the grid. */
 	float GetGroundHeight() const { return GridOrigin.Z; }
 
-	/** Broadcast when a cell's occupant changes. */
+	/**
+	 * Reads the grid from World Settings again and recalculates the blocked cells (the level editor after it rebuilt
+	 * the map). Broadcasts OnCellChanged with FIntPoint::NoneValue.
+	 */
+	void Reinitialize();
+
+	/** Broadcast when a cell's occupant changes (NoneValue: the whole grid changed). */
 	FTDOnGridCellChanged OnCellChanged;
 
 protected:

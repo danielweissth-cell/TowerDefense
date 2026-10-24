@@ -195,8 +195,12 @@ void ATDPlayerController::HandleTap(const FVector2D& ScreenPosition)
 			RayOrigin + RayDirection * ((Grid->GetGroundHeight() - RayOrigin.Z) / RayDirection.Z);
 		Grid->WorldToCell(GroundPoint, Cell);
 	}
-	const bool bIsCellValid = Grid && Grid->IsValidCell(Cell);
+	HandleCellTapped(Cell, Grid && Grid->IsValidCell(Cell));
+}
 
+void ATDPlayerController::HandleCellTapped(const FIntPoint& Cell, bool bIsCellValid)
+{
+	const UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
 	if (IsInBuildMode())
 	{
 		if (bIsCellValid)

@@ -29,4 +29,15 @@ namespace TDGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Pointer_BuildMenu);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Pointer_BuildConfirm);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Tutorial_Pointer_NextWave);
+
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Problem_NoHeadquarters);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Problem_NoRoad);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Problem_RoadNotConnected);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Problem_RoadNotFromEdge);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Problem_NoWaves);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_StartAtEdge);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_CellTaken);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_NotNextToRoad);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_RoadFinished);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_FirstRoadFirst);
 }

@@ -89,6 +89,14 @@ public:
 	UFUNCTION(Exec)
 	void TDCustomCreateTest(int32 Slot = 0, int32 EraIndex = 0);
 
+	/** Opens the level of a slot in the level editor. */
+	UFUNCTION(Exec)
+	void TDCustomEdit(int32 Slot = 0);
+
+	/** Changes the board size of a slot's level (cells outside are removed) and shows the slots. */
+	UFUNCTION(Exec)
+	void TDCustomResize(int32 Slot, int32 SizeX, int32 SizeY);
+
 	/** Plays the level of a slot on the custom level map. */
 	UFUNCTION(Exec)
 	void TDCustomPlay(int32 Slot = 0);

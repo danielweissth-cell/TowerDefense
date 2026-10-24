@@ -12,7 +12,7 @@ class TOWERDEFENSE_API UTDCustomLevelsSaveGame : public USaveGame
 	GENERATED_BODY()
 
 public:
-	static constexpr int32 CurrentVersion = 1;
+	static constexpr int32 CurrentVersion = 2;
 
 	UPROPERTY()
 	int32 Version = CurrentVersion;

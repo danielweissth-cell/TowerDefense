@@ -2,7 +2,6 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Core/TDProjectSettings.h"
-#include "Core/TDWorldSettings.h"
 #include "Data/TDCustomLevel.h"
 #include "Data/TDEraData.h"
 #include "Data/TDLevelData.h"
@@ -12,6 +11,7 @@
 #include "Level/TDCastle.h"
 #include "Level/TDPath.h"
 #include "Level/TDTileLayer.h"
+#include "Systems/TDCustomLevelRules.h"
 #include "TowerDefense.h"
 
 namespace TDCustomLevelBuilder
@@ -69,16 +69,6 @@ namespace TDCustomLevelBuilder
 		return nullptr;
 	}
 
-	/** The board side a cell on the edge lies on, ZeroValue for an inner cell. */
-	FIntPoint OutwardSide(const FIntPoint& Cell, const FIntPoint& GridSize)
-	{
-		if (Cell.X == 0) { return South; }
-		if (Cell.X == GridSize.X - 1) { return North; }
-		if (Cell.Y == 0) { return West; }
-		if (Cell.Y == GridSize.Y - 1) { return East; }
-		return FIntPoint::ZeroValue;
-	}
-
 	/** Places a mesh; with bCenter, by the center of its bounds instead of its pivot. */
 	void Place(ATDTileLayer* Layer, UStaticMesh* Mesh, const FVector& Location, float Yaw, const FVector& Scale, bool bCenter)
 	{
@@ -117,49 +107,84 @@ UTDLevelData* FTDCustomLevelBuilder::CreateLevelData(UObject* Outer, const FTDCu
 	return LevelData;
 }
 
-void FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustomLevel& Level)
+FVector FTDCustomLevelBuilder::GetGridOrigin(const FTDCustomLevel& Level)
+{
+	const float CellSize = GetDefault<UTDProjectSettings>()->GridCellSize;
+	return FVector(-Level.GridSize.X * CellSize * 0.5f, -Level.GridSize.Y * CellSize * 0.5f, 0.0f);
+}
+
+TArray<AActor*> FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustomLevel& Level, bool bWithRoutes)
 {
 	using namespace TDCustomLevelBuilder;
 
-	const ATDWorldSettings* WorldSettings = World ? Cast<ATDWorldSettings>(World->GetWorldSettings()) : nullptr;
-	if (!WorldSettings || !Level.IsUsed())
+	TArray<AActor*> Spawned;
+	if (!World || !Level.IsUsed())
 	{
-		return;
+		return Spawned;
 	}
 
 	const UTDProjectSettings* Settings = GetDefault<UTDProjectSettings>();
 	const FTDCustomLevelTheme& Theme = Level.Era->CustomLevelTheme;
-	const FIntPoint GridSize = WorldSettings->GetGridSize();
-	const FVector Origin = WorldSettings->GetGridOrigin();
+	const FIntPoint GridSize = Level.GridSize;
+	const FVector Origin = GetGridOrigin(Level);
 	const float CellSize = Settings->GridCellSize;
+	const bool bHasHeadquarters = FTDCustomLevelRules::IsInside(Level, Level.HeadquartersCell);
 	const auto CellCenter = [&Origin, CellSize](const FIntPoint& Cell)
 	{
 		return Origin + FVector((Cell.X + 0.5f) * CellSize, (Cell.Y + 0.5f) * CellSize, 0.0f);
 	};
 
-	// Road links of every road cell: to its neighbors on the road, out through the board edge, into the headquarters.
+	// Road links of every road cell: to its neighbors on the road, out through the board edge, into the headquarters
+	// or into the road it joins.
 	TMap<FIntPoint, TSet<FIntPoint>> Links;
 	TSet<FIntPoint> StartCells;
-	for (const FTDCustomRoad& Road : Level.Roads)
+	const auto Link = [&Links](const FIntPoint& From, const FIntPoint& To)
 	{
-		if (Road.Cells.IsEmpty())
+		Links.FindOrAdd(From).Add(To - From);
+		Links.FindOrAdd(To).Add(From - To);
+	};
+	for (int32 RoadIndex = 0; RoadIndex < Level.Roads.Num(); ++RoadIndex)
+	{
+		const TArray<FIntPoint>& Cells = Level.Roads[RoadIndex].Cells;
+		if (Cells.IsEmpty())
 		{
 			continue;
 		}
-		for (int32 Index = 0; Index + 1 < Road.Cells.Num(); ++Index)
+		for (int32 Index = 0; Index + 1 < Cells.Num(); ++Index)
 		{
-			const FIntPoint Step = Road.Cells[Index + 1] - Road.Cells[Index];
-			Links.FindOrAdd(Road.Cells[Index]).Add(Step);
-			Links.FindOrAdd(Road.Cells[Index + 1]).Add(FIntPoint(-Step.X, -Step.Y));
+			Link(Cells[Index], Cells[Index + 1]);
 		}
-		Links.FindOrAdd(Road.Cells[0]).Add(OutwardSide(Road.Cells[0], GridSize));
-		Links.FindOrAdd(Road.Cells.Last()).Add(Level.HeadquartersCell - Road.Cells.Last());
-		StartCells.Add(Road.Cells[0]);
+		const FIntPoint Outward = FTDCustomLevelRules::GetOutwardSide(Level, Cells[0]);
+		if (Outward != FIntPoint::ZeroValue)
+		{
+			Links.FindOrAdd(Cells[0]).Add(Outward);
+			StartCells.Add(Cells[0]);
+		}
+
+		int32 JoinedRoad = INDEX_NONE;
+		int32 JoinedCell = INDEX_NONE;
+		if (FTDCustomLevelRules::FindRoadEnd(Level, RoadIndex, JoinedRoad, JoinedCell))
+		{
+			if (JoinedRoad == INDEX_NONE)
+			{
+				Links.FindOrAdd(Cells.Last()).Add(Level.HeadquartersCell - Cells.Last());
+			}
+			else
+			{
+				Link(Cells.Last(), Level.Roads[JoinedRoad].Cells[JoinedCell]);
+			}
+		}
+		else
+		{
+			// An unfinished road (in the editor) still needs a cell entry so it gets a tile.
+			Links.FindOrAdd(Cells.Last());
+		}
 	}
 
 	FActorSpawnParameters SpawnParameters;
 	SpawnParameters.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	ATDTileLayer* Layer = World->SpawnActor<ATDTileLayer>(ATDTileLayer::StaticClass(), FTransform::Identity, SpawnParameters);
+	Spawned.Add(Layer);
 	const FVector TileScale(Theme.TileScale);
 	for (int32 Y = 0; Y < GridSize.Y; ++Y)
 	{
@@ -178,11 +203,17 @@ void FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustomLevel& Leve
 				continue;
 			}
 
+			// A lone first cell of a road in the editor shows as a dead end toward the board edge.
+			TSet<FIntPoint> Sides = *CellLinks;
+			if (Sides.IsEmpty())
+			{
+				Sides.Add(FIntPoint(1, 0));
+			}
 			int32 Turns = 0;
-			const FTDRoadTile* Tile = FindRoadTile(Theme.RoadTiles, *CellLinks, Turns);
+			const FTDRoadTile* Tile = FindRoadTile(Theme.RoadTiles, Sides, Turns);
 			int32 StartTurns = 0;
 			if (StartCells.Contains(Cell) && Theme.RoadStartTile.Mesh
-				&& FindRoadTile(TArray<FTDRoadTile>{Theme.RoadStartTile}, *CellLinks, StartTurns))
+				&& FindRoadTile(TArray<FTDRoadTile>{Theme.RoadStartTile}, Sides, StartTurns))
 			{
 				Tile = &Theme.RoadStartTile;
 				Turns = StartTurns;
@@ -218,49 +249,68 @@ void FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustomLevel& Leve
 		}
 	}
 
-	// The headquarters: the castle actor takes the enemies, the theme pieces show it.
-	const FVector HeadquartersCenter = CellCenter(Level.HeadquartersCell);
-	if (UClass* CastleClass = Settings->CustomLevelCastleClass.LoadSynchronous())
+	// The headquarters: the castle actor takes the enemies (in play only), the theme pieces show it.
+	if (bHasHeadquarters)
 	{
-		if (ATDCastle* Castle = World->SpawnActor<ATDCastle>(CastleClass,
-				FTransform(HeadquartersCenter + FVector(0.0f, 0.0f, CastleHeight)), SpawnParameters))
+		const FVector HeadquartersCenter = CellCenter(Level.HeadquartersCell);
+		UClass* CastleClass = bWithRoutes ? Settings->CustomLevelCastleClass.LoadSynchronous() : nullptr;
+		if (ATDCastle* Castle = CastleClass ? World->SpawnActor<ATDCastle>(CastleClass,
+				FTransform(HeadquartersCenter + FVector(0.0f, 0.0f, CastleHeight)), SpawnParameters) : nullptr)
 		{
 			if (UStaticMeshComponent* Placeholder = Castle->FindComponentByClass<UStaticMeshComponent>())
 			{
 				Placeholder->SetVisibility(false);
 				Placeholder->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 			}
+			Spawned.Add(Castle);
 		}
-	}
-	for (const FTDHeadquartersPiece& Piece : Theme.HeadquartersPieces)
-	{
-		float Height = Piece.BaseHeight;
-		for (UStaticMesh* Mesh : Piece.Stack)
+		for (const FTDHeadquartersPiece& Piece : Theme.HeadquartersPieces)
 		{
-			if (!IsValid(Mesh))
+			float Height = Piece.BaseHeight;
+			for (UStaticMesh* Mesh : Piece.Stack)
 			{
-				continue;
+				if (!IsValid(Mesh))
+				{
+					continue;
+				}
+				const FVector Location = HeadquartersCenter + FVector(Piece.Offset.X, Piece.Offset.Y, Height);
+				Place(Layer, Mesh, Location, Piece.Yaw, FVector(Piece.Scale), Theme.bCenterMeshes);
+				Height += Mesh->GetBoundingBox().GetSize().Z * Piece.Scale;
 			}
-			const FVector Location = HeadquartersCenter + FVector(Piece.Offset.X, Piece.Offset.Y, Height);
-			Place(Layer, Mesh, Location, Piece.Yaw, FVector(Piece.Scale), Theme.bCenterMeshes);
-			Height += Mesh->GetBoundingBox().GetSize().Z * Piece.Scale;
 		}
 	}
 
-	// Routes: from the board edge through every road cell; flyers take the air above the first road.
+	if (!bWithRoutes)
+	{
+		return Spawned;
+	}
+
+	// Routes: from the board edge through every road cell, on along the joined road; flyers take the air above the
+	// first road.
 	for (int32 RoadIndex = 0; RoadIndex < Level.Roads.Num(); ++RoadIndex)
 	{
-		const FTDCustomRoad& Road = Level.Roads[RoadIndex];
-		if (Road.Cells.IsEmpty())
+		const TArray<FIntPoint>& Cells = Level.Roads[RoadIndex].Cells;
+		if (Cells.IsEmpty() || !FTDCustomLevelRules::DoesRoadReachHeadquarters(Level, RoadIndex))
 		{
 			continue;
 		}
 
-		const FIntPoint Outward = OutwardSide(Road.Cells[0], GridSize);
-		TArray<FVector> Points = {CellCenter(Road.Cells[0]) + FVector(Outward.X, Outward.Y, 0.0f) * CellSize * 0.5f};
-		for (const FIntPoint& Cell : Road.Cells)
+		const FIntPoint Outward = FTDCustomLevelRules::GetOutwardSide(Level, Cells[0]);
+		TArray<FVector> Points = {CellCenter(Cells[0]) + FVector(Outward.X, Outward.Y, 0.0f) * CellSize * 0.5f};
+		int32 Road = RoadIndex;
+		int32 FirstCell = 0;
+		while (Road != INDEX_NONE)
 		{
-			Points.Add(CellCenter(Cell));
+			const TArray<FIntPoint>& RoadCells = Level.Roads[Road].Cells;
+			for (int32 Index = FirstCell; Index < RoadCells.Num(); ++Index)
+			{
+				Points.Add(CellCenter(RoadCells[Index]));
+			}
+			int32 JoinedRoad = INDEX_NONE;
+			int32 JoinedCell = INDEX_NONE;
+			FTDCustomLevelRules::FindRoadEnd(Level, Road, JoinedRoad, JoinedCell);
+			Road = JoinedRoad;
+			FirstCell = JoinedCell;
 		}
 
 		TArray<FVector> RoadPoints = Points;
@@ -270,6 +320,7 @@ void FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustomLevel& Leve
 		}
 		ATDPath* Path = World->SpawnActor<ATDPath>(ATDPath::StaticClass(), FTransform::Identity, SpawnParameters);
 		Path->InitializeRoute(FName(*FString::FromInt(RoadIndex)), CellSize, RoadPoints);
+		Spawned.Add(Path);
 
 		if (RoadIndex == 0)
 		{
@@ -280,6 +331,7 @@ void FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustomLevel& Leve
 			ATDAirRoute* AirRoute =
 				World->SpawnActor<ATDAirRoute>(ATDAirRoute::StaticClass(), FTransform::Identity, SpawnParameters);
 			AirRoute->InitializeRoute(TEXT("Air"), 0.0f, Points);
+			Spawned.Add(AirRoute);
 		}
 	}
 
@@ -288,4 +340,5 @@ void FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustomLevel& Leve
 		UE_LOG(LogTD, Warning, TEXT("Custom level: %d props are not drawn yet (no prop set in the era theme)"),
 			Level.Props.Num());
 	}
+	return Spawned;
 }

@@ -18,6 +18,13 @@ public:
 	/** True on the map the player's own levels are built on at run time. */
 	bool IsCustomLevelMap() const { return bIsCustomLevelMap; }
 
+	/** Sets the board of a level built at run time (custom levels). Call before the world begins play. */
+	void SetRuntimeGrid(const FVector& InGridOrigin, const FIntPoint& InGridSize)
+	{
+		GridOrigin = InGridOrigin;
+		GridSize = InGridSize;
+	}
+
 	/** Gives the custom level map the level data built from a save slot. Call before the world begins play. */
 	void SetRuntimeLevelData(UTDLevelData* InLevelData) { LevelData = InLevelData; }
 
