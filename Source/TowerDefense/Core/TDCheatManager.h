@@ -78,6 +78,21 @@ public:
 	UFUNCTION(Exec)
 	void TDShowProgress();
 
+	/** Shows the player's own level slots on screen and in the log. */
+	UFUNCTION(Exec)
+	void TDCustomShow();
+
+	/**
+	 * Puts a test level into a slot: era EraIndex (0 = first), a straight road across the middle of the grid,
+	 * the headquarters at its end and the waves of the era's first level.
+	 */
+	UFUNCTION(Exec)
+	void TDCustomCreateTest(int32 Slot = 0, int32 EraIndex = 0);
+
+	/** Empties a level slot. */
+	UFUNCTION(Exec)
+	void TDCustomDelete(int32 Slot = 0);
+
 	/** Toggles free building: towers cost nothing. */
 	UFUNCTION(Exec)
 	void TDFreeBuild();

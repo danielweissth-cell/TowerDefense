@@ -4,6 +4,7 @@
 #include "Combat/TDHealthComponent.h"
 #include "Combat/TDStatusEffectComponent.h"
 #include "Core/TDGameplayTags.h"
+#include "Core/TDProjectSettings.h"
 #include "Data/TDEraData.h"
 #include "Data/TDLevelData.h"
 #include "Engine/Engine.h"
@@ -21,6 +22,7 @@
 #include "Sound/SoundBase.h"
 #include "Systems/TDAudioSubsystem.h"
 #include "Systems/TDBuildGridSubsystem.h"
+#include "Systems/TDCustomLevelSubsystem.h"
 #include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "Systems/TDTutorialSubsystem.h"
@@ -191,6 +193,57 @@ void UTDCheatManager::TDShowProgress()
 	if (GEngine)
 	{
 		GEngine->AddOnScreenDebugMessage(INDEX_NONE, TDCheatManager::ProgressMessageSeconds, FColor::Yellow, Text);
+	}
+}
+
+void UTDCheatManager::TDCustomShow()
+{
+	const UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+	if (!CustomLevels)
+	{
+		return;
+	}
+
+	const FString Text = CustomLevels->DescribeSlots();
+	UE_LOG(LogTD, Log, TEXT("Custom levels:\n%s"), *Text);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(INDEX_NONE, TDCheatManager::ProgressMessageSeconds, FColor::Yellow, Text);
+	}
+}
+
+void UTDCheatManager::TDCustomCreateTest(int32 Slot, int32 EraIndex)
+{
+	UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+	const UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+	if (!CustomLevels || !Progress || !Progress->GetEras().IsValidIndex(EraIndex)
+		|| !CustomLevels->CreateLevel(Slot, Progress->GetEras()[EraIndex]))
+	{
+		UE_LOG(LogTD, Error, TEXT("TDCustomCreateTest: bad slot %d or era %d"), Slot, EraIndex);
+		return;
+	}
+
+	FTDCustomLevel Level = *CustomLevels->GetLevel(Slot);
+	const FIntPoint GridSize = GetDefault<UTDProjectSettings>()->CustomLevelGridSize;
+	const int32 MiddleY = GridSize.Y / 2;
+	FTDCustomRoad& Road = Level.Roads.AddDefaulted_GetRef();
+	for (int32 X = 0; X < GridSize.X - 1; ++X)
+	{
+		Road.Cells.Add(FIntPoint(X, MiddleY));
+	}
+	Level.HeadquartersCell = FIntPoint(GridSize.X - 1, MiddleY);
+	Level.Name = FText::AsCultureInvariant(FString::Printf(TEXT("Test %d"), Slot + 1));
+	Level.Waves = Level.Era->Levels[0]->Waves;
+	CustomLevels->SaveLevel(Slot, Level);
+	TDCustomShow();
+}
+
+void UTDCheatManager::TDCustomDelete(int32 Slot)
+{
+	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())
+	{
+		CustomLevels->DeleteLevel(Slot);
+		TDCustomShow();
 	}
 }
 

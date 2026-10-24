@@ -20,6 +20,14 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Progress")
 	TArray<TSoftObjectPtr<UTDEraData>> Eras;
 
+	/** Save slots for the player's own levels (level editor). */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelSlots = 5;
+
+	/** Build grid of a player's own level, cells along X (toward the headquarters) and Y; same as the campaign maps. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "4"))
+	FIntPoint CustomLevelGridSize = FIntPoint(20, 12);
+
 	/** Side of one build grid cell, cm (DECISIONS #54). */
 	UPROPERTY(Config, EditAnywhere, Category = "Build Grid", meta = (ClampMin = "50"))
 	float GridCellSize = 200.0f;
