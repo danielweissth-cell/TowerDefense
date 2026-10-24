@@ -18,10 +18,16 @@ void UTDHealthComponent::InitializeHealth(float InMaxHealth)
 	OnHealthChanged.Broadcast(this, Health, MaxHealth);
 }
 
-void UTDHealthComponent::InitializeShield(float InMaxShield, float InRegenDelay, float InRegenPerSecond)
+void UTDHealthComponent::InitializeShield(float InMaxShield, float InRegenDelay, float InRegenPerSecond,
+	float InRestoreInterval)
 {
 	MaxShield = FMath::Max(InMaxShield, 0.0f);
 	Shield = MaxShield;
+	if (MaxShield > 0.0f && InRestoreInterval > 0.0f)
+	{
+		GetWorld()->GetTimerManager().SetTimer(
+			ShieldRestoreTimerHandle, this, &ThisClass::RestoreShield, InRestoreInterval, true);
+	}
 	ShieldRegenDelay = FMath::Max(InRegenDelay, 0.0f);
 	ShieldRegenPerSecond = FMath::Max(InRegenPerSecond, 0.0f);
 	OnShieldChanged.Broadcast(this, Shield, MaxShield);
@@ -69,6 +75,7 @@ float UTDHealthComponent::ApplyDamage(const FTDDamageInfo& DamageInfo)
 	{
 		bIsDead = true;
 		GetWorld()->GetTimerManager().ClearTimer(ShieldRegenTimerHandle);
+		GetWorld()->GetTimerManager().ClearTimer(ShieldRestoreTimerHandle);
 		OnDied.Broadcast(this, DamageInfo);
 	}
 	return AppliedDamage;
@@ -81,6 +88,12 @@ void UTDHealthComponent::RestartShieldRegen()
 		GetWorld()->GetTimerManager().SetTimer(ShieldRegenTimerHandle, this, &ThisClass::RegenerateShield,
 			ShieldRegenTickInterval, true, ShieldRegenDelay);
 	}
+}
+
+void UTDHealthComponent::RestoreShield()
+{
+	Shield = MaxShield;
+	OnShieldChanged.Broadcast(this, Shield, MaxShield);
 }
 
 void UTDHealthComponent::RegenerateShield()

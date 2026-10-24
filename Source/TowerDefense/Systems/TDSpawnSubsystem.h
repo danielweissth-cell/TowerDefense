@@ -31,11 +31,11 @@ class TOWERDEFENSE_API UTDSpawnSubsystem : public UWorldSubsystem
 
 public:
 	/**
-	 * Spawns an enemy on the path StartDistance cm from its start. Spawner is the enemy that released it (the
-	 * mothership), nullptr for wave enemies. Returns nullptr on invalid data.
+	 * Spawns an enemy on the path StartDistance cm from its start, LateralOffset cm right of the path line. Spawner
+	 * is the enemy that released it (the mothership), nullptr for wave enemies. Returns nullptr on invalid data.
 	 */
 	ATDEnemyBase* SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path, float StartDistance = 0.0f,
-		ATDEnemyBase* Spawner = nullptr);
+		ATDEnemyBase* Spawner = nullptr, float LateralOffset = 0.0f);
 
 	/** Removes an enemy from the world. */
 	void DespawnEnemy(ATDEnemyBase* Enemy);

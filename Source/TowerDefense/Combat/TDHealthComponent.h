@@ -29,8 +29,11 @@ public:
 	/** Sets max health and fills health to it. */
 	void InitializeHealth(float InMaxHealth);
 
-	/** Sets the shield and fills it. MaxShield 0 = no shield. */
-	void InitializeShield(float InMaxShield, float InRegenDelay, float InRegenPerSecond);
+	/**
+	 * Sets the shield and fills it. MaxShield 0 = no shield. It recovers by RegenPerSecond after RegenDelay without
+	 * damage and, with RestoreInterval above 0, is also filled up again every RestoreInterval seconds.
+	 */
+	void InitializeShield(float InMaxShield, float InRegenDelay, float InRegenPerSecond, float InRestoreInterval = 0.0f);
 
 	/** Fraction of damage blocked per Damage.* type (0..1). The owner sets it from its data. */
 	void SetDamageResistances(const TMap<FGameplayTag, float>& InDamageResistances);
@@ -81,9 +84,13 @@ private:
 
 	void RegenerateShield();
 
+	void RestoreShield();
+
 	TMap<FGameplayTag, float> DamageResistances;
 
 	FTimerHandle ShieldRegenTimerHandle;
+
+	FTimerHandle ShieldRestoreTimerHandle;
 
 	float Shield = 0.0f;
 	float MaxShield = 0.0f;

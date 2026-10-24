@@ -43,13 +43,14 @@ ATDEnemyBase::ATDEnemyBase()
 	StatusTintColors.Add(TDGameplayTags::Status_Slowed, FLinearColor(0.2f, 0.5f, 1.0f));
 }
 
-void ATDEnemyBase::Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath, float InStartDistance)
+void ATDEnemyBase::Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath, float InStartDistance, float InLateralOffset)
 {
 	ensureMsgf(!HasActorBegunPlay(), TEXT("Initialize must be called before BeginPlay"));
 
 	EnemyData = InEnemyData;
 	Path = InPath;
 	DistanceAlongPath = InStartDistance;
+	LateralOffset = InLateralOffset;
 }
 
 float ATDEnemyBase::GetTimeUntilNextRelease() const
@@ -68,10 +69,14 @@ void ATDEnemyBase::ReleaseEnemies()
 		return;
 	}
 
+	// Evenly on a ring: the along-path part becomes the start distance, the sideways part a lasting offset.
 	for (int32 Index = 0; Index < Stats->SpawnCount; ++Index)
 	{
-		const float StartDistance = FMath::Max(DistanceAlongPath - ReleaseSpacing * (Index + 1), 0.0f);
-		SpawnSubsystem->SpawnEnemy(EnemyData->SpawnedEnemy, Path, StartDistance, this);
+		const float Angle = 2.0f * UE_PI * Index / Stats->SpawnCount;
+		const float StartDistance =
+			FMath::Clamp(DistanceAlongPath + ReleaseRadius * FMath::Cos(Angle), 0.0f, Path->GetPathLength());
+		SpawnSubsystem->SpawnEnemy(
+			EnemyData->SpawnedEnemy, Path, StartDistance, this, ReleaseRadius * FMath::Sin(Angle));
 	}
 }
 
@@ -103,14 +108,15 @@ void ATDEnemyBase::BeginPlay()
 	HealthComponent->SetDamageResistances(Stats->DamageResistances);
 	HealthComponent->InitializeHealth(Stats->MaxHealth);
 	HealthComponent->OnShieldChanged.AddDynamic(this, &ThisClass::HandleShieldChanged);
-	HealthComponent->InitializeShield(Stats->MaxShield, Stats->ShieldRegenDelay, Stats->ShieldRegenPerSecond);
+	HealthComponent->InitializeShield(
+		Stats->MaxShield, Stats->ShieldRegenDelay, Stats->ShieldRegenPerSecond, Stats->ShieldRestoreInterval);
 	if (IsValid(EnemyData->SpawnedEnemy) && Stats->SpawnInterval > 0.0f && Stats->SpawnCount > 0)
 	{
 		GetWorldTimerManager().SetTimer(
 			ReleaseTimerHandle, this, &ThisClass::ReleaseEnemies, Stats->SpawnInterval, true);
 	}
 
-	DistanceAlongPath = 0.0f;
+	// DistanceAlongPath comes from Initialize: 0 for wave enemies, the spawner's place for released ones.
 	UpdateLocationOnPath();
 	SetActorTickEnabled(true);
 }
@@ -168,8 +174,9 @@ void ATDEnemyBase::GetOwnedGameplayTags(FGameplayTagContainer& TagContainer) con
 void ATDEnemyBase::UpdateLocationOnPath()
 {
 	// Only yaw: enemies stay upright on slopes.
-	const FRotator PathRotation = Path->GetRotationAtDistance(DistanceAlongPath);
-	SetActorLocationAndRotation(Path->GetLocationAtDistance(DistanceAlongPath), FRotator(0.0f, PathRotation.Yaw, 0.0f));
+	const FRotator Facing(0.0f, Path->GetRotationAtDistance(DistanceAlongPath).Yaw, 0.0f);
+	const FVector Sideways = Facing.RotateVector(FVector(0.0f, LateralOffset, 0.0f));
+	SetActorLocationAndRotation(Path->GetLocationAtDistance(DistanceAlongPath) + Sideways, Facing);
 }
 
 void ATDEnemyBase::HandleShieldChanged(UTDHealthComponent* ChangedHealthComponent, float Shield, float MaxShield)

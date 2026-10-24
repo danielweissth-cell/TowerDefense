@@ -37,7 +37,8 @@ public:
 	ATDEnemyBase();
 
 	/** Sets the enemy type and route. Must be called before BeginPlay. */
-	void Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath, float InStartDistance = 0.0f);
+	/** StartDistance: where on the path it appears, cm; LateralOffset: how far right of the path line it keeps, cm. */
+	void Initialize(UTDEnemyData* InEnemyData, ATDPath* InPath, float InStartDistance = 0.0f, float InLateralOffset = 0.0f);
 
 	/** Seconds until this enemy releases its next enemies, or a negative value if it releases none. */
 	float GetTimeUntilNextRelease() const;
@@ -80,7 +81,7 @@ private:
 	/** Places the actor on the route at the current distance. */
 	void UpdateLocationOnPath();
 
-	/** Releases SpawnedEnemy (enemy data) SpawnCount times along this enemy's route, just behind it. */
+	/** Releases SpawnedEnemy (enemy data) SpawnCount times on a ring around this enemy, along its route. */
 	void ReleaseEnemies();
 
 	UFUNCTION()
@@ -132,9 +133,9 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0", ClampMax = "1"))
 	float StatusOverlayOpacity = 0.45f;
 
-	/** Enemies this one releases appear this far behind it and behind one another, cm. Visual spread only. */
+	/** Enemies this one releases appear on a ring of this radius around it and keep their place in it, cm. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0"))
-	float ReleaseSpacing = 60.0f;
+	float ReleaseRadius = 150.0f;
 
 	/** Extra models attached to the main mesh (a rider). */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual")
@@ -188,6 +189,9 @@ private:
 	float MoveSpeed = 0.0f;
 
 	float DistanceAlongPath = 0.0f;
+
+	/** Sideways shift from the path line, cm (released drones fly in a ring around their mothership). */
+	float LateralOffset = 0.0f;
 
 	FTimerHandle ReleaseTimerHandle;
 

@@ -13,7 +13,7 @@
 #include "Towers/TDTowerBase.h"
 
 ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Path, float StartDistance,
-	ATDEnemyBase* Spawner)
+	ATDEnemyBase* Spawner, float LateralOffset)
 {
 	if (!IsValid(EnemyData) || !IsValid(Path))
 	{
@@ -35,7 +35,7 @@ ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Pa
 		return nullptr;
 	}
 
-	Enemy->Initialize(EnemyData, Path, StartDistance);
+	Enemy->Initialize(EnemyData, Path, StartDistance, LateralOffset);
 	Enemy->OnReachedPathEnd.AddUObject(this, &ThisClass::HandleEnemyReachedPathEnd);
 	Enemy->OnKilled.AddUObject(this, &ThisClass::HandleEnemyKilled);
 	ActiveEnemies.Add(Enemy);

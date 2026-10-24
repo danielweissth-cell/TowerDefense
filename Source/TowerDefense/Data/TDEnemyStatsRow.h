@@ -46,6 +46,10 @@ struct TOWERDEFENSE_API FTDEnemyStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Shield", meta = (ClampMin = "0"))
 	float ShieldRegenPerSecond = 0.0f;
 
+	/** If above 0, the shield is filled up again every this many seconds (the mothership), whatever damage it took. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy|Shield", meta = (ClampMin = "0"))
+	float ShieldRestoreInterval = 0.0f;
+
 	/**
 	 * Fraction of damage the enemy ignores, per Damage.* type: Damage.Physical 0.5 halves arrows and bolts (armor).
 	 * Types not listed deal full damage.
