@@ -74,7 +74,7 @@ public:
 	/** Opens the next level (victory screen button). */
 	void StartNextLevel();
 
-	/** Switches to the next speed of GameRules->GameSpeeds (x1 -> x2 -> x3 -> x1). Waves, enemies and timers speed up. */
+	/** Switches to the next speed of GameRules->GameSpeeds (x1 -> x2 -> x3 -> x0.5 -> x1). Waves, enemies and timers follow it. */
 	void CycleGameSpeed();
 
 	/** Sets any speed multiplier (debug). Normal play uses CycleGameSpeed. */
