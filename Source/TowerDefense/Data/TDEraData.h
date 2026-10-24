@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Data/TDCustomLevelTheme.h"
 #include "Engine/DataAsset.h"
 #include "TDEraData.generated.h"
 
@@ -25,4 +26,8 @@ public:
 	/** Looping music of this era's levels. Must use SCL_Music for the volume slider. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Era")
 	TObjectPtr<USoundBase> BattleMusic;
+
+	/** Look of the player's own levels of this era (level editor). */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Era")
+	FTDCustomLevelTheme CustomLevelTheme;
 };

@@ -7,7 +7,9 @@
 class USoundClass;
 class UTDAudioData;
 class USoundMix;
+class ATDCastle;
 class UTDEraData;
+class UWorld;
 
 /** Project-wide settings shared by all levels. Edit in Project Settings -> Game -> TD. */
 UCLASS(Config = Game, DefaultConfig, meta = (DisplayName = "TD"))
@@ -23,6 +25,26 @@ public:
 	/** Save slots for the player's own levels (level editor). */
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
 	int32 CustomLevelSlots = 5;
+
+	/** Map the player's own levels are built on at run time (its World Settings: Is Custom Level Map). */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
+	TSoftObjectPtr<UWorld> CustomLevelMap;
+
+	/** Headquarters actor of a custom level (enemies reaching it cost lives); its look comes from the era theme. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
+	TSoftClassPtr<ATDCastle> CustomLevelCastleClass;
+
+	/** Height of the road routes above the ground, cm. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
+	float CustomLevelRoadHeight = 5.0f;
+
+	/** Height of the air route flyers take (over the first road), cm. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
+	float CustomLevelAirHeight = 400.0f;
+
+	/** How far the ground stretches around the board, cm. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "0"))
+	float CustomLevelOuterGroundWidth = 3000.0f;
 
 	/** Build grid of a player's own level, cells along X (toward the headquarters) and Y; same as the campaign maps. */
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "4"))

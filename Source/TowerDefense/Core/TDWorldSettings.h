@@ -15,6 +15,12 @@ class TOWERDEFENSE_API ATDWorldSettings : public AWorldSettings
 public:
 	UTDLevelData* GetLevelData() const { return LevelData; }
 
+	/** True on the map the player's own levels are built on at run time. */
+	bool IsCustomLevelMap() const { return bIsCustomLevelMap; }
+
+	/** Gives the custom level map the level data built from a save slot. Call before the world begins play. */
+	void SetRuntimeLevelData(UTDLevelData* InLevelData) { LevelData = InLevelData; }
+
 	const FVector& GetGridOrigin() const { return GridOrigin; }
 
 	const FIntPoint& GetGridSize() const { return GridSize; }
@@ -33,6 +39,10 @@ protected:
 	/** Number of cells along X and Y. Cell size is in Project Settings -> TD. */
 	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid", meta = (ClampMin = "0"))
 	FIntPoint GridSize = FIntPoint::ZeroValue;
+
+	/** The player's own levels are built on this map from a save slot (UTDCustomLevelSubsystem). */
+	UPROPERTY(EditInstanceOnly, Category = "TD|Level")
+	bool bIsCustomLevelMap = false;
 
 	/** Cells of the sea inside the grid: buildable, a tower there stands on an island. Filled by the level builder. */
 	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid")

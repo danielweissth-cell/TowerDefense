@@ -1,9 +1,11 @@
 #include "Systems/TDCustomLevelSubsystem.h"
 
 #include "Core/TDProjectSettings.h"
+#include "Core/TDWorldSettings.h"
 #include "Data/TDEraData.h"
 #include "Data/TDLevelData.h"
 #include "Kismet/GameplayStatics.h"
+#include "Level/TDCustomLevelBuilder.h"
 #include "Systems/TDCustomLevelsSaveGame.h"
 #include "Systems/TDProgressSubsystem.h"
 #include "TowerDefense.h"
@@ -21,6 +23,72 @@ void UTDCustomLevelSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 	// The progress subsystem loads the eras the custom levels point to.
 	Collection.InitializeDependency<UTDProgressSubsystem>();
 	LoadLevels();
+
+	PostWorldInitializationHandle =
+		FWorldDelegates::OnPostWorldInitialization.AddUObject(this, &ThisClass::HandlePostWorldInitialization);
+	WorldInitializedActorsHandle =
+		FWorldDelegates::OnWorldInitializedActors.AddUObject(this, &ThisClass::HandleWorldInitializedActors);
+}
+
+void UTDCustomLevelSubsystem::Deinitialize()
+{
+	FWorldDelegates::OnPostWorldInitialization.Remove(PostWorldInitializationHandle);
+	FWorldDelegates::OnWorldInitializedActors.Remove(WorldInitializedActorsHandle);
+
+	Super::Deinitialize();
+}
+
+bool UTDCustomLevelSubsystem::PlayLevel(int32 Slot)
+{
+	const TSoftObjectPtr<UWorld>& Map = GetDefault<UTDProjectSettings>()->CustomLevelMap;
+	if (!IsSlotUsed(Slot) || Map.IsNull())
+	{
+		UE_LOG(LogTD, Error, TEXT("PlayLevel: slot %d is empty or CustomLevelMap is not set"), Slot);
+		return false;
+	}
+
+	PlayingSlot = Slot;
+	UGameplayStatics::OpenLevelBySoftObjectPtr(this, Map);
+	return true;
+}
+
+UTDEraData* UTDCustomLevelSubsystem::FindEraOfRuntimeLevel(const UTDLevelData* LevelData) const
+{
+	const FTDCustomLevel* Level = GetLevel(PlayingSlot);
+	return LevelData && LevelData == RuntimeLevelData && Level ? Level->Era.Get() : nullptr;
+}
+
+bool UTDCustomLevelSubsystem::IsCustomLevelWorld(const UWorld* World) const
+{
+	const ATDWorldSettings* WorldSettings = World ? Cast<ATDWorldSettings>(World->GetWorldSettings()) : nullptr;
+	return World && World->IsGameWorld() && World->GetGameInstance() == GetGameInstance() && WorldSettings
+		&& WorldSettings->IsCustomLevelMap();
+}
+
+void UTDCustomLevelSubsystem::HandlePostWorldInitialization(UWorld* World, const UWorld::InitializationValues Values)
+{
+	if (!IsCustomLevelWorld(World))
+	{
+		return;
+	}
+
+	const FTDCustomLevel* Level = GetLevel(PlayingSlot);
+	RuntimeLevelData = Level ? FTDCustomLevelBuilder::CreateLevelData(this, *Level) : nullptr;
+	if (!RuntimeLevelData)
+	{
+		UE_LOG(LogTD, Error, TEXT("Custom level map opened without a playable slot (%d)"), PlayingSlot);
+		return;
+	}
+	Cast<ATDWorldSettings>(World->GetWorldSettings())->SetRuntimeLevelData(RuntimeLevelData);
+}
+
+void UTDCustomLevelSubsystem::HandleWorldInitializedActors(const FActorsInitializedParams& Params)
+{
+	const FTDCustomLevel* Level = GetLevel(PlayingSlot);
+	if (IsCustomLevelWorld(Params.World) && RuntimeLevelData && Level)
+	{
+		FTDCustomLevelBuilder::BuildWorld(Params.World, *Level);
+	}
 }
 
 int32 UTDCustomLevelSubsystem::GetSlotCount() const

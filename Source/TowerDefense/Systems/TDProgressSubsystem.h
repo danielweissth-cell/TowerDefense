@@ -40,7 +40,7 @@ public:
 	/** The level after this one (next in its era, or the first of the next era), nullptr after the last. */
 	UTDLevelData* GetNextLevel(const UTDLevelData* Level) const;
 
-	/** Records a victory. Keeps the best stars and saves. */
+	/** Records a victory of a campaign level (others are ignored). Keeps the best stars and saves. */
 	void RecordVictory(const UTDLevelData* Level, int32 Stars);
 
 	/** Debug: marks every level as won (without stars) so all are open. */

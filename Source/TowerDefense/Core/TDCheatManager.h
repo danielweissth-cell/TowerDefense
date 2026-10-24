@@ -89,6 +89,10 @@ public:
 	UFUNCTION(Exec)
 	void TDCustomCreateTest(int32 Slot = 0, int32 EraIndex = 0);
 
+	/** Plays the level of a slot on the custom level map. */
+	UFUNCTION(Exec)
+	void TDCustomPlay(int32 Slot = 0);
+
 	/** Empties a level slot. */
 	UFUNCTION(Exec)
 	void TDCustomDelete(int32 Slot = 0);

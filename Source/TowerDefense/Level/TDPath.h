@@ -37,6 +37,9 @@ public:
 	/** Enemy.* tag of the enemies that travel this route: Enemy.Ground for roads (DECISIONS #66). */
 	virtual FGameplayTag GetTravelTag() const;
 
+	/** Sets the route of a level built at run time (custom levels): straight segments through the points. */
+	void InitializeRoute(FName InPathId, float InRoadWidth, const TArray<FVector>& WorldPoints);
+
 	/** True if the route blocks build grid cells under it (roads do, air routes do not). */
 	virtual bool BlocksBuildGrid() const { return true; }
 

@@ -87,7 +87,10 @@ UTDLevelData* UTDProgressSubsystem::GetNextLevel(const UTDLevelData* Level) cons
 
 void UTDProgressSubsystem::RecordVictory(const UTDLevelData* Level, int32 Stars)
 {
-	if (!IsValid(Level))
+	// Only campaign levels count: not the test map, not the player's own levels.
+	int32 EraIndex = INDEX_NONE;
+	int32 LevelIndex = INDEX_NONE;
+	if (!IsValid(Level) || !FindLevel(Level, EraIndex, LevelIndex))
 	{
 		return;
 	}

@@ -2,11 +2,13 @@
 
 #include "CoreMinimal.h"
 #include "Data/TDCustomLevel.h"
+#include "Engine/World.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "TDCustomLevelSubsystem.generated.h"
 
 class UTDCustomLevelsSaveGame;
 class UTDEraData;
+class UTDLevelData;
 
 DECLARE_MULTICAST_DELEGATE(FTDOnCustomLevelsChanged);
 
@@ -21,6 +23,8 @@ class TOWERDEFENSE_API UTDCustomLevelSubsystem : public UGameInstanceSubsystem
 
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
+
+	virtual void Deinitialize() override;
 
 	/** Number of slots, from Project Settings > TD. */
 	int32 GetSlotCount() const;
@@ -42,6 +46,12 @@ public:
 	/** Empties a slot and saves. */
 	void DeleteLevel(int32 Slot);
 
+	/** Opens the custom level map with the level of a slot. Returns false for an unused slot or no map in the settings. */
+	bool PlayLevel(int32 Slot);
+
+	/** Era of the level data built for the custom level being played, nullptr for any other level. */
+	UTDEraData* FindEraOfRuntimeLevel(const UTDLevelData* LevelData) const;
+
 	/** True when every level of every era is won. */
 	bool IsEditorUnlocked() const;
 
@@ -52,10 +62,29 @@ public:
 	FTDOnCustomLevelsChanged OnCustomLevelsChanged;
 
 private:
+	/** Gives a custom level map the level data of the slot being played, before the game mode reads it. */
+	void HandlePostWorldInitialization(UWorld* World, const UWorld::InitializationValues Values);
+
+	/** Builds the roads, tiles and headquarters once the map's actors exist, before the world begins play. */
+	void HandleWorldInitializedActors(const FActorsInitializedParams& Params);
+
+	/** True for a game world of this game instance that is the custom level map. */
+	bool IsCustomLevelWorld(const UWorld* World) const;
+
 	void LoadLevels();
 
 	void SaveLevels();
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTDCustomLevelsSaveGame> SaveGame;
+
+	/** Level data built for the level being played; kept for restarts of the same level. */
+	UPROPERTY(Transient)
+	TObjectPtr<UTDLevelData> RuntimeLevelData;
+
+	/** Slot the custom level map is built from. */
+	int32 PlayingSlot = INDEX_NONE;
+
+	FDelegateHandle PostWorldInitializationHandle;
+	FDelegateHandle WorldInitializedActorsHandle;
 };

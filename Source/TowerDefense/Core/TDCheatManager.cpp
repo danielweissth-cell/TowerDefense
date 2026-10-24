@@ -238,6 +238,14 @@ void UTDCheatManager::TDCustomCreateTest(int32 Slot, int32 EraIndex)
 	TDCustomShow();
 }
 
+void UTDCheatManager::TDCustomPlay(int32 Slot)
+{
+	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())
+	{
+		CustomLevels->PlayLevel(Slot);
+	}
+}
+
 void UTDCheatManager::TDCustomDelete(int32 Slot)
 {
 	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())
