@@ -123,6 +123,29 @@ FGameplayTagContainer FTDCustomLevelRules::GetProblems(const FTDCustomLevel& Lev
 	return Problems;
 }
 
+bool FTDCustomLevelRules::EraseAt(FTDCustomLevel& Level, const FIntPoint& Cell)
+{
+	const int32 PropIndex = FindPropAt(Level, Cell);
+	if (PropIndex != INDEX_NONE)
+	{
+		Level.Props.RemoveAt(PropIndex);
+		return true;
+	}
+	if (Cell == Level.HeadquartersCell)
+	{
+		Level.HeadquartersCell = FIntPoint::NoneValue;
+		return true;
+	}
+	const int32 RoadIndex = FindRoadAt(Level, Cell);
+	if (RoadIndex != INDEX_NONE)
+	{
+		TArray<FIntPoint>& Cells = Level.Roads[RoadIndex].Cells;
+		Cells.SetNum(Cells.IndexOfByKey(Cell));
+		return true;
+	}
+	return false;
+}
+
 int32 FTDCustomLevelRules::Resize(FTDCustomLevel& Level, const FIntPoint& NewSize)
 {
 	Level.GridSize = NewSize;

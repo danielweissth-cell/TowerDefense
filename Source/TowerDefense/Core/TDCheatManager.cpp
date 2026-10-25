@@ -263,6 +263,34 @@ void UTDCheatManager::TDCustomResize(int32 Slot, int32 SizeX, int32 SizeY)
 	TDCustomShow();
 }
 
+void UTDCheatManager::TDCustomProps(int32 Slot)
+{
+	const UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+	const FTDCustomLevel* Level = CustomLevels ? CustomLevels->GetLevel(Slot) : nullptr;
+	if (!Level || !Level->IsUsed())
+	{
+		UE_LOG(LogTD, Error, TEXT("TDCustomProps: slot %d is empty"), Slot);
+		return;
+	}
+
+	FString Text = FString::Printf(TEXT("Decoration set of %s:"), *Level->Era->GetName());
+	for (const FTDCustomPropType& PropType : Level->Era->CustomLevelTheme.Props)
+	{
+		Text += FString::Printf(TEXT(" %s (%s, x%.2f%s)"), *PropType.Id.ToString(), *GetNameSafe(PropType.Mesh),
+			PropType.Scale, PropType.Icon ? TEXT("") : TEXT(", NO ICON"));
+	}
+	Text += FString::Printf(TEXT("\nSlot %d decorations (%d):"), Slot, Level->Props.Num());
+	for (const FTDCustomProp& Prop : Level->Props)
+	{
+		Text += FString::Printf(TEXT(" %s@%s/%d"), *Prop.PropId.ToString(), *Prop.Cell.ToString(), Prop.QuarterTurns * 90);
+	}
+	UE_LOG(LogTD, Log, TEXT("%s"), *Text);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(INDEX_NONE, TDCheatManager::ProgressMessageSeconds, FColor::Yellow, Text);
+	}
+}
+
 void UTDCheatManager::TDCustomPlay(int32 Slot)
 {
 	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())

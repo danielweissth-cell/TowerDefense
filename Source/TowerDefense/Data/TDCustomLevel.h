@@ -64,6 +64,10 @@ struct TOWERDEFENSE_API FTDCustomLevel
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
 	FIntPoint HeadquartersCell = FIntPoint::NoneValue;
 
+	/** The headquarters is turned by this many quarter turns (0-3). */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level", meta = (ClampMin = "0", ClampMax = "3"))
+	int32 HeadquartersQuarterTurns = 0;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
 	TArray<FTDCustomProp> Props;
 

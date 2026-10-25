@@ -40,4 +40,5 @@ namespace TDGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_NotNextToRoad);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_RoadFinished);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_FirstRoadFirst);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Editor_Hint_NothingToErase);
 }

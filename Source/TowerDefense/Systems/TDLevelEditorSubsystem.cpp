@@ -2,6 +2,7 @@
 
 #include "Core/TDGameMode.h"
 #include "Core/TDGameplayTags.h"
+#include "Data/TDEraData.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
 #include "Level/TDCustomLevelBuilder.h"
@@ -31,6 +32,8 @@ void UTDLevelEditorSubsystem::OnWorldBeginPlay(UWorld& InWorld)
 	Slot = CustomLevels->GetPlayingSlot();
 	Level = *SavedLevel;
 	Level.Roads.SetNum(FMath::Max(Level.Roads.Num(), TDLevelEditor::MaxRoads));
+	const TArray<FTDCustomPropType>& PropTypes = Level.Era->CustomLevelTheme.Props;
+	SelectedProp = PropTypes.IsEmpty() ? NAME_None : PropTypes[0].Id;
 	Rebuild();
 }
 
@@ -54,6 +57,19 @@ void UTDLevelEditorSubsystem::SetActiveRoad(int32 RoadIndex)
 	OnEditorChanged.Broadcast();
 }
 
+void UTDLevelEditorSubsystem::SelectProp(const FName& PropId)
+{
+	if (!bIsActive || !Level.Era->CustomLevelTheme.FindProp(PropId))
+	{
+		return;
+	}
+
+	SelectedProp = PropId;
+	Tool = ETDLevelEditorTool::Prop;
+	LastHint = FGameplayTag();
+	OnEditorChanged.Broadcast();
+}
+
 void UTDLevelEditorSubsystem::TapCell(const FIntPoint& Cell)
 {
 	if (!bIsActive || !FTDCustomLevelRules::IsInside(Level, Cell))
@@ -69,6 +85,12 @@ void UTDLevelEditorSubsystem::TapCell(const FIntPoint& Cell)
 	case ETDLevelEditorTool::Headquarters:
 		LastHint = TapHeadquarters(Cell);
 		break;
+	case ETDLevelEditorTool::Prop:
+		LastHint = TapProp(Cell);
+		break;
+	case ETDLevelEditorTool::Eraser:
+		LastHint = TapEraser(Cell);
+		break;
 	}
 
 	if (LastHint.IsValid())
@@ -83,29 +105,23 @@ void UTDLevelEditorSubsystem::TapCell(const FIntPoint& Cell)
 
 FGameplayTag UTDLevelEditorSubsystem::TapRoad(const FIntPoint& Cell)
 {
-	TArray<FIntPoint>& Cells = Level.Roads[ActiveRoad].Cells;
 	if (ActiveRoad > 0 && Level.Roads[0].Cells.IsEmpty())
 	{
 		return TDGameplayTags::Editor_Hint_FirstRoadFirst;
 	}
 
-	// A tap on the last cell takes one step back.
-	if (!Cells.IsEmpty() && Cells.Last() == Cell)
-	{
-		Cells.Pop();
-		return FGameplayTag();
-	}
-	if (!FTDCustomLevelRules::IsCellFree(Level, Cell))
-	{
-		return TDGameplayTags::Editor_Hint_CellTaken;
-	}
+	const TArray<FIntPoint>& Cells = Level.Roads[ActiveRoad].Cells;
 	if (Cells.IsEmpty())
 	{
+		if (!FTDCustomLevelRules::IsCellFree(Level, Cell))
+		{
+			return TDGameplayTags::Editor_Hint_CellTaken;
+		}
 		if (!FTDCustomLevelRules::IsOnEdge(Level, Cell))
 		{
 			return TDGameplayTags::Editor_Hint_StartAtEdge;
 		}
-		Cells.Add(Cell);
+		Level.Roads[ActiveRoad].Cells.Add(Cell);
 		return FGameplayTag();
 	}
 
@@ -115,12 +131,27 @@ FGameplayTag UTDLevelEditorSubsystem::TapRoad(const FIntPoint& Cell)
 	{
 		return TDGameplayTags::Editor_Hint_RoadFinished;
 	}
-	const FIntPoint Step = Cell - Cells.Last();
-	if (FMath::Abs(Step.X) + FMath::Abs(Step.Y) != 1)
+
+	// The road grows in a straight line up to the tapped cell, or until it reaches the headquarters or another road.
+	const FIntPoint Offset = Cell - Cells.Last();
+	if ((Offset.X != 0) == (Offset.Y != 0))
 	{
 		return TDGameplayTags::Editor_Hint_NotNextToRoad;
 	}
-	Cells.Add(Cell);
+	const FIntPoint Step(FMath::Sign(Offset.X), FMath::Sign(Offset.Y));
+	FTDCustomLevel Grown = Level;
+	TArray<FIntPoint>& GrownCells = Grown.Roads[ActiveRoad].Cells;
+	while (GrownCells.Last() != Cell
+		&& !FTDCustomLevelRules::FindRoadEnd(Grown, ActiveRoad, JoinedRoad, JoinedCell))
+	{
+		const FIntPoint Next = GrownCells.Last() + Step;
+		if (!FTDCustomLevelRules::IsCellFree(Grown, Next))
+		{
+			return TDGameplayTags::Editor_Hint_CellTaken;
+		}
+		GrownCells.Add(Next);
+	}
+	Level = MoveTemp(Grown);
 	return FGameplayTag();
 }
 
@@ -128,6 +159,7 @@ FGameplayTag UTDLevelEditorSubsystem::TapHeadquarters(const FIntPoint& Cell)
 {
 	if (Cell == Level.HeadquartersCell)
 	{
+		Level.HeadquartersQuarterTurns = (Level.HeadquartersQuarterTurns + 1) % 4;
 		return FGameplayTag();
 	}
 	if (!FTDCustomLevelRules::IsCellFree(Level, Cell))
@@ -136,6 +168,38 @@ FGameplayTag UTDLevelEditorSubsystem::TapHeadquarters(const FIntPoint& Cell)
 	}
 	Level.HeadquartersCell = Cell;
 	return FGameplayTag();
+}
+
+FGameplayTag UTDLevelEditorSubsystem::TapProp(const FIntPoint& Cell)
+{
+	const int32 PropIndex = FTDCustomLevelRules::FindPropAt(Level, Cell);
+	if (PropIndex != INDEX_NONE)
+	{
+		FTDCustomProp& Prop = Level.Props[PropIndex];
+		if (Prop.PropId == SelectedProp)
+		{
+			Prop.QuarterTurns = (Prop.QuarterTurns + 1) % 4;
+		}
+		else
+		{
+			Prop.PropId = SelectedProp;
+		}
+		return FGameplayTag();
+	}
+	if (!FTDCustomLevelRules::IsCellFree(Level, Cell))
+	{
+		return TDGameplayTags::Editor_Hint_CellTaken;
+	}
+
+	FTDCustomProp& Prop = Level.Props.AddDefaulted_GetRef();
+	Prop.Cell = Cell;
+	Prop.PropId = SelectedProp;
+	return FGameplayTag();
+}
+
+FGameplayTag UTDLevelEditorSubsystem::TapEraser(const FIntPoint& Cell)
+{
+	return FTDCustomLevelRules::EraseAt(Level, Cell) ? FGameplayTag() : TDGameplayTags::Editor_Hint_NothingToErase;
 }
 
 FGameplayTagContainer UTDLevelEditorSubsystem::GetProblems() const

@@ -34,6 +34,11 @@ public:
 
 	const TArray<FIntPoint>& GetWaterCells() const { return WaterCells; }
 
+	const TArray<FIntPoint>& GetBlockedCells() const { return BlockedCells; }
+
+	/** Sets the cells a level built at run time blocks without collision (custom level decorations). */
+	void SetRuntimeBlockedCells(const TArray<FIntPoint>& InBlockedCells) { BlockedCells = InBlockedCells; }
+
 protected:
 	/** Starting lives and other settings of the level on this map. */
 	UPROPERTY(EditInstanceOnly, BlueprintReadOnly, Category = "TD|Level")
@@ -54,4 +59,8 @@ protected:
 	/** Cells of the sea inside the grid: buildable, a tower there stands on an island. Filled by the level builder. */
 	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid")
 	TArray<FIntPoint> WaterCells;
+
+	/** Cells closed for building whatever their collision says (low decorations the obstacle probe misses). */
+	UPROPERTY(EditInstanceOnly, Category = "TD|Build Grid")
+	TArray<FIntPoint> BlockedCells;
 };

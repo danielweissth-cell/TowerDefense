@@ -202,9 +202,9 @@ FString UTDCustomLevelSubsystem::DescribeSlots() const
 		{
 			RoadCells += Road.Cells.Num();
 		}
-		Text += FString::Printf(TEXT("%d: '%s' %s %dx%d, roads %d (%d cells), HQ %s, props %d, waves %d, gold %d, lives %d\n"),
+		Text += FString::Printf(TEXT("%d: '%s' %s %dx%d, roads %d (%d cells), HQ %s/%d, props %d, waves %d, gold %d, lives %d\n"),
 			Slot, *Level.Name.ToString(), *GetNameSafe(Level.Era), Level.GridSize.X, Level.GridSize.Y, Level.Roads.Num(), RoadCells,
-			*Level.HeadquartersCell.ToString(), Level.Props.Num(), Level.Waves.Num(), Level.StartingGold,
+			*Level.HeadquartersCell.ToString(), Level.HeadquartersQuarterTurns * 90, Level.Props.Num(), Level.Waves.Num(), Level.StartingGold,
 			Level.StartingLives);
 	}
 	return Text;

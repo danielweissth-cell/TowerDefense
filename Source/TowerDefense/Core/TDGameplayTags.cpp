@@ -41,7 +41,8 @@ namespace TDGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Problem_NoWaves, "Editor.Problem.NoWaves", "The level has no waves.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_StartAtEdge, "Editor.Hint.StartAtEdge", "A road starts on a cell at the board edge.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_CellTaken, "Editor.Hint.CellTaken", "The cell is taken by a road, the headquarters or a decoration.");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_NotNextToRoad, "Editor.Hint.NotNextToRoad", "A road grows only to a cell next to its last one.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_NotNextToRoad, "Editor.Hint.NotNextToRoad", "A road grows only in a straight line from its last cell.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_RoadFinished, "Editor.Hint.RoadFinished", "The road already reaches the headquarters or the other road.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_FirstRoadFirst, "Editor.Hint.FirstRoadFirst", "The second road needs the first one.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_NothingToErase, "Editor.Hint.NothingToErase", "The eraser touched a free cell.");
 }

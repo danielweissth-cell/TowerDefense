@@ -1,9 +1,12 @@
 #include "UI/TDLevelEditorWidget.h"
 
 #include "Components/Button.h"
+#include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
+#include "Data/TDEraData.h"
 #include "Engine/World.h"
 #include "Systems/TDLevelEditorSubsystem.h"
+#include "UI/TDLevelEditorPropButtonWidget.h"
 
 void UTDLevelEditorWidget::NativeConstruct()
 {
@@ -12,6 +15,7 @@ void UTDLevelEditorWidget::NativeConstruct()
 	FirstRoadButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleFirstRoadClicked);
 	SecondRoadButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSecondRoadClicked);
 	HeadquartersButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleHeadquartersClicked);
+	EraserButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleEraserClicked);
 	SaveButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSaveClicked);
 	TestButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleTestClicked);
 	ExitButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleExitClicked);
@@ -19,7 +23,27 @@ void UTDLevelEditorWidget::NativeConstruct()
 	{
 		Editor->OnEditorChanged.AddUniqueDynamic(this, &ThisClass::Refresh);
 	}
+	CreatePropButtons();
 	Refresh();
+}
+
+void UTDLevelEditorWidget::CreatePropButtons()
+{
+	const UTDLevelEditorSubsystem* Editor = GetEditor();
+	PropList->ClearChildren();
+	PropButtons.Reset();
+	if (!Editor || !Editor->IsActive() || !ensureMsgf(PropButtonClass, TEXT("PropButtonClass is not set in %s"), *GetName()))
+	{
+		return;
+	}
+
+	for (const FTDCustomPropType& PropType : Editor->GetLevel().Era->CustomLevelTheme.Props)
+	{
+		UTDLevelEditorPropButtonWidget* PropButton = CreateWidget<UTDLevelEditorPropButtonWidget>(this, PropButtonClass);
+		PropButton->SetProp(PropType.Id, PropType.Icon);
+		PropList->AddChild(PropButton);
+		PropButtons.Add(PropButton);
+	}
 }
 
 void UTDLevelEditorWidget::NativeDestruct()
@@ -50,6 +74,12 @@ void UTDLevelEditorWidget::Refresh()
 	FirstRoadButton->SetIsEnabled(!(bRoadTool && Editor->GetActiveRoad() == 0));
 	SecondRoadButton->SetIsEnabled(!(bRoadTool && Editor->GetActiveRoad() == 1));
 	HeadquartersButton->SetIsEnabled(Editor->GetTool() != ETDLevelEditorTool::Headquarters);
+	EraserButton->SetIsEnabled(Editor->GetTool() != ETDLevelEditorTool::Eraser);
+	const bool bPropTool = Editor->GetTool() == ETDLevelEditorTool::Prop;
+	for (UTDLevelEditorPropButtonWidget* PropButton : PropButtons)
+	{
+		PropButton->SetSelected(bPropTool && PropButton->GetPropId() == Editor->GetSelectedProp());
+	}
 
 	const FGameplayTagContainer Problems = Editor->GetProblems();
 	TestButton->SetIsEnabled(Problems.IsEmpty());
@@ -88,6 +118,14 @@ void UTDLevelEditorWidget::HandleHeadquartersClicked()
 	if (UTDLevelEditorSubsystem* Editor = GetEditor())
 	{
 		Editor->SetTool(ETDLevelEditorTool::Headquarters);
+	}
+}
+
+void UTDLevelEditorWidget::HandleEraserClicked()
+{
+	if (UTDLevelEditorSubsystem* Editor = GetEditor())
+	{
+		Editor->SetTool(ETDLevelEditorTool::Eraser);
 	}
 }
 

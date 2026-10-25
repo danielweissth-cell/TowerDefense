@@ -54,6 +54,7 @@ void UTDBuildGridSubsystem::Reinitialize()
 
 	BlockRoadCells();
 	BlockObstacleCells();
+	BlockCells(WorldSettings->GetBlockedCells());
 	MarkWaterCells(WorldSettings->GetWaterCells());
 	OnCellChanged.Broadcast(FIntPoint::NoneValue);
 }
@@ -200,6 +201,17 @@ void UTDBuildGridSubsystem::BlockObstacleCells()
 			{
 				GridCell.bIsBlocked = true;
 			}
+		}
+	}
+}
+
+void UTDBuildGridSubsystem::BlockCells(const TArray<FIntPoint>& BlockedCells)
+{
+	for (const FIntPoint& Cell : BlockedCells)
+	{
+		if (ensureMsgf(IsValidCell(Cell), TEXT("Blocked cell %s is outside the grid"), *Cell.ToString()))
+		{
+			Cells[ToIndex(Cell)].bIsBlocked = true;
 		}
 	}
 }

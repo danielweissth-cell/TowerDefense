@@ -39,6 +39,12 @@ public:
 	static FGameplayTagContainer GetProblems(const FTDCustomLevel& Level);
 
 	/**
+	 * Removes what takes a cell: a decoration, the headquarters, or a road from this cell to its end.
+	 * Returns false if the cell was free.
+	 */
+	static bool EraseAt(FTDCustomLevel& Level, const FIntPoint& Cell);
+
+	/**
 	 * Changes the board size. Road cells outside cut their road there, a headquarters or a decoration outside is
 	 * removed; nothing inside changes. Returns how many cells and decorations were removed.
 	 */

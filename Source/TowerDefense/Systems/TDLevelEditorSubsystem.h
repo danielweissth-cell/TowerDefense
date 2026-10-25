@@ -14,10 +14,14 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnLevelEditorChanged);
 UENUM(BlueprintType)
 enum class ETDLevelEditorTool : uint8
 {
-	/** Grows the active road from the board edge, or shortens it by a tap on its last cell. */
+	/** Starts the active road on the board edge and grows it in straight lines (the eraser shortens it). */
 	Road,
-	/** Puts the headquarters on a free cell. */
-	Headquarters
+	/** Puts the headquarters on a free cell; a tap on the headquarters turns it. */
+	Headquarters,
+	/** Puts the selected decoration on a free cell; a tap on the same decoration turns it, on another replaces it. */
+	Prop,
+	/** Removes a decoration, the headquarters, or a road from the tapped cell to its end. */
+	Eraser
 };
 
 /**
@@ -44,6 +48,12 @@ public:
 	int32 GetActiveRoad() const { return ActiveRoad; }
 
 	void SetActiveRoad(int32 RoadIndex);
+
+	/** Decoration the Prop tool puts (an id of the era's set). */
+	const FName& GetSelectedProp() const { return SelectedProp; }
+
+	/** Selects a decoration of the era's set and the Prop tool. */
+	void SelectProp(const FName& PropId);
 
 	/** Applies the tool to a cell. On a tap that changes nothing, LastHint tells why (Editor.Hint.*). */
 	void TapCell(const FIntPoint& Cell);
@@ -78,6 +88,10 @@ private:
 
 	FGameplayTag TapHeadquarters(const FIntPoint& Cell);
 
+	FGameplayTag TapProp(const FIntPoint& Cell);
+
+	FGameplayTag TapEraser(const FIntPoint& Cell);
+
 	/** Replaces the map with one built from the working copy and lets the build grid see it. */
 	void Rebuild();
 
@@ -90,6 +104,8 @@ private:
 	FTDCustomLevel Level;
 
 	FGameplayTag LastHint;
+
+	FName SelectedProp;
 
 	int32 Slot = INDEX_NONE;
 

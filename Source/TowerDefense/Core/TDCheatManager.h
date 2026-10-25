@@ -97,6 +97,10 @@ public:
 	UFUNCTION(Exec)
 	void TDCustomResize(int32 Slot, int32 SizeX, int32 SizeY);
 
+	/** Shows the decoration set of a slot's era and the decorations placed on its level. */
+	UFUNCTION(Exec)
+	void TDCustomProps(int32 Slot = 0);
+
 	/** Plays the level of a slot on the custom level map. */
 	UFUNCTION(Exec)
 	void TDCustomPlay(int32 Slot = 0);

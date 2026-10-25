@@ -6,10 +6,12 @@
 #include "TDLevelEditorWidget.generated.h"
 
 class UButton;
+class UPanelWidget;
+class UTDLevelEditorPropButtonWidget;
 class UTextBlock;
 class UTDLevelEditorSubsystem;
 
-/** Tool panel of the level editor: road and headquarters tools, save, test play, exit, and a status line. */
+/** Tool panel of the level editor: road, headquarters, decoration and eraser tools, save, test play, exit, a status line. */
 UCLASS(Abstract)
 class TOWERDEFENSE_API UTDLevelEditorWidget : public UUserWidget
 {
@@ -33,6 +35,9 @@ private:
 	void HandleHeadquartersClicked();
 
 	UFUNCTION()
+	void HandleEraserClicked();
+
+	UFUNCTION()
 	void HandleSaveClicked();
 
 	UFUNCTION()
@@ -43,6 +48,9 @@ private:
 
 	UTDLevelEditorSubsystem* GetEditor() const;
 
+	/** Fills the palette with a button per decoration of the era's set. */
+	void CreatePropButtons();
+
 protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> FirstRoadButton;
@@ -52,6 +60,13 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> HeadquartersButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> EraserButton;
+
+	/** Palette: gets a PropButtonClass button per decoration (put it in a scroll box for big sets). */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UPanelWidget> PropList;
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> SaveButton;
@@ -70,7 +85,14 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI", meta = (Categories = "Editor"))
 	TMap<FGameplayTag, FText> MessageTexts;
 
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UTDLevelEditorPropButtonWidget> PropButtonClass;
+
 	/** Shown when the level has no problems. Pick the ST_UI entry UI.Editor.Ready. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText ReadyText;
+
+private:
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<UTDLevelEditorPropButtonWidget>> PropButtons;
 };

@@ -84,6 +84,8 @@ private:
 
 	void MarkWaterCells(const TArray<FIntPoint>& WaterCells);
 
+	void BlockCells(const TArray<FIntPoint>& BlockedCells);
+
 	FVector GridOrigin = FVector::ZeroVector;
 
 	FIntPoint GridSize = FIntPoint::ZeroValue;

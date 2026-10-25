@@ -4,6 +4,7 @@
 #include "TDCustomLevelTheme.generated.h"
 
 class UStaticMesh;
+class UTexture2D;
 
 /** One road tile and the board sides its road leaves through when not turned (yaw 0). */
 USTRUCT(BlueprintType)
@@ -54,6 +55,28 @@ struct TOWERDEFENSE_API FTDHeadquartersPiece
 	/** Bottom to top; each stands on the top of the previous one's bounds. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
 	TArray<TObjectPtr<UStaticMesh>> Stack;
+};
+
+/** A decoration the player can put on a cell in the level editor (a tree, a house...). */
+USTRUCT(BlueprintType)
+struct TOWERDEFENSE_API FTDCustomPropType
+{
+	GENERATED_BODY()
+
+	/** Kept in the saved level (FTDCustomProp::PropId): do not rename once players may have used it. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
+	FName Id;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
+	TObjectPtr<UStaticMesh> Mesh;
+
+	/** Fits the model into one cell. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level", meta = (ClampMin = "0.01"))
+	float Scale = 1.0f;
+
+	/** Shown on its button in the editor palette. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
+	TObjectPtr<UTexture2D> Icon;
 };
 
 /**
@@ -116,4 +139,14 @@ struct TOWERDEFENSE_API FTDCustomLevelTheme
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
 	TArray<FTDHeadquartersPiece> HeadquartersPieces;
+
+	/** Decorations of the editor palette, in its order. Each blocks its cell for towers by its collision. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Custom Level")
+	TArray<FTDCustomPropType> Props;
+
+	/** Decoration of the set with this id, nullptr if none. */
+	const FTDCustomPropType* FindProp(const FName& Id) const
+	{
+		return Props.FindByPredicate([&Id](const FTDCustomPropType& Prop) { return Prop.Id == Id; });
+	}
 };

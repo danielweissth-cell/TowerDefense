@@ -2,6 +2,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Core/TDProjectSettings.h"
+#include "Core/TDWorldSettings.h"
 #include "Data/TDCustomLevel.h"
 #include "Data/TDEraData.h"
 #include "Data/TDLevelData.h"
@@ -249,6 +250,27 @@ TArray<AActor*> FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustom
 		}
 	}
 
+	// Decorations stand on the ground of their cell, turned by quarter turns. Their cells are closed for building
+	// even where a low model escapes the obstacle probe.
+	TArray<FIntPoint> PropCells;
+	for (const FTDCustomProp& Prop : Level.Props)
+	{
+		const FTDCustomPropType* PropType = Theme.FindProp(Prop.PropId);
+		if (!PropType || !FTDCustomLevelRules::IsInside(Level, Prop.Cell))
+		{
+			UE_LOG(LogTD, Warning, TEXT("Custom level: decoration %s on %s is not in the set of %s"),
+				*Prop.PropId.ToString(), *Prop.Cell.ToString(), *Level.Era->GetName());
+			continue;
+		}
+		Place(Layer, PropType->Mesh, CellCenter(Prop.Cell), 90.0f * Prop.QuarterTurns, FVector(PropType->Scale),
+			Theme.bCenterMeshes);
+		PropCells.Add(Prop.Cell);
+	}
+	if (ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(World->GetWorldSettings()))
+	{
+		WorldSettings->SetRuntimeBlockedCells(PropCells);
+	}
+
 	// The headquarters: the castle actor takes the enemies (in play only), the theme pieces show it.
 	if (bHasHeadquarters)
 	{
@@ -264,8 +286,10 @@ TArray<AActor*> FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustom
 			}
 			Spawned.Add(Castle);
 		}
+		const float HeadquartersYaw = 90.0f * Level.HeadquartersQuarterTurns;
 		for (const FTDHeadquartersPiece& Piece : Theme.HeadquartersPieces)
 		{
+			const FVector Offset = FRotator(0.0f, HeadquartersYaw, 0.0f).RotateVector(FVector(Piece.Offset.X, Piece.Offset.Y, 0.0f));
 			float Height = Piece.BaseHeight;
 			for (UStaticMesh* Mesh : Piece.Stack)
 			{
@@ -273,8 +297,8 @@ TArray<AActor*> FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustom
 				{
 					continue;
 				}
-				const FVector Location = HeadquartersCenter + FVector(Piece.Offset.X, Piece.Offset.Y, Height);
-				Place(Layer, Mesh, Location, Piece.Yaw, FVector(Piece.Scale), Theme.bCenterMeshes);
+				const FVector Location = HeadquartersCenter + Offset + FVector(0.0f, 0.0f, Height);
+				Place(Layer, Mesh, Location, Piece.Yaw + HeadquartersYaw, FVector(Piece.Scale), Theme.bCenterMeshes);
 				Height += Mesh->GetBoundingBox().GetSize().Z * Piece.Scale;
 			}
 		}
@@ -335,10 +359,5 @@ TArray<AActor*> FTDCustomLevelBuilder::BuildWorld(UWorld* World, const FTDCustom
 		}
 	}
 
-	if (!Level.Props.IsEmpty())
-	{
-		UE_LOG(LogTD, Warning, TEXT("Custom level: %d props are not drawn yet (no prop set in the era theme)"),
-			Level.Props.Num());
-	}
 	return Spawned;
 }
