@@ -453,7 +453,7 @@ void UTDLevelEditorSubsystem::TestPlay()
 	Save();
 	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())
 	{
-		CustomLevels->PlayLevel(Slot);
+		CustomLevels->PlayLevel(Slot, true);
 	}
 }
 

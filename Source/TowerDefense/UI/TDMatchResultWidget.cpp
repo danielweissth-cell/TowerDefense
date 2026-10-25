@@ -27,6 +27,10 @@ void UTDMatchResultWidget::NativeConstruct()
 	RestartButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleRestartClicked);
 	NextLevelButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleNextLevelClicked);
 	MainMenuButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleMainMenuClicked);
+	BackToEditorButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleBackToEditorClicked);
+	const ATDPlayerController* TDPlayerController = GetOwningPlayer<ATDPlayerController>();
+	BackToEditorPanel->SetVisibility(TDPlayerController && TDPlayerController->CanReturnToLevelEditor()
+		? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 }
 
 void UTDMatchResultWidget::HandleNextLevelClicked()
@@ -42,6 +46,14 @@ void UTDMatchResultWidget::HandleRestartClicked()
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->RestartMatch();
+	}
+}
+
+void UTDMatchResultWidget::HandleBackToEditorClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->ReturnToLevelEditor();
 	}
 }
 

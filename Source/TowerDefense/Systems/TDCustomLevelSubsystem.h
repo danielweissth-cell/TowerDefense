@@ -35,10 +35,10 @@ public:
 	bool IsSlotUsed(int32 Slot) const;
 
 	/**
-	 * Starts a new level of an era in a slot (replacing what was there). Gold and lives come from the era's first
-	 * level. Returns false for a bad slot or era.
+	 * Starts a new level of an era in a slot (replacing what was there). Gold, lives and waves come from the era's first
+	 * level; GridSize ZeroValue = CustomLevelGridSize. Returns false for a bad slot or era.
 	 */
-	bool CreateLevel(int32 Slot, UTDEraData* Era);
+	bool CreateLevel(int32 Slot, UTDEraData* Era, const FIntPoint& GridSize = FIntPoint::ZeroValue);
 
 	/** Stores a level in a slot and saves. */
 	bool SaveLevel(int32 Slot, const FTDCustomLevel& Level);
@@ -46,14 +46,26 @@ public:
 	/** Empties a slot and saves. */
 	void DeleteLevel(int32 Slot);
 
-	/** Opens the custom level map with the level of a slot. Returns false for an unused slot or no map in the settings. */
-	bool PlayLevel(int32 Slot);
+	/**
+	 * Opens the custom level map with the level of a slot; bFromEditor = a test play the player can leave back to the
+	 * editor. Returns false for an unused slot or no map in the settings.
+	 */
+	bool PlayLevel(int32 Slot, bool bFromEditor = false);
 
 	/** Opens the level of a slot in the level editor (the custom level map with the editor game mode). */
 	bool EditLevel(int32 Slot);
 
 	/** True while the custom level map is open in the level editor rather than for play. */
 	bool IsEditing() const { return bIsEditing; }
+
+	/** True while a level started by the editor's Test button is played (pause and result offer the way back). */
+	bool IsTestPlay() const { return bIsTestPlay; }
+
+	/** Opens the editor again on the level being test played. */
+	bool ReturnToEditor();
+
+	/** True once after the player left a custom level for the main menu, which then opens My Levels. */
+	bool ConsumeReturnToMyLevels();
 
 	/** Slot the custom level map shows, INDEX_NONE before any. */
 	int32 GetPlayingSlot() const { return PlayingSlot; }
@@ -95,6 +107,11 @@ private:
 	int32 PlayingSlot = INDEX_NONE;
 
 	bool bIsEditing = false;
+
+	bool bIsTestPlay = false;
+
+	/** Set when a custom level opens; the main menu takes it to open My Levels. */
+	bool bReturnToMyLevels = false;
 
 	FDelegateHandle PostWorldInitializationHandle;
 	FDelegateHandle WorldInitializedActorsHandle;

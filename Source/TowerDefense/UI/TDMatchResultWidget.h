@@ -32,6 +32,9 @@ private:
 	UFUNCTION()
 	void HandleMainMenuClicked();
 
+	UFUNCTION()
+	void HandleBackToEditorClicked();
+
 protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UTextBlock> ResultText;
@@ -48,6 +51,13 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> MainMenuButton;
+
+	/** Holds BackToEditorButton; shown only for a test play started by the level editor. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UWidget> BackToEditorPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> BackToEditorButton;
 
 	/** Pick the ST_UI entry UI.Result.Victory. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

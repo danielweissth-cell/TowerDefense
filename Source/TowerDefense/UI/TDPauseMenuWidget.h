@@ -28,6 +28,9 @@ private:
 	UFUNCTION()
 	void HandleMainMenuClicked();
 
+	UFUNCTION()
+	void HandleBackToEditorClicked();
+
 protected:
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> SettingsButton;
@@ -40,4 +43,11 @@ protected:
 
 	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> MainMenuButton;
+
+	/** Holds BackToEditorButton; shown only for a test play started by the level editor. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UWidget> BackToEditorPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> BackToEditorButton;
 };

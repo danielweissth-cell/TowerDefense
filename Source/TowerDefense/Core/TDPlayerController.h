@@ -96,6 +96,14 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TD|Match")
 	void StartNextLevel();
 
+	/** True while a level started by the level editor's Test button is played. */
+	UFUNCTION(BlueprintPure, Category = "TD|Match")
+	bool CanReturnToLevelEditor() const;
+
+	/** Opens the level editor again on the level being test played (pause and end screen button). */
+	UFUNCTION(BlueprintCallable, Category = "TD|Match")
+	void ReturnToLevelEditor();
+
 	/** Leaves the level for the main menu (pause and end screen button). */
 	UFUNCTION(BlueprintCallable, Category = "TD|Match")
 	void ReturnToMainMenu();

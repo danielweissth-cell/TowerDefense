@@ -38,7 +38,7 @@ void UTDCustomLevelSubsystem::Deinitialize()
 	Super::Deinitialize();
 }
 
-bool UTDCustomLevelSubsystem::PlayLevel(int32 Slot)
+bool UTDCustomLevelSubsystem::PlayLevel(int32 Slot, bool bFromEditor)
 {
 	const TSoftObjectPtr<UWorld>& Map = GetDefault<UTDProjectSettings>()->CustomLevelMap;
 	if (!IsSlotUsed(Slot) || Map.IsNull())
@@ -49,6 +49,8 @@ bool UTDCustomLevelSubsystem::PlayLevel(int32 Slot)
 
 	PlayingSlot = Slot;
 	bIsEditing = false;
+	bIsTestPlay = bFromEditor;
+	bReturnToMyLevels = true;
 	UGameplayStatics::OpenLevelBySoftObjectPtr(this, Map);
 	return true;
 }
@@ -64,6 +66,8 @@ bool UTDCustomLevelSubsystem::EditLevel(int32 Slot)
 
 	PlayingSlot = Slot;
 	bIsEditing = true;
+	bIsTestPlay = false;
+	bReturnToMyLevels = true;
 	const FString Options = FString::Printf(TEXT("game=%s"), *Settings->CustomLevelEditorGameMode.ToString());
 	UGameplayStatics::OpenLevelBySoftObjectPtr(this, Settings->CustomLevelMap, true, Options);
 	return true;
@@ -127,7 +131,19 @@ bool UTDCustomLevelSubsystem::IsSlotUsed(int32 Slot) const
 	return Level && Level->IsUsed();
 }
 
-bool UTDCustomLevelSubsystem::CreateLevel(int32 Slot, UTDEraData* Era)
+bool UTDCustomLevelSubsystem::ReturnToEditor()
+{
+	return bIsTestPlay && EditLevel(PlayingSlot);
+}
+
+bool UTDCustomLevelSubsystem::ConsumeReturnToMyLevels()
+{
+	const bool bResult = bReturnToMyLevels;
+	bReturnToMyLevels = false;
+	return bResult;
+}
+
+bool UTDCustomLevelSubsystem::CreateLevel(int32 Slot, UTDEraData* Era, const FIntPoint& GridSize)
 {
 	if (!SaveGame->Levels.IsValidIndex(Slot) || !IsValid(Era) || Era->Levels.IsEmpty() || !IsValid(Era->Levels[0]))
 	{
@@ -139,6 +155,8 @@ bool UTDCustomLevelSubsystem::CreateLevel(int32 Slot, UTDEraData* Era)
 	Level.Era = Era;
 	Level.StartingGold = Era->Levels[0]->StartingGold;
 	Level.StartingLives = Era->Levels[0]->StartingLives;
+	Level.Waves = Era->Levels[0]->Waves;
+	Level.GridSize = GridSize == FIntPoint::ZeroValue ? GetDefault<UTDProjectSettings>()->CustomLevelGridSize : GridSize;
 	return SaveLevel(Slot, Level);
 }
 

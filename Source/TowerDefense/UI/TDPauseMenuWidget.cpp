@@ -13,6 +13,10 @@ void UTDPauseMenuWidget::NativeConstruct()
 	ResumeButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleResumeClicked);
 	RestartButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleRestartClicked);
 	MainMenuButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleMainMenuClicked);
+	BackToEditorButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleBackToEditorClicked);
+	const ATDPlayerController* TDPlayerController = GetOwningPlayer<ATDPlayerController>();
+	BackToEditorPanel->SetVisibility(TDPlayerController && TDPlayerController->CanReturnToLevelEditor()
+		? ESlateVisibility::SelfHitTestInvisible : ESlateVisibility::Collapsed);
 }
 
 void UTDPauseMenuWidget::HandleResumeClicked()
@@ -28,6 +32,14 @@ void UTDPauseMenuWidget::HandleRestartClicked()
 	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
 	{
 		PlayerController->RestartMatch();
+	}
+}
+
+void UTDPauseMenuWidget::HandleBackToEditorClicked()
+{
+	if (ATDPlayerController* PlayerController = GetOwningPlayer<ATDPlayerController>())
+	{
+		PlayerController->ReturnToLevelEditor();
 	}
 }
 

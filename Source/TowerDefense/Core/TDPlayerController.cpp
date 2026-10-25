@@ -13,6 +13,7 @@
 #include "Level/TDRangeIndicator.h"
 #include "Misc/CoreDelegates.h"
 #include "Systems/TDBuildGridSubsystem.h"
+#include "Systems/TDCustomLevelSubsystem.h"
 #include "Systems/TDSettingsSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TowerDefense.h"
@@ -372,6 +373,20 @@ void ATDPlayerController::StartNextLevel()
 	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
 	{
 		GameMode->StartNextLevel();
+	}
+}
+
+bool ATDPlayerController::CanReturnToLevelEditor() const
+{
+	const UTDCustomLevelSubsystem* CustomLevels = GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+	return CustomLevels && CustomLevels->IsTestPlay();
+}
+
+void ATDPlayerController::ReturnToLevelEditor()
+{
+	if (UTDCustomLevelSubsystem* CustomLevels = GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())
+	{
+		CustomLevels->ReturnToEditor();
 	}
 }
 
