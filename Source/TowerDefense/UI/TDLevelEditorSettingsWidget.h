@@ -1,31 +1,27 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Blueprint/UserWidget.h"
+#include "UI/TDLevelEditorModalWidget.h"
 #include "TDLevelEditorSettingsWidget.generated.h"
 
 class UButton;
 class UEditableTextBox;
 class UPanelWidget;
 class UTDLevelEditorSizeButtonWidget;
-class UTDLevelEditorSubsystem;
 class UTextBlock;
 
 /**
  * Level settings window of the level editor: name, starting gold and lives, board size (asks first when a smaller board
- * would remove something). Blocks taps on the board while open.
+ * would remove something).
  */
 UCLASS(Abstract)
-class TOWERDEFENSE_API UTDLevelEditorSettingsWidget : public UUserWidget
+class TOWERDEFENSE_API UTDLevelEditorSettingsWidget : public UTDLevelEditorModalWidget
 {
 	GENERATED_BODY()
 
 protected:
 	virtual void NativeConstruct() override;
 	virtual void NativeDestruct() override;
-	virtual FReply NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
-	virtual FReply NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent) override;
-	virtual FReply NativeOnMouseWheel(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent) override;
 
 private:
 	UFUNCTION()
@@ -59,8 +55,6 @@ private:
 	void HandleSizeClicked(FIntPoint Size);
 
 	void CreateSizeButtons();
-
-	UTDLevelEditorSubsystem* GetEditor() const;
 
 protected:
 	/** Hint text shown while empty: pick the ST_UI entry UI.Editor.NameHint in the designer. */

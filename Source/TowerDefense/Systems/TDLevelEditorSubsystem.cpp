@@ -131,6 +131,165 @@ void UTDLevelEditorSubsystem::ResizeBoard(const FIntPoint& NewSize)
 	MarkChanged();
 }
 
+FTDWaveGroup UTDLevelEditorSubsystem::MakeNewGroup() const
+{
+	const UTDProjectSettings* Settings = GetDefault<UTDProjectSettings>();
+	FTDWaveGroup Group;
+	Group.Enemy = Level.Era->Enemies.IsEmpty() ? nullptr : Level.Era->Enemies[0];
+	Group.Count = Settings->CustomLevelNewGroupCount;
+	const TArray<float>& Intervals = Settings->CustomLevelSpawnIntervals;
+	Group.SpawnInterval = Intervals.IsEmpty() ? 1.0f : Intervals[Intervals.Num() / 2];
+	return Group;
+}
+
+FTDWaveGroup* UTDLevelEditorSubsystem::FindGroup(int32 WaveIndex, int32 GroupIndex)
+{
+	return bIsActive && Level.Waves.IsValidIndex(WaveIndex) && Level.Waves[WaveIndex].Groups.IsValidIndex(GroupIndex)
+		? &Level.Waves[WaveIndex].Groups[GroupIndex]
+		: nullptr;
+}
+
+int32 UTDLevelEditorSubsystem::AddWave()
+{
+	if (!bIsActive || Level.Waves.Num() >= GetDefault<UTDProjectSettings>()->CustomLevelMaxWaves)
+	{
+		return INDEX_NONE;
+	}
+
+	FTDWave Wave;
+	if (Level.Waves.IsEmpty())
+	{
+		Wave.Groups.Add(MakeNewGroup());
+	}
+	else
+	{
+		Wave = Level.Waves.Last();
+	}
+	const int32 WaveIndex = Level.Waves.Add(Wave);
+	MarkSettingsChanged();
+	return WaveIndex;
+}
+
+void UTDLevelEditorSubsystem::RemoveWave(int32 WaveIndex)
+{
+	if (bIsActive && Level.Waves.IsValidIndex(WaveIndex))
+	{
+		Level.Waves.RemoveAt(WaveIndex);
+		MarkSettingsChanged();
+	}
+}
+
+void UTDLevelEditorSubsystem::AddWaveGroup(int32 WaveIndex)
+{
+	if (bIsActive && Level.Waves.IsValidIndex(WaveIndex)
+		&& Level.Waves[WaveIndex].Groups.Num() < GetDefault<UTDProjectSettings>()->CustomLevelMaxWaveGroups)
+	{
+		Level.Waves[WaveIndex].Groups.Add(MakeNewGroup());
+		MarkSettingsChanged();
+	}
+}
+
+void UTDLevelEditorSubsystem::RemoveWaveGroup(int32 WaveIndex, int32 GroupIndex)
+{
+	if (FindGroup(WaveIndex, GroupIndex))
+	{
+		Level.Waves[WaveIndex].Groups.RemoveAt(GroupIndex);
+		MarkSettingsChanged();
+	}
+}
+
+void UTDLevelEditorSubsystem::SetGroupEnemy(int32 WaveIndex, int32 GroupIndex, UTDEnemyData* Enemy)
+{
+	FTDWaveGroup* Group = FindGroup(WaveIndex, GroupIndex);
+	if (Group && Enemy && Group->Enemy != Enemy && Level.Era->Enemies.Contains(Enemy))
+	{
+		Group->Enemy = Enemy;
+		MarkSettingsChanged();
+	}
+}
+
+void UTDLevelEditorSubsystem::ChangeGroupCount(int32 WaveIndex, int32 GroupIndex, int32 Steps)
+{
+	FTDWaveGroup* Group = FindGroup(WaveIndex, GroupIndex);
+	const int32 Count = Group ? FMath::Clamp(Group->Count + Steps, 1, GetDefault<UTDProjectSettings>()->CustomLevelMaxGroupCount) : 0;
+	if (Group && Count != Group->Count)
+	{
+		Group->Count = Count;
+		MarkSettingsChanged();
+	}
+}
+
+int32 UTDLevelEditorSubsystem::FindSpawnIntervalIndex(float SpawnInterval)
+{
+	const TArray<float>& Intervals = GetDefault<UTDProjectSettings>()->CustomLevelSpawnIntervals;
+	int32 Closest = 0;
+	for (int32 Index = 1; Index < Intervals.Num(); ++Index)
+	{
+		if (FMath::Abs(Intervals[Index] - SpawnInterval) < FMath::Abs(Intervals[Closest] - SpawnInterval))
+		{
+			Closest = Index;
+		}
+	}
+	return Closest;
+}
+
+void UTDLevelEditorSubsystem::CycleGroupSpawnInterval(int32 WaveIndex, int32 GroupIndex)
+{
+	const TArray<float>& Intervals = GetDefault<UTDProjectSettings>()->CustomLevelSpawnIntervals;
+	if (FTDWaveGroup* Group = Intervals.IsEmpty() ? nullptr : FindGroup(WaveIndex, GroupIndex))
+	{
+		Group->SpawnInterval = Intervals[(FindSpawnIntervalIndex(Group->SpawnInterval) + 1) % Intervals.Num()];
+		MarkSettingsChanged();
+	}
+}
+
+void UTDLevelEditorSubsystem::ChangeGroupStartDelay(int32 WaveIndex, int32 GroupIndex, int32 Steps)
+{
+	const UTDProjectSettings* Settings = GetDefault<UTDProjectSettings>();
+	FTDWaveGroup* Group = FindGroup(WaveIndex, GroupIndex);
+	if (!Group)
+	{
+		return;
+	}
+
+	const float Delay = FMath::Clamp(Group->StartDelay + Steps * Settings->CustomLevelStartDelayStep, 0.0f,
+		Settings->CustomLevelMaxStartDelay);
+	if (!FMath::IsNearlyEqual(Delay, Group->StartDelay))
+	{
+		Group->StartDelay = Delay;
+		MarkSettingsChanged();
+	}
+}
+
+int32 UTDLevelEditorSubsystem::GetRoadCount() const
+{
+	int32 Count = 0;
+	for (const FTDCustomRoad& Road : Level.Roads)
+	{
+		Count += Road.Cells.IsEmpty() ? 0 : 1;
+	}
+	return Count;
+}
+
+void UTDLevelEditorSubsystem::CycleGroupRoad(int32 WaveIndex, int32 GroupIndex)
+{
+	FTDWaveGroup* Group = FindGroup(WaveIndex, GroupIndex);
+	if (!Group)
+	{
+		return;
+	}
+
+	// Any route, then road 0, road 1...: the route ids of the roads (FTDCustomLevelBuilder).
+	int32 RoadIndex = INDEX_NONE;
+	if (!Group->PathId.IsNone())
+	{
+		LexTryParseString(RoadIndex, *Group->PathId.ToString());
+	}
+	RoadIndex = RoadIndex + 1 < GetRoadCount() ? RoadIndex + 1 : INDEX_NONE;
+	Group->PathId = RoadIndex == INDEX_NONE ? NAME_None : FName(*FString::FromInt(RoadIndex));
+	MarkSettingsChanged();
+}
+
 void UTDLevelEditorSubsystem::TapCell(const FIntPoint& Cell)
 {
 	if (!bIsActive || !FTDCustomLevelRules::IsInside(Level, Cell))

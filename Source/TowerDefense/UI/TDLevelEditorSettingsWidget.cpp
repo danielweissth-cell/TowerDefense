@@ -5,7 +5,6 @@
 #include "Components/PanelWidget.h"
 #include "Components/TextBlock.h"
 #include "Core/TDProjectSettings.h"
-#include "Engine/World.h"
 #include "Systems/TDLevelEditorSubsystem.h"
 #include "UI/TDLevelEditorSizeButtonWidget.h"
 
@@ -40,27 +39,6 @@ void UTDLevelEditorSettingsWidget::NativeDestruct()
 	}
 
 	Super::NativeDestruct();
-}
-
-FReply UTDLevelEditorSettingsWidget::NativeOnMouseButtonDown(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
-{
-	// A modal window: taps on its dimmed background must not reach the board behind it.
-	return FReply::Handled();
-}
-
-FReply UTDLevelEditorSettingsWidget::NativeOnTouchStarted(const FGeometry& InGeometry, const FPointerEvent& InGestureEvent)
-{
-	return FReply::Handled();
-}
-
-FReply UTDLevelEditorSettingsWidget::NativeOnMouseWheel(const FGeometry& InGeometry, const FPointerEvent& InMouseEvent)
-{
-	return FReply::Handled();
-}
-
-UTDLevelEditorSubsystem* UTDLevelEditorSettingsWidget::GetEditor() const
-{
-	return GetWorld() ? GetWorld()->GetSubsystem<UTDLevelEditorSubsystem>() : nullptr;
 }
 
 void UTDLevelEditorSettingsWidget::CreateSizeButtons()

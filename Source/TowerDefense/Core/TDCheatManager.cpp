@@ -307,6 +307,33 @@ void UTDCheatManager::TDCustomSetStats(int32 Slot, int32 Gold, int32 Lives)
 	TDCustomShow();
 }
 
+void UTDCheatManager::TDCustomWaves(int32 Slot)
+{
+	const UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+	const FTDCustomLevel* Level = CustomLevels ? CustomLevels->GetLevel(Slot) : nullptr;
+	if (!Level || !Level->IsUsed())
+	{
+		UE_LOG(LogTD, Error, TEXT("TDCustomWaves: slot %d is empty"), Slot);
+		return;
+	}
+
+	FString Text = FString::Printf(TEXT("Slot %d waves (%d):"), Slot, Level->Waves.Num());
+	for (int32 WaveIndex = 0; WaveIndex < Level->Waves.Num(); ++WaveIndex)
+	{
+		Text += FString::Printf(TEXT("\n%d:"), WaveIndex + 1);
+		for (const FTDWaveGroup& Group : Level->Waves[WaveIndex].Groups)
+		{
+			Text += FString::Printf(TEXT(" [%s x%d every %.1fs after %.0fs road %s]"), *GetNameSafe(Group.Enemy), Group.Count,
+				Group.SpawnInterval, Group.StartDelay, Group.PathId.IsNone() ? TEXT("any") : *Group.PathId.ToString());
+		}
+	}
+	UE_LOG(LogTD, Log, TEXT("%s"), *Text);
+	if (GEngine)
+	{
+		GEngine->AddOnScreenDebugMessage(INDEX_NONE, TDCheatManager::ProgressMessageSeconds, FColor::Yellow, Text);
+	}
+}
+
 void UTDCheatManager::TDCustomPlay(int32 Slot)
 {
 	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())

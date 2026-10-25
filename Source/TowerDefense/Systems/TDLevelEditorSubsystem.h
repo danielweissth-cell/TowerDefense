@@ -7,6 +7,8 @@
 #include "TDLevelEditorSubsystem.generated.h"
 
 class AActor;
+class UTDEnemyData;
+struct FTDWaveGroup;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FTDOnLevelEditorChanged);
 
@@ -70,6 +72,36 @@ public:
 	/** Changes the board size; what falls outside is removed. */
 	void ResizeBoard(const FIntPoint& NewSize);
 
+	/** Adds a wave: a copy of the last one, or one group of the era's first enemy. Returns its index, INDEX_NONE at the limit. */
+	int32 AddWave();
+
+	void RemoveWave(int32 WaveIndex);
+
+	/** Adds a group of the era's first enemy to a wave (up to CustomLevelMaxWaveGroups). */
+	void AddWaveGroup(int32 WaveIndex);
+
+	void RemoveWaveGroup(int32 WaveIndex, int32 GroupIndex);
+
+	void SetGroupEnemy(int32 WaveIndex, int32 GroupIndex, UTDEnemyData* Enemy);
+
+	/** Changes how many enemies a group has, within 1..CustomLevelMaxGroupCount. */
+	void ChangeGroupCount(int32 WaveIndex, int32 GroupIndex, int32 Steps);
+
+	/** Switches a group to the next of the CustomLevelSpawnIntervals. */
+	void CycleGroupSpawnInterval(int32 WaveIndex, int32 GroupIndex);
+
+	/** Index in CustomLevelSpawnIntervals closest to a group's interval. */
+	static int32 FindSpawnIntervalIndex(float SpawnInterval);
+
+	/** Changes a group's start delay by Steps of CustomLevelStartDelayStep. */
+	void ChangeGroupStartDelay(int32 WaveIndex, int32 GroupIndex, int32 Steps);
+
+	/** Switches a group's road: any, then each road the level has. */
+	void CycleGroupRoad(int32 WaveIndex, int32 GroupIndex);
+
+	/** Roads the level has (with at least one cell). */
+	int32 GetRoadCount() const;
+
 	/** Applies the tool to a cell. On a tap that changes nothing, LastHint tells why (Editor.Hint.*). */
 	void TapCell(const FIntPoint& Cell);
 
@@ -113,8 +145,13 @@ private:
 	/** Records a change of the board and rebuilds the map. */
 	void MarkChanged();
 
-	/** Records a change that does not show on the map (name, gold, lives). */
+	/** Records a change that does not show on the map (name, gold, lives, waves). */
 	void MarkSettingsChanged();
+
+	FTDWaveGroup* FindGroup(int32 WaveIndex, int32 GroupIndex);
+
+	/** A group of the era's first enemy with the default count and interval. */
+	FTDWaveGroup MakeNewGroup() const;
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AActor>> SpawnedActors;

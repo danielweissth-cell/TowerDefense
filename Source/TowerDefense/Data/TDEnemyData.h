@@ -7,6 +7,7 @@
 #include "TDEnemyData.generated.h"
 
 class ATDEnemyBase;
+class UTexture2D;
 struct FTDEnemyStatsRow;
 
 /** Describes one enemy type: which actor to spawn and where its balance numbers are. */
@@ -18,6 +19,14 @@ class TOWERDEFENSE_API UTDEnemyData : public UPrimaryDataAsset
 public:
 	/** Balance row of this enemy, or nullptr if the row is not set or missing. */
 	const FTDEnemyStatsRow* FindStats() const;
+
+	/** Enemy name shown to the player (level editor waves). Pick an ST_Enemies entry. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy")
+	FText DisplayName;
+
+	/** Picture of the enemy in the level editor waves. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy")
+	TObjectPtr<UTexture2D> Icon;
 
 	/** Blueprint with the enemy's look (mesh, effects). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Enemy")

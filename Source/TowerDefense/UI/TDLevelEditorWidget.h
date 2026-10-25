@@ -41,6 +41,9 @@ private:
 	void HandleSettingsClicked();
 
 	UFUNCTION()
+	void HandleWavesClicked();
+
+	UFUNCTION()
 	void HandleSaveClicked();
 
 	UFUNCTION()
@@ -75,6 +78,9 @@ protected:
 	TObjectPtr<UButton> SettingsButton;
 
 	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> WavesButton;
+
+	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> SaveButton;
 
 	UPROPERTY(meta = (BindWidget))
@@ -97,6 +103,10 @@ protected:
 	/** Level settings window (name, gold, lives, board size). */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UUserWidget> SettingsClass;
+
+	/** Waves window. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> WavesClass;
 
 	/** Shown when the level has no problems. Pick the ST_UI entry UI.Editor.Ready. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

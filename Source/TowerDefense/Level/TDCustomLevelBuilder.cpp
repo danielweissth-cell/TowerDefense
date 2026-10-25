@@ -105,6 +105,18 @@ UTDLevelData* FTDCustomLevelBuilder::CreateLevelData(UObject* Outer, const FTDCu
 	LevelData->StartingGold = Level.StartingGold;
 	LevelData->StartingLives = Level.StartingLives;
 	LevelData->Waves = Level.Waves;
+	for (FTDWave& Wave : LevelData->Waves)
+	{
+		for (FTDWaveGroup& Group : Wave.Groups)
+		{
+			int32 RoadIndex = INDEX_NONE;
+			if (!Group.PathId.IsNone() && (!LexTryParseString(RoadIndex, *Group.PathId.ToString())
+				|| !FTDCustomLevelRules::DoesRoadReachHeadquarters(Level, RoadIndex)))
+			{
+				Group.PathId = NAME_None;
+			}
+		}
+	}
 	return LevelData;
 }
 

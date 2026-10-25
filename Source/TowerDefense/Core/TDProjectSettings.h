@@ -76,6 +76,33 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
 	int32 CustomLevelNameMaxLength = 24;
 
+	/** Waves a custom level may have. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelMaxWaves = 30;
+
+	/** Enemy groups a wave of a custom level may have. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelMaxWaveGroups = 4;
+
+	/** Enemies a group of a custom level wave may have. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelMaxGroupCount = 50;
+
+	/** Enemies a new group starts with. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelNewGroupCount = 5;
+
+	/** Seconds between enemies of a group the player picks from (often, normal, rarely). */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
+	TArray<float> CustomLevelSpawnIntervals = {0.5f, 1.0f, 2.0f};
+
+	/** Step and limit of a group's start delay, seconds. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "0.1"))
+	float CustomLevelStartDelayStep = 1.0f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "0"))
+	float CustomLevelMaxStartDelay = 30.0f;
+
 	/** Game mode of the level editor on the custom level map (no waves; editor controller and HUD). */
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
 	TSoftClassPtr<AGameModeBase> CustomLevelEditorGameMode;

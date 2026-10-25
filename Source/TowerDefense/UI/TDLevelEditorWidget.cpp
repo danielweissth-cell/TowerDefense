@@ -20,6 +20,7 @@ void UTDLevelEditorWidget::NativeConstruct()
 	HeadquartersButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleHeadquartersClicked);
 	EraserButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleEraserClicked);
 	SettingsButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSettingsClicked);
+	WavesButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleWavesClicked);
 	SaveButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSaveClicked);
 	TestButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleTestClicked);
 	ExitButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleExitClicked);
@@ -139,6 +140,15 @@ void UTDLevelEditorWidget::HandleSettingsClicked()
 	if (HUD && ensureMsgf(SettingsClass, TEXT("SettingsClass is not set in %s"), *GetName()))
 	{
 		HUD->PushWidget(ETDUILayer::Menu, SettingsClass);
+	}
+}
+
+void UTDLevelEditorWidget::HandleWavesClicked()
+{
+	ATDHUD* HUD = GetOwningPlayer() ? GetOwningPlayer()->GetHUD<ATDHUD>() : nullptr;
+	if (HUD && ensureMsgf(WavesClass, TEXT("WavesClass is not set in %s"), *GetName()))
+	{
+		HUD->PushWidget(ETDUILayer::Menu, WavesClass);
 	}
 }
 

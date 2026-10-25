@@ -39,6 +39,7 @@ namespace TDGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Problem_RoadNotConnected, "Editor.Problem.RoadNotConnected", "A road does not reach the headquarters or another road that does.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Problem_RoadNotFromEdge, "Editor.Problem.RoadNotFromEdge", "A road does not start on the board edge (after a resize).");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Problem_NoWaves, "Editor.Problem.NoWaves", "The level has no waves.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Problem_EmptyWave, "Editor.Problem.EmptyWave", "A wave has no enemy groups.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_StartAtEdge, "Editor.Hint.StartAtEdge", "A road starts on a cell at the board edge.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_CellTaken, "Editor.Hint.CellTaken", "The cell is taken by a road, the headquarters or a decoration.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Editor_Hint_NotNextToRoad, "Editor.Hint.NotNextToRoad", "A road grows only in a straight line from its last cell.");

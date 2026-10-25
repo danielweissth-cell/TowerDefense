@@ -120,6 +120,10 @@ FGameplayTagContainer FTDCustomLevelRules::GetProblems(const FTDCustomLevel& Lev
 	{
 		Problems.AddTag(TDGameplayTags::Editor_Problem_NoWaves);
 	}
+	if (Level.Waves.ContainsByPredicate([](const FTDWave& Wave) { return Wave.Groups.IsEmpty(); }))
+	{
+		Problems.AddTag(TDGameplayTags::Editor_Problem_EmptyWave);
+	}
 	return Problems;
 }
 

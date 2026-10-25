@@ -105,6 +105,10 @@ public:
 	UFUNCTION(Exec)
 	void TDCustomSetStats(int32 Slot, int32 Gold, int32 Lives);
 
+	/** Shows the waves of a slot's level: per group the enemy, count, interval, start delay and road. */
+	UFUNCTION(Exec)
+	void TDCustomWaves(int32 Slot = 0);
+
 	/** Plays the level of a slot on the custom level map. */
 	UFUNCTION(Exec)
 	void TDCustomPlay(int32 Slot = 0);
