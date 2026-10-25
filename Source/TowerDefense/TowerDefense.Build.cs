@@ -19,6 +19,7 @@ public class TowerDefense : ModuleRules
 			"EnhancedInput",
 			"GameplayTags",
 			"Niagara",
+			"SlateCore",
 			"UMG"
 		});
 	}

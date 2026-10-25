@@ -291,6 +291,22 @@ void UTDCheatManager::TDCustomProps(int32 Slot)
 	}
 }
 
+void UTDCheatManager::TDCustomSetStats(int32 Slot, int32 Gold, int32 Lives)
+{
+	UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+	if (!CustomLevels || !CustomLevels->IsSlotUsed(Slot) || Gold < 0 || Lives < 1)
+	{
+		UE_LOG(LogTD, Error, TEXT("TDCustomSetStats: slot %d is empty, or gold %d / lives %d is not allowed"), Slot, Gold, Lives);
+		return;
+	}
+
+	FTDCustomLevel Level = *CustomLevels->GetLevel(Slot);
+	Level.StartingGold = Gold;
+	Level.StartingLives = Lives;
+	CustomLevels->SaveLevel(Slot, Level);
+	TDCustomShow();
+}
+
 void UTDCheatManager::TDCustomPlay(int32 Slot)
 {
 	if (UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>())

@@ -8,6 +8,7 @@
 #include "InputAction.h"
 #include "InputActionValue.h"
 #include "Level/TDPath.h"
+#include "Systems/TDBuildGridSubsystem.h"
 #include "TowerDefense.h"
 
 namespace TDCameraPawn
@@ -50,6 +51,18 @@ void ATDCameraPawn::BeginPlay()
 	SnapToGround();
 	CalculateMovementBounds();
 	UpdateFocusDistance();
+	if (UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>())
+	{
+		Grid->OnCellChanged.AddUObject(this, &ThisClass::HandleGridCellChanged);
+	}
+}
+
+void ATDCameraPawn::HandleGridCellChanged(FIntPoint Cell)
+{
+	if (Cell == FIntPoint::NoneValue)
+	{
+		CalculateMovementBounds();
+	}
 }
 
 void ATDCameraPawn::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -213,6 +226,13 @@ void ATDCameraPawn::CalculateMovementBounds()
 	{
 		MovementBounds += Path->GetComponentsBoundingBox(true);
 	}
+	const UTDBuildGridSubsystem* Grid = GetWorld()->GetSubsystem<UTDBuildGridSubsystem>();
+	if (Grid && Grid->GetGridSize().X > 0 && Grid->GetGridSize().Y > 0)
+	{
+		const FIntPoint LastCell = Grid->GetGridSize() - FIntPoint(1, 1);
+		MovementBounds += Grid->GetCellCenter(FIntPoint::ZeroValue);
+		MovementBounds += Grid->GetCellCenter(LastCell);
+	}
 
 	if (MovementBounds.IsValid)
 	{
@@ -221,7 +241,7 @@ void ATDCameraPawn::CalculateMovementBounds()
 	}
 	else
 	{
-		UE_LOG(LogTD, Warning, TEXT("Camera found no ATDPath in the level, movement is not limited"));
+		UE_LOG(LogTD, Warning, TEXT("Camera found no ATDPath and no build grid in the level, movement is not limited"));
 	}
 }
 

@@ -101,6 +101,10 @@ public:
 	UFUNCTION(Exec)
 	void TDCustomProps(int32 Slot = 0);
 
+	/** Sets the starting gold and lives of a slot's level (no limits) and shows the slots. */
+	UFUNCTION(Exec)
+	void TDCustomSetStats(int32 Slot, int32 Gold, int32 Lives);
+
 	/** Plays the level of a slot on the custom level map. */
 	UFUNCTION(Exec)
 	void TDCustomPlay(int32 Slot = 0);

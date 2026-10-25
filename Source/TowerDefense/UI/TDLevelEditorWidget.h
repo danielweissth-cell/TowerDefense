@@ -38,6 +38,9 @@ private:
 	void HandleEraserClicked();
 
 	UFUNCTION()
+	void HandleSettingsClicked();
+
+	UFUNCTION()
 	void HandleSaveClicked();
 
 	UFUNCTION()
@@ -69,6 +72,9 @@ protected:
 	TObjectPtr<UPanelWidget> PropList;
 
 	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> SettingsButton;
+
+	UPROPERTY(meta = (BindWidget))
 	TObjectPtr<UButton> SaveButton;
 
 	UPROPERTY(meta = (BindWidget))
@@ -87,6 +93,10 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	TSubclassOf<UTDLevelEditorPropButtonWidget> PropButtonClass;
+
+	/** Level settings window (name, gold, lives, board size). */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UUserWidget> SettingsClass;
 
 	/** Shown when the level has no problems. Pick the ST_UI entry UI.Editor.Ready. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")

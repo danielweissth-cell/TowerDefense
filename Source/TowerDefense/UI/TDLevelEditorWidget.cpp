@@ -5,8 +5,11 @@
 #include "Components/TextBlock.h"
 #include "Data/TDEraData.h"
 #include "Engine/World.h"
+#include "GameFramework/PlayerController.h"
 #include "Systems/TDLevelEditorSubsystem.h"
+#include "UI/TDHUD.h"
 #include "UI/TDLevelEditorPropButtonWidget.h"
+#include "UI/TDUILayoutWidget.h"
 
 void UTDLevelEditorWidget::NativeConstruct()
 {
@@ -16,6 +19,7 @@ void UTDLevelEditorWidget::NativeConstruct()
 	SecondRoadButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSecondRoadClicked);
 	HeadquartersButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleHeadquartersClicked);
 	EraserButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleEraserClicked);
+	SettingsButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSettingsClicked);
 	SaveButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleSaveClicked);
 	TestButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleTestClicked);
 	ExitButton->OnClicked.AddUniqueDynamic(this, &ThisClass::HandleExitClicked);
@@ -126,6 +130,15 @@ void UTDLevelEditorWidget::HandleEraserClicked()
 	if (UTDLevelEditorSubsystem* Editor = GetEditor())
 	{
 		Editor->SetTool(ETDLevelEditorTool::Eraser);
+	}
+}
+
+void UTDLevelEditorWidget::HandleSettingsClicked()
+{
+	ATDHUD* HUD = GetOwningPlayer() ? GetOwningPlayer()->GetHUD<ATDHUD>() : nullptr;
+	if (HUD && ensureMsgf(SettingsClass, TEXT("SettingsClass is not set in %s"), *GetName()))
+	{
+		HUD->PushWidget(ETDUILayer::Menu, SettingsClass);
 	}
 }
 

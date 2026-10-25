@@ -2,6 +2,8 @@
 
 #include "Core/TDGameMode.h"
 #include "Core/TDGameplayTags.h"
+#include "Core/TDProjectSettings.h"
+#include "Core/TDWorldSettings.h"
 #include "Data/TDEraData.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
@@ -68,6 +70,65 @@ void UTDLevelEditorSubsystem::SelectProp(const FName& PropId)
 	Tool = ETDLevelEditorTool::Prop;
 	LastHint = FGameplayTag();
 	OnEditorChanged.Broadcast();
+}
+
+void UTDLevelEditorSubsystem::SetLevelName(const FText& NewName)
+{
+	const int32 MaxLength = GetDefault<UTDProjectSettings>()->CustomLevelNameMaxLength;
+	// The player's own words: shown as typed, never translated.
+	const FText Name = FText::AsCultureInvariant(NewName.ToString().TrimStartAndEnd().Left(MaxLength));
+	if (!bIsActive || Name.EqualTo(Level.Name))
+	{
+		return;
+	}
+
+	Level.Name = Name;
+	MarkSettingsChanged();
+}
+
+void UTDLevelEditorSubsystem::ChangeStartingGold(int32 Steps)
+{
+	const UTDProjectSettings* Settings = GetDefault<UTDProjectSettings>();
+	const int32 Gold = FMath::Clamp(Level.StartingGold + Steps * Settings->CustomLevelGoldStep, Settings->CustomLevelMinGold,
+		Settings->CustomLevelMaxGold);
+	if (bIsActive && Gold != Level.StartingGold)
+	{
+		Level.StartingGold = Gold;
+		MarkSettingsChanged();
+	}
+}
+
+void UTDLevelEditorSubsystem::ChangeStartingLives(int32 Steps)
+{
+	const UTDProjectSettings* Settings = GetDefault<UTDProjectSettings>();
+	const int32 Lives = FMath::Clamp(Level.StartingLives + Steps, Settings->CustomLevelMinLives, Settings->CustomLevelMaxLives);
+	if (bIsActive && Lives != Level.StartingLives)
+	{
+		Level.StartingLives = Lives;
+		MarkSettingsChanged();
+	}
+}
+
+int32 UTDLevelEditorSubsystem::CountResizeLoss(const FIntPoint& NewSize) const
+{
+	FTDCustomLevel Resized = Level;
+	return FTDCustomLevelRules::Resize(Resized, NewSize);
+}
+
+void UTDLevelEditorSubsystem::ResizeBoard(const FIntPoint& NewSize)
+{
+	if (!bIsActive || NewSize == Level.GridSize)
+	{
+		return;
+	}
+
+	FTDCustomLevelRules::Resize(Level, NewSize);
+	if (ATDWorldSettings* WorldSettings = Cast<ATDWorldSettings>(GetWorld()->GetWorldSettings()))
+	{
+		WorldSettings->SetRuntimeGrid(FTDCustomLevelBuilder::GetGridOrigin(Level), Level.GridSize);
+	}
+	LastHint = FGameplayTag();
+	MarkChanged();
 }
 
 void UTDLevelEditorSubsystem::TapCell(const FIntPoint& Cell)
@@ -250,6 +311,12 @@ void UTDLevelEditorSubsystem::MarkChanged()
 {
 	bIsDirty = true;
 	Rebuild();
+}
+
+void UTDLevelEditorSubsystem::MarkSettingsChanged()
+{
+	bIsDirty = true;
+	OnEditorChanged.Broadcast();
 }
 
 void UTDLevelEditorSubsystem::Rebuild()

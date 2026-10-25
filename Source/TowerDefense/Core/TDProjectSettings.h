@@ -55,6 +55,27 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
 	TArray<FIntPoint> CustomLevelGridSizes = {FIntPoint(12, 8), FIntPoint(16, 10), FIntPoint(20, 12), FIntPoint(28, 16)};
 
+	/** Starting gold the level settings allow, and the step of their -/+ buttons. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "0"))
+	int32 CustomLevelMinGold = 100;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "0"))
+	int32 CustomLevelMaxGold = 2000;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelGoldStep = 25;
+
+	/** Starting lives the level settings allow (the -/+ buttons step by one). */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelMinLives = 1;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelMaxLives = 50;
+
+	/** Longest level name the player can type, characters. */
+	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels", meta = (ClampMin = "1"))
+	int32 CustomLevelNameMaxLength = 24;
+
 	/** Game mode of the level editor on the custom level map (no waves; editor controller and HUD). */
 	UPROPERTY(Config, EditAnywhere, Category = "Custom Levels")
 	TSoftClassPtr<AGameModeBase> CustomLevelEditorGameMode;

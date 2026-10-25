@@ -53,8 +53,11 @@ private:
 	/** Puts the pawn's root on the ground below it, so panning works on the ground plane. */
 	void SnapToGround();
 
-	/** Limits camera movement to the area around all paths in the level (DECISIONS #47). */
+	/** Limits camera movement to the area around all paths and the build grid (DECISIONS #47). */
 	void CalculateMovementBounds();
+
+	/** The whole grid was rebuilt (Cell = NoneValue): the board may have another size (level editor). */
+	void HandleGridCellChanged(FIntPoint Cell);
 
 	void ClampToMovementBounds();
 
@@ -105,7 +108,7 @@ protected:
 	TObjectPtr<UInputAction> WheelZoomAction;
 
 private:
-	/** Allowed area for the camera focus; invalid when the level has no paths. */
+	/** Allowed area for the camera focus; invalid when the level has no paths and no grid. */
 	FBox MovementBounds = FBox(ForceInit);
 
 	/** Ground point that stays under the finger while dragging. */

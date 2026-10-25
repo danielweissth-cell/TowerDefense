@@ -55,6 +55,21 @@ public:
 	/** Selects a decoration of the era's set and the Prop tool. */
 	void SelectProp(const FName& PropId);
 
+	/** Sets the name typed by the player (trimmed, cut to CustomLevelNameMaxLength). */
+	void SetLevelName(const FText& NewName);
+
+	/** Changes the starting gold by Steps steps of CustomLevelGoldStep, within the allowed range. */
+	void ChangeStartingGold(int32 Steps);
+
+	/** Changes the starting lives by Steps, within the allowed range. */
+	void ChangeStartingLives(int32 Steps);
+
+	/** Road cells, decorations and the headquarters a change to this board size would remove. */
+	int32 CountResizeLoss(const FIntPoint& NewSize) const;
+
+	/** Changes the board size; what falls outside is removed. */
+	void ResizeBoard(const FIntPoint& NewSize);
+
 	/** Applies the tool to a cell. On a tap that changes nothing, LastHint tells why (Editor.Hint.*). */
 	void TapCell(const FIntPoint& Cell);
 
@@ -95,8 +110,11 @@ private:
 	/** Replaces the map with one built from the working copy and lets the build grid see it. */
 	void Rebuild();
 
-	/** Records the change and rebuilds. */
+	/** Records a change of the board and rebuilds the map. */
 	void MarkChanged();
+
+	/** Records a change that does not show on the map (name, gold, lives). */
+	void MarkSettingsChanged();
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<AActor>> SpawnedActors;
