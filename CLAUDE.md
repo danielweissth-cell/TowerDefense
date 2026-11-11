@@ -25,7 +25,7 @@
 
 ## 3. Архитектура (обязательно)
 - **Игра только одиночная.** Никакой репликации (`Replicated`, `Server`/`Client` RPC, `HasAuthority`-логики) не писать.
-- **Платформа: iPhone (iOS), Android убран (DECISIONS №62).** Любое решение проверять вопросом «как это будет на телефоне?»:
+- **Платформы: iPhone (iOS) и Android (DECISIONS №124).** Любое решение проверять вопросом «как это будет на телефоне?» (на обоих):
   управление пальцем, мобильный рендерер (без Lumen/Nanite), производительность, батарея, Safe Zone, размер сборки.
   Ввод делать так, чтобы работал и тач (на телефоне), и мышь (в редакторе для тестов).
 - **Классификация через Gameplay Tags** (`Enemy.Air`, `Damage.Fire`, `Status.Slowed`…), не через enum-ы и цепочки `if`.
@@ -101,12 +101,16 @@
 
 ## 7. Окружение (проверено 2026-10-16)
 - Mac на Apple Silicon (arm64), macOS 26.6.2.
-- **Unreal Engine 5.8.3**: `/Users/Shared/Epic Games/UE_5.8`. Версию движка посреди проекта **не меняем**.
+- **Unreal Engine 5.8.4**: `/Users/Shared/Epic Games/UE_5.8`. Версию движка (5.8) посреди проекта **не меняем**; исправляющие обновления
+  5.8.x допустимы с согласия пользователя (DECISIONS №125), после них пересобрать код и проверить сборку на телефоне.
 - **Xcode 27.0** (`/Applications/Xcode.app`). UE 5.8 поддерживает Xcode 15.2–27.9, рекомендованная версия 26.1.1.
   Если сборка падает со странными ошибками компилятора, первым делом проверить версию Xcode.
 - Компоненты сборки под **iOS и Android** изначально **не были установлены** (нет `Engine/Binaries/IOS`, проверено 2026-10-17).
-  Ставятся в Epic Games Launcher: Library → 5.8.3 → ▼ → Options → Target Platforms.
-- Android убран из проекта (DECISIONS №62): компоненты Android ставить не нужно.
+  Ставятся в Epic Games Launcher: Library → 5.8 → ▼ → Options → Target Platforms.
+- **Android** (DECISIONS №124): поддержка ставится в Epic Games Launcher (Target Platforms → Android). Android Studio
+  с SDK в `~/Library/Android/sdk` (платформа android-36, build-tools 36.0.0, CMake 3.22.1), NDK `28.2.13676358`
+  (UE 5.8 принимает r27c–r29). Java для Gradle: **21** из Homebrew (`/opt/homebrew/opt/openjdk@21`), Java 25 из Android Studio не подходит.
+  Графика только Vulkan, только arm64, текстуры ASTC.
 - iOS: сборка через Xcode, для запуска на iPhone нужен аккаунт Apple Developer.
 - Git 2.54 установлен; Git LFS 3.8.0 установлен через Homebrew (`/opt/homebrew`), `git lfs install` выполнен.
 - Редактор кода: **Antigravity IDE** (на основе VS Code), открывать папку `~/Developer/TowerDefense`.
