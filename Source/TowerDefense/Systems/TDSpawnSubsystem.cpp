@@ -38,6 +38,7 @@ ATDEnemyBase* UTDSpawnSubsystem::SpawnEnemy(UTDEnemyData* EnemyData, ATDPath* Pa
 	Enemy->Initialize(EnemyData, Path, StartDistance, LateralOffset);
 	Enemy->OnReachedPathEnd.AddUObject(this, &ThisClass::HandleEnemyReachedPathEnd);
 	Enemy->OnKilled.AddUObject(this, &ThisClass::HandleEnemyKilled);
+	Enemy->OnEvaded.AddUObject(this, &ThisClass::HandleEnemyEvaded);
 	ActiveEnemies.Add(Enemy);
 	Enemy->FinishSpawning(SpawnTransform);
 	if (Spawner)
@@ -206,6 +207,11 @@ void UTDSpawnSubsystem::HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageIn
 	SpawnParticleEffect(Enemy->GetDeathEffect(), Enemy->GetAimLocation(), Enemy->GetEffectScale());
 	OnEnemyKilled.Broadcast(Enemy, KillingBlow);
 	DespawnEnemy(Enemy);
+}
+
+void UTDSpawnSubsystem::HandleEnemyEvaded(ATDEnemyBase* Enemy)
+{
+	OnEnemyEvaded.Broadcast(Enemy);
 }
 
 void UTDSpawnSubsystem::HandleProjectileFinished(ATDProjectile* Projectile)

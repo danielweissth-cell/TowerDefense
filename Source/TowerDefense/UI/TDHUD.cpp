@@ -1,8 +1,12 @@
 #include "UI/TDHUD.h"
 
 #include "Core/TDGameState.h"
+#include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
 #include "GameFramework/PlayerController.h"
+#include "Systems/TDSpawnSubsystem.h"
+#include "Systems/TDWaveSubsystem.h"
+#include "UI/TDAnnouncementWidget.h"
 #include "UI/TDFloatingTextWidget.h"
 #include "UI/TDMatchResultWidget.h"
 
@@ -82,9 +86,40 @@ void ATDHUD::BeginPlay()
 		TDGameState->OnMatchEnded.AddDynamic(this, &ThisClass::HandleMatchEnded);
 		TDGameState->OnGoldRewarded.AddDynamic(this, &ThisClass::HandleGoldRewarded);
 	}
+	if (UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>())
+	{
+		SpawnSubsystem->OnEnemyEvaded.AddUObject(this, &ThisClass::HandleEnemyEvaded);
+	}
+	if (UTDWaveSubsystem* WaveSubsystem = GetWorld()->GetSubsystem<UTDWaveSubsystem>())
+	{
+		WaveSubsystem->OnSecretBossSpawned.AddUObject(this, &ThisClass::HandleSecretBossSpawned);
+	}
 }
 
 void ATDHUD::HandleGoldRewarded(int32 Amount, FVector WorldLocation)
+{
+	FFormatNamedArguments Arguments;
+	Arguments.Add(TEXT("Gold"), FText::AsNumber(Amount));
+	ShowFloatingText(FText::Format(GoldRewardFormat, Arguments), WorldLocation);
+}
+
+void ATDHUD::HandleEnemyEvaded(ATDEnemyBase* Enemy)
+{
+	if (IsValid(Enemy))
+	{
+		ShowFloatingText(EvadedText, Enemy->GetAimLocation());
+	}
+}
+
+void ATDHUD::HandleSecretBossSpawned(ATDEnemyBase* Boss)
+{
+	if (UTDAnnouncementWidget* Announcement = Cast<UTDAnnouncementWidget>(PushWidget(ETDUILayer::Game, AnnouncementClass)))
+	{
+		Announcement->Show(SecretBossText);
+	}
+}
+
+void ATDHUD::ShowFloatingText(const FText& Text, const FVector& WorldLocation)
 {
 	if (!FloatingTextClass)
 	{
@@ -110,9 +145,7 @@ void ATDHUD::HandleGoldRewarded(int32 Amount, FVector WorldLocation)
 		NextFloatingTextIndex = (NextFloatingTextIndex + 1) % FloatingTexts.Num();
 	}
 
-	FFormatNamedArguments Arguments;
-	Arguments.Add(TEXT("Gold"), FText::AsNumber(Amount));
-	FloatingText->Show(FText::Format(GoldRewardFormat, Arguments), WorldLocation);
+	FloatingText->Show(Text, WorldLocation);
 }
 
 void ATDHUD::CreateDebugMenu()

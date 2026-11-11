@@ -37,7 +37,23 @@ void ATDProjectile::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 
+	if (MissDistanceLeft > 0.0f)
+	{
+		UpdateMissFlight(DeltaSeconds);
+		return;
+	}
 	UpdateFlight(DeltaSeconds);
+}
+
+void ATDProjectile::UpdateMissFlight(float DeltaSeconds)
+{
+	const float Step = FMath::Min(Params.Speed * DeltaSeconds, MissDistanceLeft);
+	MissDistanceLeft -= Step;
+	SetActorLocation(GetActorLocation() + GetActorForwardVector() * Step);
+	if (MissDistanceLeft <= 0.0f)
+	{
+		Finish();
+	}
 }
 
 void ATDProjectile::UpdateFlight(float DeltaSeconds)
@@ -69,6 +85,13 @@ void ATDProjectile::Impact(const FVector& ImpactLocation, ATDEnemyBase* DirectTa
 	}
 	else
 	{
+		const bool bTargetAlive = IsValid(DirectTarget) && !DirectTarget->GetHealthComponent()->IsDead();
+		if (bTargetAlive && DirectTarget->TryEvade())
+		{
+			MissDistanceLeft = FMath::Max(MissFlightDistance, KINDA_SMALL_NUMBER);
+			return;
+		}
+
 		if (UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>())
 		{
 			SpawnSubsystem->SpawnParticleEffect(HitEffect, ImpactLocation);
@@ -78,7 +101,7 @@ void ATDProjectile::Impact(const FVector& ImpactLocation, ATDEnemyBase* DirectTa
 			AudioSubsystem->PlaySound(HitSound);
 		}
 
-		if (IsValid(DirectTarget) && !DirectTarget->GetHealthComponent()->IsDead())
+		if (bTargetAlive)
 		{
 			HitEnemy(DirectTarget);
 		}

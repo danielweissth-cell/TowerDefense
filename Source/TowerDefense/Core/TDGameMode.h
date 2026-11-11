@@ -90,6 +90,9 @@ public:
 
 	bool IsFreeBuild() const { return bFreeBuild; }
 
+	/** Economy, speeds and the fan-made content rules. */
+	const UTDGameRulesData* GetGameRules() const { return GameRules; }
+
 protected:
 	virtual void BeginPlay() override;
 

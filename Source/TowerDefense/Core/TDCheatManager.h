@@ -30,6 +30,14 @@ public:
 	UFUNCTION(Exec)
 	void TDSpawnEnemies(int32 Count = 1, const FString& EnemyName = TEXT(""), float Interval = 0.0f);
 
+	/** Overrides the enemies' evasion: always (every direct hit dodged), never, or normal (chance from the stats). */
+	UFUNCTION(Exec)
+	void TDEvasion(const FString& Mode = TEXT("normal"));
+
+	/** Overrides the secret boss: always replaces a boss of a wave, never, or normal (chance from DA_GameRules). */
+	UFUNCTION(Exec)
+	void TDSecretBoss(const FString& Mode = TEXT("normal"));
+
 	/** Removes all enemies from the level. */
 	UFUNCTION(Exec)
 	void TDKillAllEnemies();
@@ -136,7 +144,7 @@ public:
 	UFUNCTION(Exec)
 	void TDApplyStatus(const FString& StatusName);
 
-	/** Toggles health numbers (with shield, active statuses and the next drone release) above enemies. */
+	/** Toggles health numbers (with shield, evasion chance, statuses and the next drone release) above enemies. */
 	UFUNCTION(Exec)
 	void TDShowEnemyHealth();
 

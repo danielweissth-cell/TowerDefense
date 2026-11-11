@@ -1,15 +1,18 @@
 #include "Enemies/TDEnemyBase.h"
 
+#include "Camera/PlayerCameraManager.h"
 #include "Combat/TDHealthComponent.h"
 #include "Combat/TDStatusEffectComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Core/TDGameplayTags.h"
 #include "Data/TDEnemyData.h"
 #include "Data/TDEnemyStatsRow.h"
+#include "GameFramework/PlayerController.h"
 #include "Level/TDPath.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Materials/MaterialInterface.h"
 #include "NiagaraComponent.h"
+#include "Systems/TDAudioSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "TimerManager.h"
 #include "TowerDefense.h"
@@ -99,6 +102,7 @@ void ATDEnemyBase::BeginPlay()
 	}
 
 	MoveSpeed = Stats->MoveSpeed;
+	EvasionChance = Stats->EvasionChance;
 	HealthComponent->OnDied.AddDynamic(this, &ThisClass::HandleDied);
 	StatusEffectComponent->OnEffectsChanged.AddDynamic(this, &ThisClass::UpdateStatusTint);
 	StatusEffectComponent->OnEffectsChanged.AddDynamic(this, &ThisClass::UpdateStatusParticles);
@@ -129,7 +133,8 @@ void ATDEnemyBase::Tick(float DeltaSeconds)
 	const float Speed = MoveSpeed * StatusEffectComponent->GetMoveSpeedMultiplier();
 	DistanceAlongPath = FMath::Min(DistanceAlongPath + Speed * DeltaSeconds, PathLength);
 	UpdateLocationOnPath();
-	UpdateHop();
+	UpdateMeshOffset(DeltaSeconds);
+	UpdateCameraFacingParts();
 
 	if (DistanceAlongPath >= PathLength && !bHasReachedPathEnd)
 	{
@@ -270,19 +275,71 @@ void ATDEnemyBase::CreateExtraParts()
 		Component->SetCollisionEnabled(ECollisionEnabled::NoCollision);
 		Component->SetupAttachment(Mesh);
 		Component->SetRelativeTransform(Part.Transform);
+		if (IsValid(Part.Material))
+		{
+			Component->SetMaterial(0, Part.Material);
+		}
+		if (Part.bFaceCamera)
+		{
+			Component->SetCastShadow(false);
+			CameraFacingParts.Add(Component);
+		}
 		Component->RegisterComponent();
 	}
 }
 
-void ATDEnemyBase::UpdateHop()
+void ATDEnemyBase::UpdateMeshOffset(float DeltaSeconds)
 {
-	if (HopHeight <= 0.0f)
+	FVector Offset = FVector::ZeroVector;
+	if (HopHeight > 0.0f)
+	{
+		// The phase follows the distance walked, so a slowed enemy also hops slower.
+		const float Wave = FMath::Sin(PI * DistanceAlongPath / HopLength);
+		const float Height = bHopTouchesGround ? FMath::Abs(Wave) : 0.5f * (Wave + 1.0f);
+		Offset.Z = HopHeight * Height;
+	}
+	if (DodgeTimeLeft > 0.0f)
+	{
+		DodgeTimeLeft = FMath::Max(DodgeTimeLeft - DeltaSeconds, 0.0f);
+		const float Progress = 1.0f - DodgeTimeLeft / DodgeDuration;
+		Offset.Y = DodgeSide * DodgeDistance * FMath::Sin(PI * Progress);
+	}
+	Mesh->SetRelativeLocation(MeshBaseLocation + Offset);
+}
+
+void ATDEnemyBase::UpdateCameraFacingParts()
+{
+	const APlayerController* PlayerController = GetWorld()->GetFirstPlayerController();
+	if (CameraFacingParts.IsEmpty() || !PlayerController || !PlayerController->PlayerCameraManager)
 	{
 		return;
 	}
 
-	// The phase follows the distance walked, so a slowed enemy also hops slower.
-	const float Wave = FMath::Sin(PI * DistanceAlongPath / HopLength);
-	const float Height = bHopTouchesGround ? FMath::Abs(Wave) : 0.5f * (Wave + 1.0f);
-	Mesh->SetRelativeLocation(MeshBaseLocation + FVector(0.0f, 0.0f, HopHeight * Height));
+	// Parallel to the screen and upright on it, like a sticker on the glass.
+	const FRotator CameraRotation = PlayerController->PlayerCameraManager->GetCameraRotation();
+	// The engine plane shows a picture upright (not mirrored) when its +Y axis points down the screen.
+	const FRotator Facing = FRotationMatrix::MakeFromZY(-CameraRotation.Vector(), -FRotationMatrix(CameraRotation).GetUnitAxis(EAxis::Z)).Rotator();
+	for (USceneComponent* Part : CameraFacingParts)
+	{
+		Part->SetWorldRotation(Facing);
+	}
+}
+
+bool ATDEnemyBase::TryEvade()
+{
+	const UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	const ETDChanceOverride Override = SpawnSubsystem ? SpawnSubsystem->GetEvasionOverride() : ETDChanceOverride::Normal;
+	if (HealthComponent->IsDead() || FMath::FRand() >= TDChanceOverride::Apply(Override, EvasionChance))
+	{
+		return false;
+	}
+
+	DodgeSide = FMath::RandBool() ? 1.0f : -1.0f;
+	DodgeTimeLeft = DodgeDuration;
+	if (const UTDAudioSubsystem* AudioSubsystem = GetWorld()->GetSubsystem<UTDAudioSubsystem>())
+	{
+		AudioSubsystem->PlaySound(EvadeSound);
+	}
+	OnEvaded.Broadcast(this);
+	return true;
 }

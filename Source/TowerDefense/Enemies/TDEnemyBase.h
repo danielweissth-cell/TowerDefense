@@ -22,6 +22,7 @@ struct FTDDamageInfo;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyReachedPathEnd, ATDEnemyBase* /*Enemy*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(FTDOnEnemyKilled, ATDEnemyBase* /*Enemy*/, const FTDDamageInfo& /*KillingBlow*/);
+DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyEvaded, ATDEnemyBase* /*Enemy*/);
 
 /**
  * Enemy that moves along an ATDPath by distance, without CharacterMovement.
@@ -42,6 +43,15 @@ public:
 
 	/** Seconds until this enemy releases its next enemies, or a negative value if it releases none. */
 	float GetTimeUntilNextRelease() const;
+
+	/**
+	 * Rolls the evasion chance against a direct projectile hit. On a dodge the enemy sidesteps, plays its sound and
+	 * broadcasts OnEvaded; the caller then deals no damage.
+	 */
+	bool TryEvade();
+
+	/** Chance to dodge a direct projectile hit (from the stats row), 0..1. */
+	float GetEvasionChance() const { return EvasionChance; }
 
 	virtual void Tick(float DeltaSeconds) override;
 
@@ -74,6 +84,9 @@ public:
 	/** Broadcast once when the enemy's health reaches zero. */
 	FTDOnEnemyKilled OnKilled;
 
+	/** The enemy dodged a direct projectile hit. */
+	FTDOnEnemyEvaded OnEvaded;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -102,7 +115,11 @@ private:
 	void CreateExtraParts();
 
 	/** Moves the models up and down with the distance walked: toy hops (DECISIONS #82). */
-	void UpdateHop();
+	/** Moves the main mesh for the walking hop and the dodge sidestep; the path position does not change. */
+	void UpdateMeshOffset(float DeltaSeconds);
+
+	/** Turns the bFaceCamera extra parts toward the player's camera. */
+	void UpdateCameraFacingParts();
 
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Enemy")
@@ -160,6 +177,18 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Audio")
 	TObjectPtr<USoundBase> DeathSound;
 
+	/** Played when the enemy dodges a projectile. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Audio")
+	TObjectPtr<USoundBase> EvadeSound;
+
+	/** How far the model jumps aside when it dodges, cm. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0"))
+	float DodgeDistance = 60.0f;
+
+	/** Seconds of the sidestep, out and back. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (ClampMin = "0.05"))
+	float DodgeDuration = 0.3f;
+
 	/** Looping particle effect per Status.* tag (fire while burning), shown while the status is active. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Enemy|Visual", meta = (Categories = "Status"))
 	TMap<FGameplayTag, TObjectPtr<UNiagaraSystem>> StatusParticleEffects;
@@ -182,11 +211,24 @@ private:
 	UPROPERTY(Transient)
 	TObjectPtr<UMaterialInstanceDynamic> StatusOverlay;
 
+	/** Extra parts that turn toward the camera every frame. */
+	UPROPERTY(Transient)
+	TArray<TObjectPtr<USceneComponent>> CameraFacingParts;
+
 	/** Main mesh offset set in the Blueprint; hops are added to it. */
 	FVector MeshBaseLocation = FVector::ZeroVector;
 
 	/** Cached from the stats row, cm/s. */
 	float MoveSpeed = 0.0f;
+
+	/** Cached from the stats row, 0..1. */
+	float EvasionChance = 0.0f;
+
+	/** Seconds left of the current sidestep, 0 when not dodging. */
+	float DodgeTimeLeft = 0.0f;
+
+	/** 1 to the right, -1 to the left. */
+	float DodgeSide = 1.0f;
 
 	float DistanceAlongPath = 0.0f;
 

@@ -4,6 +4,8 @@
 #include "Engine/DataAsset.h"
 #include "TDGameRulesData.generated.h"
 
+class UTDEnemyData;
+
 /** Balance rules shared by all levels. Referenced from BP_TDGameMode (DECISIONS #59). */
 UCLASS(BlueprintType)
 class TOWERDEFENSE_API UTDGameRulesData : public UPrimaryDataAsset
@@ -22,4 +24,17 @@ public:
 	/** Game speeds the speed button cycles through, the first one at level start (1 = normal). */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Speed", meta = (ClampMin = "0.1"))
 	TArray<float> GameSpeeds = {1.0f};
+
+	/** Fan-made content (the secret boss) is in the game. Later switched in the FanMade section. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Fan Made")
+	bool bFanMadeContent = true;
+
+	/** Easter egg boss that may come instead of any boss (Enemy.Boss) of a wave. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Fan Made", meta = (EditCondition = "bFanMadeContent"))
+	TObjectPtr<UTDEnemyData> SecretBoss;
+
+	/** Chance that a boss of a wave is replaced by the SecretBoss, 0..1. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "TD|Fan Made",
+		meta = (EditCondition = "bFanMadeContent", ClampMin = "0", ClampMax = "1"))
+	float SecretBossChance = 0.0f;
 };

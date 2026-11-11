@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/TDChanceOverride.h"
 #include "Data/TDWaveTypes.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "TDWaveSubsystem.generated.h"
@@ -10,6 +11,7 @@ class ATDEnemyBase;
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnWaveEvent, int32 /*WaveIndex*/);
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnWaveCountdown, int32 /*SecondsLeft*/);
 DECLARE_MULTICAST_DELEGATE(FTDOnAllWavesCompleted);
+DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnSecretBossSpawned, ATDEnemyBase* /*Boss*/);
 
 /**
  * Runs the waves of the level from UTDLevelData: spawns enemies through UTDSpawnSubsystem on timers,
@@ -51,6 +53,11 @@ public:
 
 	FTDOnAllWavesCompleted OnAllWavesCompleted;
 
+	/** The secret boss came instead of a wave's boss (the HUD announces it). */
+	FTDOnSecretBossSpawned OnSecretBossSpawned;
+
+	void SetSecretBossOverride(ETDChanceOverride InOverride) { SecretBossOverride = InOverride; }
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
@@ -58,6 +65,9 @@ private:
 	void StartGroup(int32 GroupIndex);
 
 	void SpawnFromGroup(int32 GroupIndex);
+
+	/** The secret boss of the game rules when it replaces this boss, else nullptr. */
+	UTDEnemyData* RollSecretBoss(const UTDEnemyData* Enemy) const;
 
 	void HandleEnemyRemoved(ATDEnemyBase* Enemy);
 
@@ -73,6 +83,8 @@ private:
 	void StopCountdown();
 
 	TArray<FTDWave> Waves;
+
+	ETDChanceOverride SecretBossOverride = ETDChanceOverride::Normal;
 
 	float TimeBetweenWaves = 0.0f;
 

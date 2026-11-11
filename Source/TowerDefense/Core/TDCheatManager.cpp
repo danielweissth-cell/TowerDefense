@@ -73,6 +73,34 @@ void UTDCheatManager::TDSpawnEnemies(int32 Count, const FString& EnemyName, floa
 	}
 }
 
+void UTDCheatManager::TDEvasion(const FString& Mode)
+{
+	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
+	ETDChanceOverride Override = ETDChanceOverride::Normal;
+	if (!SpawnSubsystem || !TDChanceOverride::Parse(Mode, Override))
+	{
+		UE_LOG(LogTD, Error, TEXT("TDEvasion: use always, never or normal"));
+		return;
+	}
+
+	SpawnSubsystem->SetEvasionOverride(Override);
+	UE_LOG(LogTD, Log, TEXT("TDEvasion: %s"), *Mode);
+}
+
+void UTDCheatManager::TDSecretBoss(const FString& Mode)
+{
+	UTDWaveSubsystem* Waves = GetWorld()->GetSubsystem<UTDWaveSubsystem>();
+	ETDChanceOverride Override = ETDChanceOverride::Normal;
+	if (!Waves || !TDChanceOverride::Parse(Mode, Override))
+	{
+		UE_LOG(LogTD, Error, TEXT("TDSecretBoss: use always, never or normal"));
+		return;
+	}
+
+	Waves->SetSecretBossOverride(Override);
+	UE_LOG(LogTD, Log, TEXT("TDSecretBoss: %s"), *Mode);
+}
+
 void UTDCheatManager::TDKillAllEnemies()
 {
 	SpawnQueue.Reset();
@@ -478,6 +506,10 @@ void UTDCheatManager::DrawEnemyHealth()
 		if (Health->GetMaxShield() > 0.0f)
 		{
 			Text += FString::Printf(TEXT(" shield %.0f"), Health->GetShield());
+		}
+		if (Enemy->GetEvasionChance() > 0.0f)
+		{
+			Text += FString::Printf(TEXT(" evade %.0f%%"), Enemy->GetEvasionChance() * 100.0f);
 		}
 		if (Enemy->GetTimeUntilNextRelease() >= 0.0f)
 		{

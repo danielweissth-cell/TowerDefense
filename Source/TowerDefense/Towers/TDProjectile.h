@@ -42,6 +42,8 @@ struct TOWERDEFENSE_API FTDProjectileParams
  * Homing projectile: flies to its target and deals damage on arrival.
  * If the target dies first, it flies to the target's last position and disappears without damage
  * (with a SplashRadius it still deals area damage there).
+ * A direct hit (no SplashRadius) can be dodged (ATDEnemyBase::TryEvade): the projectile then flies on past the target
+ * and disappears without damage or hit effect.
  * Created only through UTDSpawnSubsystem, which calls Initialize before BeginPlay.
  */
 UCLASS(Abstract)
@@ -79,6 +81,9 @@ private:
 
 	void Finish();
 
+	/** Flies straight on after a dodged hit, then finishes. */
+	void UpdateMissFlight(float DeltaSeconds);
+
 protected:
 	/** Its X axis points along the flight direction. */
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "TD|Projectile")
@@ -104,6 +109,10 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile|Audio")
 	TObjectPtr<USoundBase> SplashSound;
 
+	/** How far a dodged projectile flies on past the target before it disappears, cm. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile", meta = (ClampMin = "0"))
+	float MissFlightDistance = 150.0f;
+
 	/** Area damage radius SplashEffect is made for at scale 1, cm. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|Projectile", meta = (ClampMin = "1"))
 	float SplashEffectRadius = 100.0f;
@@ -117,6 +126,9 @@ private:
 
 	/** Last known aim point of the target; used after the target is gone. */
 	FVector TargetLocation = FVector::ZeroVector;
+
+	/** Cm still to fly after a dodged hit; above 0 only while missing. */
+	float MissDistanceLeft = 0.0f;
 
 	bool bIsFinished = false;
 };

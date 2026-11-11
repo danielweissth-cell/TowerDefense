@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "Core/TDChanceOverride.h"
 #include "Subsystems/WorldSubsystem.h"
 #include "TDSpawnSubsystem.generated.h"
 
@@ -16,6 +17,7 @@ struct FTDDamageInfo;
 struct FTDProjectileParams;
 
 DECLARE_MULTICAST_DELEGATE_OneParam(FTDOnEnemyEvent, ATDEnemyBase* /*Enemy*/);
+
 DECLARE_MULTICAST_DELEGATE_TwoParams(FTDOnEnemyReleasedEvent, ATDEnemyBase* /*Enemy*/, ATDEnemyBase* /*Spawner*/);
 DECLARE_MULTICAST_DELEGATE_TwoParams(
 	FTDOnEnemyKilledEvent, ATDEnemyBase* /*Enemy*/, const FTDDamageInfo& /*KillingBlow*/);
@@ -85,11 +87,21 @@ public:
 	/** An enemy released another one (the mothership a drone): the new enemy belongs to the spawner's wave. */
 	FTDOnEnemyReleasedEvent OnEnemyReleased;
 
+	/** An enemy dodged a direct projectile hit (the HUD shows "Miss!"). */
+	FTDOnEnemyEvent OnEnemyEvaded;
+
+	/** Debug override of the enemies' evasion chance (TDEvasion cheat). */
+	ETDChanceOverride GetEvasionOverride() const { return EvasionOverride; }
+
+	void SetEvasionOverride(ETDChanceOverride InEvasionOverride) { EvasionOverride = InEvasionOverride; }
+
 protected:
 	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
 
 private:
 	void HandleEnemyReachedPathEnd(ATDEnemyBase* Enemy);
+
+	void HandleEnemyEvaded(ATDEnemyBase* Enemy);
 
 	void HandleEnemyKilled(ATDEnemyBase* Enemy, const FTDDamageInfo& KillingBlow);
 
@@ -100,4 +112,6 @@ private:
 
 	UPROPERTY(Transient)
 	TArray<TObjectPtr<ATDTowerBase>> ActiveTowers;
+
+	ETDChanceOverride EvasionOverride = ETDChanceOverride::Normal;
 };

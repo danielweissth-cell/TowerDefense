@@ -5,6 +5,8 @@
 #include "UI/TDUILayoutWidget.h"
 #include "TDHUD.generated.h"
 
+class ATDEnemyBase;
+class UTDAnnouncementWidget;
 class UTDFloatingTextWidget;
 class UTDMatchResultWidget;
 class UUserWidget;
@@ -48,6 +50,15 @@ private:
 	UFUNCTION()
 	void HandleGoldRewarded(int32 Amount, FVector WorldLocation);
 
+	/** Shows "Miss!" over an enemy that dodged a projectile. */
+	void HandleEnemyEvaded(ATDEnemyBase* Enemy);
+
+	/** Announces the secret boss with SecretBossText. */
+	void HandleSecretBossSpawned(ATDEnemyBase* Boss);
+
+	/** Shows a floating text, reusing the oldest one when MaxFloatingTexts are on screen. */
+	void ShowFloatingText(const FText& Text, const FVector& WorldLocation);
+
 	/** Creates the debug menu and turns cheats on. Does nothing in Shipping builds (DECISIONS #67). */
 	void CreateDebugMenu();
 
@@ -88,6 +99,18 @@ protected:
 	/** Text of the floating gold, with a {Gold} argument. From ST_UI. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
 	FText GoldRewardFormat;
+
+	/** Floating text over an enemy that dodged a projectile. Pick the ST_UI entry UI.HUD.Evaded. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText EvadedText;
+
+	/** Big text over the battle (the secret boss coming). */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	TSubclassOf<UTDAnnouncementWidget> AnnouncementClass;
+
+	/** Announced when the secret boss comes. Pick the ST_UI entry UI.HUD.SecretBoss. */
+	UPROPERTY(EditDefaultsOnly, Category = "TD|UI")
+	FText SecretBossText;
 
 	/** More kills at once reuse the oldest text, so a big wave does not flood the screen. */
 	UPROPERTY(EditDefaultsOnly, Category = "TD|UI", meta = (ClampMin = "1"))

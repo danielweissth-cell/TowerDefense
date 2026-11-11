@@ -57,4 +57,11 @@ struct TOWERDEFENSE_API FTDEnemyStatsRow : public FTableRowBase
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy",
 		meta = (Categories = "Damage", ClampMin = "0", ClampMax = "1"))
 	TMap<FGameplayTag, float> DamageResistances;
+
+	/**
+	 * Chance (0..1) to dodge a direct projectile hit: no damage and no on-hit effects. Area damage, beams, chain
+	 * lightning, fields and the railgun always hit.
+	 */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "TD|Enemy", meta = (ClampMin = "0", ClampMax = "1"))
+	float EvasionChance = 0.0f;
 };

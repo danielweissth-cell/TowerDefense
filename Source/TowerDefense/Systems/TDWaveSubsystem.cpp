@@ -1,7 +1,10 @@
 #include "Systems/TDWaveSubsystem.h"
 
+#include "Core/TDGameMode.h"
+#include "Core/TDGameplayTags.h"
 #include "Core/TDWorldSettings.h"
 #include "Data/TDEnemyData.h"
+#include "Data/TDGameRulesData.h"
 #include "Data/TDLevelData.h"
 #include "Enemies/TDEnemyBase.h"
 #include "Engine/World.h"
@@ -137,12 +140,22 @@ void UTDWaveSubsystem::SpawnFromGroup(int32 GroupIndex)
 	}
 
 	UTDSpawnSubsystem* SpawnSubsystem = GetWorld()->GetSubsystem<UTDSpawnSubsystem>();
-	ATDPath* Path =
-		IsValid(Group.Enemy) ? ATDPath::FindRouteFor(GetWorld(), Group.Enemy->EnemyTags, Group.PathId) : nullptr;
-	ATDEnemyBase* Enemy = SpawnSubsystem && Path ? SpawnSubsystem->SpawnEnemy(Group.Enemy, Path) : nullptr;
+	UTDEnemyData* SecretBoss = RollSecretBoss(Group.Enemy);
+	UTDEnemyData* EnemyData = SecretBoss ? SecretBoss : Group.Enemy.Get();
+	ATDPath* Path = IsValid(EnemyData) ? ATDPath::FindRouteFor(GetWorld(), EnemyData->EnemyTags, Group.PathId) : nullptr;
+	if (!Path && SecretBoss)
+	{
+		// The replaced boss may fly an air route; the secret boss takes any route it can travel.
+		Path = ATDPath::FindRouteFor(GetWorld(), EnemyData->EnemyTags, NAME_None);
+	}
+	ATDEnemyBase* Enemy = SpawnSubsystem && Path ? SpawnSubsystem->SpawnEnemy(EnemyData, Path) : nullptr;
 	if (Enemy)
 	{
 		AliveWaveEnemies.Add(Enemy);
+		if (SecretBoss)
+		{
+			OnSecretBossSpawned.Broadcast(Enemy);
+		}
 	}
 	else
 	{
@@ -150,6 +163,18 @@ void UTDWaveSubsystem::SpawnFromGroup(int32 GroupIndex)
 			CurrentWaveIndex + 1, GroupIndex + 1, *Group.PathId.ToString());
 		CheckWaveCompleted();
 	}
+}
+
+UTDEnemyData* UTDWaveSubsystem::RollSecretBoss(const UTDEnemyData* Enemy) const
+{
+	const ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>();
+	const UTDGameRulesData* Rules = GameMode ? GameMode->GetGameRules() : nullptr;
+	if (!IsValid(Enemy) || !Enemy->EnemyTags.HasTag(TDGameplayTags::Enemy_Boss) || !Rules || !Rules->bFanMadeContent
+		|| !IsValid(Rules->SecretBoss) || Rules->SecretBoss == Enemy)
+	{
+		return nullptr;
+	}
+	return FMath::FRand() < TDChanceOverride::Apply(SecretBossOverride, Rules->SecretBossChance) ? Rules->SecretBoss.Get() : nullptr;
 }
 
 void UTDWaveSubsystem::HandleEnemyReleased(ATDEnemyBase* Enemy, ATDEnemyBase* Spawner)
