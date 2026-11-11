@@ -79,6 +79,18 @@ UTDEraData* UTDCustomLevelSubsystem::FindEraOfRuntimeLevel(const UTDLevelData* L
 	return LevelData && LevelData == RuntimeLevelData && Level ? Level->Era.Get() : nullptr;
 }
 
+UTDEraData* UTDCustomLevelSubsystem::FindEraOfLevelData(const UTDLevelData* LevelData) const
+{
+	if (!LevelData)
+	{
+		return nullptr;
+	}
+
+	const UTDProgressSubsystem* Progress = GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+	UTDEraData* Era = Progress ? Progress->FindEraOfLevel(LevelData) : nullptr;
+	return Era ? Era : FindEraOfRuntimeLevel(LevelData);
+}
+
 bool UTDCustomLevelSubsystem::IsCustomLevelWorld(const UWorld* World) const
 {
 	const ATDWorldSettings* WorldSettings = World ? Cast<ATDWorldSettings>(World->GetWorldSettings()) : nullptr;

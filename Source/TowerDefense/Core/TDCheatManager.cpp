@@ -24,6 +24,7 @@
 #include "Systems/TDBuildGridSubsystem.h"
 #include "Systems/TDCustomLevelRules.h"
 #include "Systems/TDCustomLevelSubsystem.h"
+#include "Systems/TDEraLookSubsystem.h"
 #include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "Systems/TDTutorialSubsystem.h"
@@ -641,6 +642,21 @@ void UTDCheatManager::TDTutorialStep(int32 Step)
 	{
 		Tutorial->JumpToStep(Step - 1);
 	}
+}
+
+void UTDCheatManager::TDEraLook(int32 EraIndex)
+{
+	const UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
+	UTDEraLookSubsystem* Looks = GetWorld()->GetSubsystem<UTDEraLookSubsystem>();
+	if (!Progress || !Looks || !Progress->GetEras().IsValidIndex(EraIndex))
+	{
+		UE_LOG(LogTD, Error, TEXT("TDEraLook: no era %d"), EraIndex);
+		return;
+	}
+
+	Looks->ApplyLook(Progress->GetEras()[EraIndex]->Look);
+	UE_LOG(LogTD, Log, TEXT("TDEraLook: look of %s (applied: %s)"), *Progress->GetEras()[EraIndex]->GetName(),
+		Progress->GetEras()[EraIndex]->Look.bApply ? TEXT("yes") : TEXT("no, the era has no look"));
 }
 
 void UTDCheatManager::TDToggleMusic()

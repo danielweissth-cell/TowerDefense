@@ -12,7 +12,6 @@
 #include "Engine/GameInstance.h"
 #include "Kismet/GameplayStatics.h"
 #include "Systems/TDCustomLevelSubsystem.h"
-#include "Systems/TDProgressSubsystem.h"
 #include "Systems/TDSpawnSubsystem.h"
 #include "Systems/TDWaveSubsystem.h"
 #include "TowerDefense.h"
@@ -90,13 +89,8 @@ void UTDAudioSubsystem::StartMusic()
 	const UTDLevelData* LevelData = WorldSettings ? WorldSettings->GetLevelData() : nullptr;
 	if (LevelData)
 	{
-		const UTDProgressSubsystem* Progress = GetWorld()->GetGameInstance()->GetSubsystem<UTDProgressSubsystem>();
-		const UTDEraData* Era = Progress ? Progress->FindEraOfLevel(LevelData) : nullptr;
-		if (!Era)
-		{
-			const UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
-			Era = CustomLevels ? CustomLevels->FindEraOfRuntimeLevel(LevelData) : nullptr;
-		}
+		const UTDCustomLevelSubsystem* CustomLevels = GetWorld()->GetGameInstance()->GetSubsystem<UTDCustomLevelSubsystem>();
+		const UTDEraData* Era = CustomLevels ? CustomLevels->FindEraOfLevelData(LevelData) : nullptr;
 		Track = Era ? Era->BattleMusic.Get() : nullptr;
 	}
 	if (!Track)

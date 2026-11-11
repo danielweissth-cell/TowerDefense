@@ -73,6 +73,9 @@ public:
 	/** Era of the level data built for the custom level being played, nullptr for any other level. */
 	UTDEraData* FindEraOfRuntimeLevel(const UTDLevelData* LevelData) const;
 
+	/** Era of any level being played: a campaign level or the custom level, nullptr for none. */
+	UTDEraData* FindEraOfLevelData(const UTDLevelData* LevelData) const;
+
 	/** True when every level of every era is won. */
 	bool IsEditorUnlocked() const;
 

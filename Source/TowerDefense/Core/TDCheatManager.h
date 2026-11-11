@@ -171,6 +171,10 @@ public:
 	UFUNCTION(Exec)
 	void TDTutorialStep(int32 Step);
 
+	/** Gives the level the mood of era EraIndex (0 = first) to compare the eras' looks. */
+	UFUNCTION(Exec)
+	void TDEraLook(int32 EraIndex);
+
 	/** Stops the music or starts it again. */
 	UFUNCTION(Exec)
 	void TDToggleMusic();
