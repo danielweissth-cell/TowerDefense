@@ -162,3 +162,11 @@
     UDID: `xcrun devicectl list devices`. Подпись: бесплатная Personal Team, профиль создан через xcodebuild с `-allowProvisioningDeviceRegistration`.
     Если шаг deploy падает с «No device found with udid» (бывает, когда телефон подключён по сети, без hostname), сборка уже готова:
     `xcrun devicectl device install app --device <UDID> Binaries/IOS/TowerDefense.app`.
+  - Сборка для Android (из корня проекта; переменные окружения обязательны, UE берёт SDK, NDK и Java из них):
+    `export ANDROID_HOME=$HOME/Library/Android/sdk NDKROOT=$HOME/Library/Android/sdk/ndk/28.2.13676358 JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home`
+    `"/Users/Shared/Epic Games/UE_5.8/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$PWD/TowerDefense.uproject" -platform=Android -cookflavor=ASTC -clientconfig=Development -build -cook -stage -pak -iostore -package -nop4 -utf8output -unattended`
+    Готовый файл: `Binaries/Android/TowerDefense-arm64.apk`. Gradle при первой сборке скачивает себя с `services.gradle.org`;
+    если обрыв по таймауту, удалить недокачанный `~/.gradle/wrapper/dists/gradle-*/*/…zip.part` и запустить упаковку снова (`-skipcook`).
+    Установка: `~/Library/Android/sdk/platform-tools/adb install -r <apk>`. Тестовый телефон Redmi 12C отклоняет установку
+    с компьютера (`INSTALL_FAILED_USER_RESTRICTED`), поэтому файл кладётся в «Загрузки» (`adb push <apk> /sdcard/Download/TowerDefense.apk`),
+    а пользователь ставит его из «Проводника».
